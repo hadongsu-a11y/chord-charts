@@ -144,10 +144,10 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .hdr .meta{color:var(--sub);font-size:12px;margin-left:auto}
 
 .blk{padding-bottom:6px}
-.sec{--k:var(--box);--tint:6%;border:1.5px solid var(--k);background:var(--bg)}
+.sec{--k:var(--box);--tint:4%;border:1.5px solid var(--k);background:var(--bg)}
 @supports (background:color-mix(in srgb,red 5%,white)){.sec{background:color-mix(in srgb,var(--k) var(--tint),var(--bg))}}
-@media (prefers-color-scheme:dark){.sec{--tint:9%}}
-:root[data-theme=dark] .sec{--tint:9%}:root[data-theme=light] .sec{--tint:6%}
+@media (prefers-color-scheme:dark){.sec{--tint:6%}}
+:root[data-theme=dark] .sec{--tint:6%}:root[data-theme=light] .sec{--tint:4%}
 .sec.intro{--k:var(--intro)}.sec.verse{--k:var(--verse)}.sec.prechorus{--k:var(--pre)}.sec.chorus{--k:var(--chorus)}.sec.bridge{--k:var(--bridge)}.sec.other{--k:var(--other)}
 .sec.nobox{border-color:transparent;background:transparent}
 /* Latin subset of Pretendard Bold (c) 2021 Kil Hyung-jin, SIL Open Font License 1.1. Used only where Apple SD Gothic Neo is missing (Android, Windows). Renamed because the subset is a modified version. */
@@ -172,6 +172,23 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .bars{color:var(--ctext);font-weight:700;font-size:.9em;line-height:1.15;white-space:pre}
 .ln.barline{padding-top:5px;padding-bottom:5px}
 .ln.barline .bars{font-size:.9em}
+/* tablet (iPad, Android tablets): the original chart page as it is, label column on the left, no wrapping */
+.tabv .cols{display:flex;align-items:flex-start;justify-content:center}
+.tabv .page>.prog{max-width:var(--cw,none);margin-left:auto;margin-right:auto}
+.tabv .page{padding:calc(var(--safe-t) + 16px) calc(var(--safe-r) + 24px) calc(var(--safe-b) + 30px) calc(var(--safe-l) + 24px)}
+.tabv .foot{font-size:14px;padding-left:calc(var(--safe-l) + 24px);padding-right:calc(var(--safe-r) + 24px);padding-bottom:calc(var(--safe-b) + 6px);height:calc(var(--safe-b) + 26px)}
+.tabv .foot .nl{font-size:11px}
+.tabv .col{flex:none;overflow:hidden}
+.tabv .hdr{margin:0 2px 10px}
+.tabv .hdr .meta{font-size:calc(var(--fs) * .8)}
+.tabv .blk.tb{padding-bottom:8px}
+.tabv .tb .sec{display:grid;grid-template-columns:var(--labw) minmax(0,1fr)}
+.tabv .tlab{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:calc(var(--fs) * .9);line-height:1.25;padding:5px 6px 5px 6px !important;white-space:nowrap;color:var(--k);border-right:1px solid var(--line)}
+@supports (color:color-mix(in srgb,red 5%,white)){.tabv .tlab{border-right-color:color-mix(in srgb,var(--k) 30%,transparent)}}
+.tabv .tlab .rep{display:block;font-size:.85em;margin:2px 0 0 0 !important;opacity:.75;font-weight:700}
+.tabv .tb .ln{flex-wrap:nowrap}
+.tabv .tb .sec.nobox .tlab{border-right-color:var(--line)}
+#measure .tabv .ln{flex-wrap:nowrap}
 
 /* controls overlay */
 #ctl{position:absolute;left:0;right:0;top:0;z-index:20;background:rgba(255,255,255,.96);background:light-dark(rgba(255,255,255,.96),rgba(20,21,25,.96));border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 10px) 8px calc(var(--safe-l) + 10px);box-shadow:0 4px 18px rgba(0,0,0,.15)}
@@ -216,7 +233,7 @@ background:linear-gradient(150deg,#20367e,#4b2a8c);box-shadow:0 10px 28px rgba(3
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.0</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.1</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -725,7 +742,7 @@ function semiBreaks(ln){
 }
 const CAP_W = 393;
 const REF_SONG = 'ancient-gate';
-function build(keepPage){
+function buildPhone(keepPage){
   const song = curSong(), key = P.items[P.idx].key || song.key;
   const semi = shiftOf(song.key, key), flats = FLAT_KEYS.has(key);
   const W = window.innerWidth, H = window.innerHeight;
@@ -828,6 +845,151 @@ function build(keepPage){
   else if (typeof keepPage === 'number') P.page = Math.min(keepPage, pages.length - 1);
   else P.page = 0;
   place(false); updateUI();
+}
+/* ===== tablet: the original page as it is (user, Dec 18: same lines as the original, no line wrapping, only key change) =====
+   one text size for all songs: the widest original line of any song fits the column; label column on the left like the original.
+   landscape keeps the portrait size, with the page in the middle. */
+const TAB_MIN = 600;
+function isTab(){ return Math.min(window.innerWidth, window.innerHeight) >= TAB_MIN; }
+let TABM = null; // widths measured at 20px: widest line, widest label
+function tsecHTML(sec, linesHTML, cont, first){
+  const kind = secKind(sec);
+  const lab = sec.label ? esc(sec.label + (cont ? ' (cont.)' : '')) : '';
+  const fl = first || '';
+  const pt = /class="ln(?! (barline|noteline|nochord))/.test(fl) ? 'calc(5px + var(--fs) * 1.035)' : '5px';
+  return `<div class="blk tb"><div class="sec ${kind}${sec.box === false ? ' nobox' : ''}"><div class="tlab" style="padding-top:${pt}">${lab}${sec.rep ? `<span class="rep">${esc(sec.rep)}</span>` : ''}</div><div class="lines">${linesHTML.join('')}</div></div></div>`;
+}
+function tabMeasure(){
+  if (TABM) return TABM;
+  const meas = $('measure');
+  meas.style.width = 'auto';
+  document.documentElement.style.setProperty('--fs', '20px');
+  let line = 0, lab = 0;
+  meas.innerHTML = '<div class="tabv"><div id="mT" style="width:max-content"></div></div>';
+  const box = $('mT');
+  box.style.setProperty('--labw', 'max-content');
+  for (const song of SONGS) {
+    const flats = FLAT_KEYS.has(song.key);
+    box.innerHTML = song.sections.map(sec => tsecHTML(sec, sec.lines.map(l => renderLine(l, 0, flats)), false, '')).join('');
+    box.querySelectorAll('.tb .ln').forEach(ln => { let w = 0; for (const ch of ln.children) w = Math.max(w, ch.offsetLeft + ch.offsetWidth - ln.offsetLeft); line = Math.max(line, w + parseFloat(getComputedStyle(ln).paddingRight), ln.scrollWidth); });
+    box.querySelectorAll('.tlab').forEach(t => { lab = Math.max(lab, t.scrollWidth); });
+  }
+  meas.innerHTML = '';
+  TABM = {line, lab: Math.max(lab, 60)};
+  return TABM;
+}
+function buildTab(keepPage){
+  const song = curSong(), key = P.items[P.idx].key || song.key;
+  const semi = shiftOf(song.key, key), flats = FLAT_KEYS.has(key);
+  const W = window.innerWidth, H = window.innerHeight;
+  const root = document.documentElement, BASE = 20;
+  const pl = $('player'); pl.classList.add('tabv');
+  const m = tabMeasure();
+  const meas = $('measure');
+  meas.style.width = W + 'px';
+  meas.innerHTML = `<div class="tabv"><div class="page" style="width:${W}px;height:${H}px"><div id="mInner"></div></div></div>`;
+  const pg = meas.querySelector('.page'), cs = getComputedStyle(pg);
+  const innerW = W - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const GAP = 28;
+  const sizeFor = cw => Math.max(10, Math.min(26, Math.floor(BASE * (cw - 6) / (m.lab + m.line) * 0.985 * 2) / 2));
+  // one page column. Landscape keeps the same text size as portrait on this device (the page sits in the middle),
+  // so the chart looks the same whichever way the tablet is turned.
+  const N = 1;
+  const portW = Math.min(W, H) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  let fs = sizeFor(Math.min(innerW, portW));
+  const colW = Math.floor(Math.min(innerW, Math.max(portW, (m.lab + m.line) * fs / BASE / 0.985 + 6)));
+  const inner = $('mInner');
+  inner.style.width = colW + 'px';
+  const pItems = progItems(song);
+  let secs, hdrH, progH, labw;
+  for (let tries = 0; tries < 16; tries++) {
+    root.style.setProperty('--fs', fs + 'px');
+    labw = Math.ceil(m.lab * fs / BASE) + 4;
+    inner.style.setProperty('--labw', labw + 'px');
+    inner.innerHTML = progHTML(pItems, [], true, {z: 3, nowFull: 'first', foldPast: 99});
+    progH = inner.firstChild ? inner.firstChild.getBoundingClientRect().height + 14 : 0;
+    inner.innerHTML = headerHTML(song, key);
+    hdrH = inner.firstChild.getBoundingClientRect().height + 10;
+    let over = false;
+    secs = song.sections.map((sec, si) => {
+      const lines = sec.lines.map(l => renderLine(l, semi, flats));
+      inner.innerHTML = tsecHTML(sec, lines, false, lines[0]);
+      const el = inner.firstChild;
+      el.querySelectorAll('.ln').forEach(ln => { if (ln.scrollWidth > ln.clientWidth + 1) over = true; });
+      const lh = [...el.querySelectorAll('.ln')].map(x => x.getBoundingClientRect().height);
+      const total = el.getBoundingClientRect().height;
+      return {sec, si, lines, lh, chrome: total - lh.reduce((a, b) => a + b, 0)};
+    });
+    if (!over || fs <= 10) break;
+    fs -= 0.5; // a transposed chord can be a little wider: never wrap, make this song a little smaller instead
+  }
+  P.fs = fs;
+  const colH = H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - progH - 2;
+  // pack sections into page columns; a section is never split unless it is taller than a whole column
+  const cols = [[headerHTML(song, key)]], onCol = [[]], firstOf = [null]; let used = hdrH;
+  const newCol = () => { cols.push([]); onCol.push([]); firstOf.push(null); used = 0; };
+  const put = (s, from, to, cont) => {
+    const n = cols.length - 1, ls = s.lines.slice(from, to);
+    cols[n].push(tsecHTML(s.sec, ls, cont, ls[0]));
+    if (!onCol[n].includes(s.si)) onCol[n].push(s.si);
+    if (!firstOf[n]) firstOf[n] = {si: s.si, start: from};
+  };
+  for (const s of secs) {
+    const total = s.chrome + s.lh.reduce((a, b) => a + b, 0);
+    if (used + total <= colH) { put(s, 0, s.lines.length, false); used += total; continue; }
+    if (total <= colH) { newCol(); put(s, 0, s.lines.length, false); used = total; continue; }
+    if (used > 0) newCol();
+    let i = 0, first = true;
+    while (i < s.lines.length) {
+      let h = s.chrome, j = i;
+      while (j < s.lines.length && used + h + s.lh[j] <= colH) { h += s.lh[j]; j++; }
+      if (j === i) { j = i + 1; h += s.lh[i]; }
+      put(s, i, j, !first);
+      used += h; first = false; i = j;
+      if (i < s.lines.length) newCol();
+    }
+  }
+  // screens of N columns
+  const screens = [], onPage = [], firstScr = [];
+  for (let c = 0; c < cols.length; c += N) {
+    screens.push(cols.slice(c, c + N));
+    onPage.push([].concat(...onCol.slice(c, c + N)));
+    firstScr.push(firstOf[c]);
+  }
+  P.next = screens.map((_, n) => {
+    const f = firstScr[n + 1]; if (!f) return null;
+    const sec = song.sections[f.si];
+    return {label: sec.label ? sec.label + (f.start > 0 ? ' (cont.)' : '') : '', kind: secKind(sec), note: sec.kind === 'note' ? sec.lines[0][0].t : ''};
+  });
+  meas.innerHTML = '';
+  P.pages = screens.length;
+  const track = $('track');
+  track.classList.remove('anim');
+  track.style.width = (W * screens.length) + 'px';
+  track.style.setProperty('--labw', labw + 'px');
+  track.style.setProperty('--cw', colW + 'px');
+  track.innerHTML = screens.map((sc, n) => `<div class="page" style="width:${W}px">${progHTML(pItems, onPage[n], false)}<div class="cols" style="gap:${GAP}px">${sc.map(c => `<div class="col" style="width:${colW}px;height:${colH}px">${c.join('')}</div>`).join('')}</div></div>`).join('');
+  fitProgs(pItems, onPage);
+  // share the empty space at the bottom of each column as small gaps between boxes (at most 16px each)
+  track.querySelectorAll('.col').forEach(col => {
+    const blks = col.querySelectorAll(':scope > .blk');
+    if (blks.length < 2) return;
+    const free = col.getBoundingClientRect().bottom - blks[blks.length - 1].getBoundingClientRect().bottom - 2;
+    const add = Math.min(16, Math.floor(free / (blks.length - 1)));
+    if (add >= 1) for (let i = 1; i < blks.length; i++) blks[i].style.marginTop = add + 'px';
+  });
+  P.W = W;
+  if (keepPage === 'last') P.page = screens.length - 1;
+  else if (typeof keepPage === 'number') P.page = Math.min(keepPage, screens.length - 1);
+  else P.page = 0;
+  place(false); updateUI();
+}
+function build(keepPage){
+  if (isTab()) return buildTab(keepPage);
+  $('player').classList.remove('tabv');
+  $('track').style.removeProperty('--labw');
+  $('track').style.removeProperty('--cw');
+  return buildPhone(keepPage);
 }
 function place(anim){
   const t = $('track');
@@ -944,7 +1106,7 @@ document.addEventListener('keydown', e => {
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
   if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
 });
-if (document.fonts && document.fonts.load) document.fonts.load('700 20px "WTC Chart Latin"').then(() => { if (P) build(P.page); }).catch(() => {});
+if (document.fonts && document.fonts.load) document.fonts.load('700 20px "WTC Chart Latin"').then(() => { TABM = null; if (P) build(P.page); }).catch(() => {});
 let rz;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P) build(P.page); }, 150); });
 
