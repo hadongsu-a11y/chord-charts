@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kutaisi Church Chord Charts</title>
+<meta name="claude:search" content="A chord chart viewer for a church worship team. Players open a song, change it to any key, and turn pages by tapping the left or right edge of the screen. Each player can build their own setlist and play through it song after song. Works like a simple digital music stand for phones.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;
+--bg:#ffffff;--ink:#111111;--sub:#666;
+--line:#e3e3e3;--panel:#f3f3f1;--chord:#1f4f96;--ctext:#d0021b;
+--accent:#1f4f96;--box:#111;
+--intro:#2f7d32;--verse:#1f5fb4;--pre:#7a4a2a;--chorus:#6a1b9a;
+--bridge:#d9480f;--other:#4a4a4a;
+--fs:17px;--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);--safe-l:env(safe-area-inset-left);--safe-r:env(safe-area-inset-right)}
+@supports (color:light-dark(#000,#fff)){:root{
+--bg:light-dark(#ffffff,#0e0f12);--ink:light-dark(#111111,#f2f2f2);--sub:light-dark(#666,#a4a7ad);
+--line:light-dark(#e3e3e3,#2a2c31);--panel:light-dark(#f3f3f1,#1a1c20);--chord:light-dark(#1f4f96,#8ab8ff);--ctext:light-dark(#d0021b,#ff6b6b);
+--accent:light-dark(#1f4f96,#8ab8ff);--box:light-dark(#111,#d9d9d9);
+--intro:light-dark(#2f7d32,#7fd283);--verse:light-dark(#1f5fb4,#86b6ff);--pre:light-dark(#7a4a2a,#d2a679);--chorus:light-dark(#6a1b9a,#c79bff);
+--bridge:light-dark(#d9480f,#ff8c42);--other:light-dark(#4a4a4a,#bdbdbd);}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+
+/* ---------- home ---------- */
+:root{--home:#f5f3ef;--card:#ffffff;--cardline:rgba(20,20,40,.07);--shadow:0 1px 2px rgba(20,20,50,.06),0 6px 18px rgba(20,20,60,.07);
+--hero1:#20367e;--hero2:#4b2a8c;--hero3:#c2541f;--heroink:#ffffff}
+@supports (color:light-dark(#000,#fff)){:root{
+--home:light-dark(#f5f3ef,#0c0d10);--card:light-dark(#ffffff,#17191e);--cardline:light-dark(rgba(20,20,40,.07),rgba(255,255,255,.07));
+--shc1:light-dark(rgba(20,20,50,.06),rgba(0,0,0,.5));--shc2:light-dark(rgba(20,20,60,.07),rgba(0,0,0,.25));--shadow:0 1px 2px var(--shc1),0 6px 18px var(--shc2);
+--hero1:light-dark(#20367e,#16234f);--hero2:light-dark(#4b2a8c,#33205f);--hero3:light-dark(#c2541f,#8a3a17)}}
+:root{--hfont:"Apple SD Gothic Neo","WTC Chart Latin",-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:var(--home)}
+#home{min-height:100%;padding:0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 28px) calc(var(--safe-l) + 16px);max-width:720px;margin:0 auto}
+.hero{position:relative;overflow:hidden;margin:0 calc(-1 * (var(--safe-r) + 16px)) 0 calc(-1 * (var(--safe-l) + 16px));padding:calc(var(--safe-t) + 22px) calc(var(--safe-r) + 20px) 56px calc(var(--safe-l) + 20px);color:var(--heroink);
+background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--hero3) 85%,transparent) 0%,transparent 55%),linear-gradient(150deg,var(--hero1) 0%,var(--hero2) 70%);background-color:var(--hero1);border-radius:0 0 28px 28px}
+@media (min-width:720px){.hero{margin:0 0 0 0;border-radius:0 0 28px 28px}}
+.hero svg.staff{position:absolute;right:-10px;bottom:18px;width:62%;max-width:320px;height:auto;opacity:.11;pointer-events:none}
+.hero svg.cross{position:absolute;top:calc(var(--safe-t) + 24px);right:calc(var(--safe-r) + 22px);width:66px;height:90px;opacity:.94;pointer-events:none;filter:drop-shadow(0 0 12px rgba(255,196,150,.55)) drop-shadow(0 2px 6px rgba(20,10,60,.25))}
+@media (max-width:359px){.hero svg.cross{width:54px;height:74px}}
+.hero .eyebrow{font:700 12px/1 var(--hfont);letter-spacing:.14em;text-transform:uppercase;opacity:.78;margin:0 0 10px}
+#home h1{font:800 30px/1.08 var(--hfont);margin:0;letter-spacing:-.015em}
+#home h1 span{display:block;opacity:.72;font-weight:700}
+.hero .stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.hero .stats span{font:700 12.5px/1 var(--hfont);padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tabs{position:relative;z-index:2;display:flex;gap:4px;background:var(--card);padding:5px;border-radius:16px;margin:-28px 4px 16px;box-shadow:var(--shadow);border:1px solid var(--cardline)}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:12px;font:700 15px/1.2 var(--hfont);min-height:46px;color:var(--sub);transition:background .2s,color .2s}
+.tabs button[aria-selected=true]{background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--hero2) 35%,transparent)}
+.searchwrap{position:relative;margin-bottom:14px}
+.searchwrap svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--sub);pointer-events:none}
+.search{width:100%;font-size:16px;padding:13px 14px 13px 42px;border-radius:14px;border:1px solid var(--cardline);background:var(--card);box-shadow:var(--shadow);-webkit-appearance:none;appearance:none}
+.search:focus{outline:2px solid color-mix(in srgb,var(--hero2) 45%,transparent);outline-offset:1px}
+.sheet .search{box-shadow:none;background:var(--home)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.card{--a:var(--verse);display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;background:var(--card);border:1px solid var(--cardline);border-radius:18px;box-shadow:var(--shadow);text-align:left;min-height:72px;position:relative;overflow:hidden;transition:transform .12s ease}
+.card:active{transform:scale(.985)}
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--a)}
+.mono{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 20px/1 var(--hfont);color:var(--a);background:color-mix(in srgb,var(--a) 13%,var(--card));margin-left:4px}
+.card .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.card .t{font:700 17px/1.25 var(--hfont);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card .m{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb{flex:none;min-width:44px;height:34px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font:800 16px/1 var(--hfont);color:var(--a);background:color-mix(in srgb,var(--a) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--a) 45%,transparent)}
+.kb small{font-size:10px;font-weight:700;opacity:.7;margin-right:4px;letter-spacing:.04em}
+.pill{display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:999px;background:var(--panel);font-weight:700;color:var(--chord);font-size:14px}
+.btn{border:1px solid var(--cardline);background:var(--card);border-radius:13px;padding:10px 16px;min-height:46px;font:700 15px/1.2 var(--hfont);box-shadow:var(--shadow)}
+.btn.primary{background:linear-gradient(150deg,var(--hero1),var(--hero2));border-color:transparent;color:#fff}
+.btn.danger{color:#d23b3b;box-shadow:none;background:transparent}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.note{color:var(--sub);font-size:13px;margin:8px 0}
+.empty{color:var(--sub);padding:22px 18px;text-align:center;background:var(--card);border:1.5px dashed var(--cardline);border-radius:18px;font-size:15px}
+/* setlist cards */
+.newset{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;margin:0 0 12px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--hero2) 45%,transparent);background:color-mix(in srgb,var(--hero2) 6%,transparent);color:var(--hero2);font:800 16px/1 var(--hfont)}
+@supports (color:light-dark(#000,#fff)){.newset{color:light-dark(var(--hero2),#c9b5ff)}}
+.newset b{font-size:22px;font-weight:600;line-height:1}
+.scard{--a:var(--chorus);position:relative;display:block;width:100%;text-align:left;padding:16px 70px 16px 18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--a) 22%,var(--cardline));background:linear-gradient(140deg,color-mix(in srgb,var(--a) 15%,var(--card)) 0%,var(--card) 75%);background-color:var(--card);box-shadow:var(--shadow);min-height:92px}
+.scard .t{display:block;font:800 18px/1.2 var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scard .c{display:inline-block;margin-top:6px;font:800 11px/1 var(--hfont);letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+.scard .m{display:block;margin-top:6px;font-size:13.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scard .keys2{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.scard .keys2 span{font:800 12px/1 var(--hfont);padding:5px 8px;border-radius:8px;color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--card))}
+.playc{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px color-mix(in srgb,var(--a) 40%,transparent)}
+.playc svg{width:18px;height:18px;margin-left:3px}
+details.note{margin-top:18px;background:var(--card);border:1px solid var(--cardline);border-radius:14px;padding:10px 14px}
+details.note summary{font-weight:700;color:var(--ink);cursor:pointer}
+/* setlist editor */
+.edithero{background:var(--card);border:1px solid var(--cardline);border-radius:20px;box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+.backlink{border:0;background:none;color:var(--sub);font:700 15px/1 var(--hfont);padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;gap:4px}
+.edit-head{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.edit-head input{flex:1;font:800 22px/1.2 var(--hfont);padding:8px 6px;border:0;border-bottom:2px solid var(--cardline);border-radius:0;background:transparent}
+.edit-head input:focus{outline:none;border-bottom-color:var(--hero2)}
+.edithero .bar{margin:12px 0 2px}
+#items{display:flex;flex-direction:column;gap:8px}
+.item{--a:var(--verse);display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center;padding:10px 10px 10px 12px;background:var(--card);border:1px solid var(--cardline);border-radius:16px;box-shadow:var(--shadow)}
+.item .n{grid-row:1 / 3;align-self:center;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 13px/1 var(--hfont);color:#fff;background:var(--a)}
+.item .t{font:700 16px/1.25 var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .acts{grid-column:2 / 4;display:flex;gap:6px;justify-content:flex-end}
+.item select{font:800 15px/1 var(--hfont);padding:7px 4px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--a) 45%,transparent);background:color-mix(in srgb,var(--a) 10%,var(--card));color:var(--a);min-height:38px}
+.ib{flex:none;width:38px;height:38px;border:0;background:var(--home);border-radius:11px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
+.ib.go{background:var(--a);color:#fff}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--cardline);border-radius:10px;padding:8px;background:var(--home);color:var(--ink)}
+/* add songs sheet */
+.addrow{--a:var(--verse);display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:var(--card);border:1px solid var(--cardline);border-radius:16px;text-align:left;min-height:62px}
+.addrow .mono{width:38px;height:38px;border-radius:11px;font-size:17px;margin:0}
+.addrow .t{flex:1;font:700 16px/1.25 var(--hfont);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.addrow .plus{flex:none;height:34px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;font:800 13px/1 var(--hfont);color:#fff;background:var(--a)}
+.addrow.added .plus{background:color-mix(in srgb,var(--a) 14%,var(--card));color:var(--a)}
+
+/* ---------- sheet (dialog) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 16px calc(var(--safe-b) + 16px);box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--cardline);margin:0 auto 12px}
+.sheet h2{font:800 20px/1.2 var(--hfont);margin:0 0 12px}
+.sheet .list{gap:8px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.keys button{min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:18px;color:var(--chord)}
+.keys button[aria-pressed=true]{background:var(--chord);color:var(--bg);border-color:var(--chord)}
+.keys small{display:block;font-size:10px;font-weight:600;color:inherit;opacity:.8}
+
+/* ---------- player ---------- */
+#player{position:fixed;inset:0;background:var(--bg);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#track{position:absolute;top:0;left:0;height:100%;display:flex;will-change:transform}
+@media (prefers-reduced-motion:no-preference){#track.anim{transition:transform .16s ease-out}}
+.page{flex:none;height:100%;overflow:hidden;padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 20px) calc(var(--safe-l) + 8px)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:0 calc(var(--safe-r) + 10px) calc(var(--safe-b) + 3px) calc(var(--safe-l) + 10px);display:flex;justify-content:space-between;font-size:12px;color:var(--sub);pointer-events:none;height:calc(var(--safe-b) + 18px);align-items:flex-end}
+.foot b{color:var(--ink);font-weight:600}
+#fL{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
+#fR{flex:none;margin-left:12px;font-variant-numeric:tabular-nums}
+.foot .nl{flex:none;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);opacity:.8}
+.foot .nk{flex:none;font-weight:800;color:var(--other)}
+.foot .nk.intro{color:var(--intro)}.foot .nk.verse{color:var(--verse)}.foot .nk.prechorus{color:var(--pre)}.foot .nk.chorus{color:var(--chorus)}.foot .nk.bridge{color:var(--bridge)}
+.foot .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-weight:500}
+.foot .ns{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:700}
+
+.hdr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 2px 6px}
+.hdr .ti{font-weight:800;font-size:calc(var(--fs) * 1.12)}
+.hdr .meta{color:var(--sub);font-size:12px;margin-left:auto}
+
+.blk{padding-bottom:6px}
+.sec{--k:var(--box);--tint:6%;border:1.5px solid var(--k);background:var(--bg)}
+@supports (background:color-mix(in srgb,red 5%,white)){.sec{background:color-mix(in srgb,var(--k) var(--tint),var(--bg))}}
+@media (prefers-color-scheme:dark){.sec{--tint:9%}}
+:root[data-theme=dark] .sec{--tint:9%}:root[data-theme=light] .sec{--tint:6%}
+.sec.intro{--k:var(--intro)}.sec.verse{--k:var(--verse)}.sec.prechorus{--k:var(--pre)}.sec.chorus{--k:var(--chorus)}.sec.bridge{--k:var(--bridge)}.sec.other{--k:var(--other)}
+.sec.nobox{border-color:transparent;background:transparent}
+/* Latin subset of Pretendard Bold (c) 2021 Kil Hyung-jin, SIL Open Font License 1.1. Used only where Apple SD Gothic Neo is missing (Android, Windows). Renamed because the subset is a modified version. */
+@font-face{font-family:"WTC Chart Latin";font-weight:100 900;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
+.lab:empty{display:none}
+.lab .rep{font-weight:700;font-size:.82em;margin-left:.5em;opacity:.75}
+.ln.noteline{border-top:0;padding:4px 5px}
+.ln.noteline .nt{font-weight:700;font-style:italic;color:var(--sub)}
+.lab{font-weight:800;font-size:max(12px,calc(var(--fs) * .85));line-height:1.2;padding:0 2px 2px}
+.lab.intro{color:var(--intro)}.lab.verse{color:var(--verse)}.lab.prechorus{color:var(--pre)}.lab.chorus{color:var(--chorus)}.lab.bridge{color:var(--bridge)}.lab.other{color:var(--other)}
+.lines{min-width:0}
+.ln{font-family:"Apple SD Gothic Neo","WTC Chart Latin",-apple-system,sans-serif;display:flex;flex-wrap:wrap;overflow:hidden;align-items:flex-end;column-gap:.3em;row-gap:2px;padding:5px 5px 5px;border-top:1px solid var(--line);font-size:var(--fs);line-height:1.2}
+.ln:first-child{border-top:0}
+.w{display:inline-flex;align-items:flex-end;white-space:nowrap}
+.ln>*,.w>*{flex:none}
+.sg{display:inline-flex;flex-direction:column}
+.c{color:var(--ctext);font-weight:700;font-size:15px;min-height:1.15em;padding-right:.3em;line-height:1.15}
+.ln.nochord .c{display:none}
+.l{font-weight:700;white-space:pre}
+.gap .l{min-width:.4em}
+.bars{color:var(--ctext);font-weight:700;font-size:15px;line-height:1.15;white-space:pre}
+.ln.barline{padding-top:5px;padding-bottom:5px}
+.ln.barline .bars{font-size:15px}
+
+/* controls overlay */
+#ctl{position:absolute;left:0;right:0;top:0;z-index:20;background:rgba(255,255,255,.96);background:light-dark(rgba(255,255,255,.96),rgba(20,21,25,.96));border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 10px) 8px calc(var(--safe-l) + 10px);box-shadow:0 4px 18px rgba(0,0,0,.15)}
+#ctl .r1{display:flex;align-items:center;gap:8px}
+#ctl .ttl{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctl .r2{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#ctl .keybtn{color:var(--chord);font-weight:800;min-width:72px}
+#ctl .grow{flex:1}
+#wlNote{font-size:12px;color:var(--sub)}
+#bctl{position:absolute;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);background:light-dark(rgba(255,255,255,.96),rgba(20,21,25,.96));border-top:1px solid var(--line);padding:8px calc(var(--safe-r) + 10px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 10px);display:flex;gap:8px;align-items:center}
+#bctl .grow{flex:1;text-align:center;font-size:13px;color:var(--sub)}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;max-width:80%}
+#toast.on{opacity:1}
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden}
+.prog{--pf:12px;--pp:8px;--pg:5px;display:flex;flex-wrap:nowrap;gap:var(--pg);margin:2px 0 12px;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+.prog.z1{--pf:11px;--pp:6px;--pg:4px}.prog.z2{--pf:10px;--pp:5px;--pg:3px}.prog.z3{--pf:9.5px;--pp:4px;--pg:2px}
+.prog .s{--k:var(--other);flex:none;box-sizing:border-box;height:22px;display:inline-flex;align-items:center;white-space:nowrap;font-size:var(--pf);font-weight:700;line-height:1;padding:0 var(--pp);border-radius:6px;border:1.5px solid var(--k);color:var(--k);background:transparent;letter-spacing:.01em}
+.prog .s.intro{--k:var(--intro)}.prog .s.verse{--k:var(--verse)}.prog .s.prechorus{--k:var(--pre)}.prog .s.chorus{--k:var(--chorus)}.prog .s.bridge{--k:var(--bridge)}.prog .s.other{--k:var(--other)}
+.prog .s.now{background:var(--k);color:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.prog .s.past{background:rgba(128,128,128,.13);border-color:transparent;color:var(--sub);opacity:.75}
+</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#20367e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chord Charts">
+<meta name="application-name" content="Chord Charts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+#swToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,160%);z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:11px 16px 11px 14px;border:0;border-radius:999px;color:#fff;
+background:linear-gradient(150deg,#20367e,#4b2a8c);box-shadow:0 10px 28px rgba(32,30,90,.35),0 2px 6px rgba(0,0,0,.18);font:700 14px/1.2 "Apple SD Gothic Neo","WTC Chart Latin",-apple-system,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;cursor:pointer}
+#swToast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#swToast i{flex:none;width:8px;height:8px;border-radius:50%;background:#ffb27a;box-shadow:0 0 0 4px rgba(255,178,122,.25)}
+#swToast b{font-weight:800;color:#ffd9bd}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <header class="hero">
+    <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
+    <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
+    <p class="eyebrow">Kutaisi Church</p>
+    <h1>Worship Team<span>Chord Charts</span></h1>
+    <div class="stats" id="heroStats"></div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button id="tabSongs" role="tab" aria-selected="true">Songs</button>
+    <button id="tabSets" role="tab" aria-selected="false">My setlists</button>
+  </div>
+  <section id="viewSongs">
+    <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" class="search" type="search" placeholder="Search songs" autocomplete="off"></div>
+    <ul id="songList" class="list"></ul>
+  </section>
+  <section id="viewSets" class="hidden">
+    <div id="setsIndex">
+      <button id="newSet" class="newset"><b>+</b> New setlist</button>
+      <ul id="setList" class="list"></ul>
+      <p id="storeNote" class="note">Your setlists are saved on this phone only.</p>
+      <details class="note"><summary>Backup or move setlists</summary>
+        <p>Copy the backup and keep it in Notes. To restore, paste it below and tap Restore.</p>
+        <div class="bar"><button id="copyBk" class="btn">Copy backup</button></div>
+        <textarea id="bkText" placeholder="Paste a backup here"></textarea>
+        <div class="bar"><button id="restoreBk" class="btn">Restore</button><span id="bkMsg"></span></div>
+      </details>
+    </div>
+    <div id="setEdit" class="hidden">
+      <button id="backSets" class="backlink">&#8249; My setlists</button>
+      <div class="edithero">
+      <div class="edit-head"><input id="setName" aria-label="Setlist name"></div>
+      <div class="bar">
+        <button id="playSet" class="btn primary">Play setlist</button>
+        <button id="addSongs" class="btn">Add songs</button>
+        <span class="grow" style="flex:1"></span>
+        <button id="delSet" class="btn danger">Delete</button>
+      </div>
+      </div>
+      <div id="items"></div>
+    </div>
+  </section>
+</div>
+
+<div id="player" class="hidden">
+  <div id="track"></div>
+  <div class="foot"><span id="fL"></span><span id="fR"></span></div>
+  <div id="ctl" class="hidden">
+    <div class="r1">
+      <button id="pBack" class="btn">Close</button>
+      <div class="ttl" id="pTitle"></div>
+    </div>
+    <div class="r2">
+      <button id="pKey" class="btn keybtn"></button>
+      <span id="wlNote" class="hidden">Screen may still turn off on this device</span>
+      <span class="grow"></span>
+      <span id="pPage" class="note"></span>
+    </div>
+  </div>
+  <div id="bctl" class="hidden">
+    <button id="prevSong" class="btn">Prev song</button>
+    <div class="grow" id="setPos"></div>
+    <button id="nextSong" class="btn">Next song</button>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<div id="measure"></div>
+<div id="sheetHost"></div>
+
+<script type="application/json" id="songs-data">[{"id": "ancient-gate", "cho": "# Source: Ancient Gate (E).pages by Dongsu. Chords copied exactly from that file.\n# Conventions used by the app:\n#   [E]word      chord changes on that syllable\n#   word [A] word   chord sits in the gap between words (a rest or held note)\n#   [| E | E]    bar group, shown as written\n#   {x_box: off} right after a section start: no box around that section (boxed by default)\n#   Boxes follow the original Pages file: Intro has no box, every other section has one.\n{title: Ancient Gate}\n{key: E}\n{x_original_key: D}\n{x_chart_by: Dongsu}\n\n{start_of_intro: Intro}\n{x_box: off}\n[| E | E | F#m | F#m | A | A | E | E |]\n[| E | E | F#m | F#m | A | A | E | E]\n{end_of_intro}\n\n{start_of_verse: Verse 1}\nThere is [E]sing-ing at the an-cient gates;\nThere’s a [E]mel-o-dy of cease-less praise;\nAge to age; [A] the sound is on-ly grow-ing strong-[E]er\nThere's a [E]throne be-neath the Name of names;\nThere is [E]seat-ed on it One who reigns;\nAnd His king[A]-dom now is here; and get-ting clos-[E]er;\n{end_of_verse}\n\n{start_of_chorus: Chorus}\nSo [E]praise Him like we’re there in glo-ry;\n[F#m]Here and now He’s just as ho-ly; [A]Je-sus He’s so wor-thy of it all [| E | E]\n{end_of_chorus}\n\n{start_of_verse: Verse 2}\nHe ex-[E]ists in ev-er-last-ing light; So on [E]heav-en’s streets there is no night\nEv-’ry tear [A] is wiped a-way; [F#m] we’ll know no sor-[E]row; [| E |]\n[E]Wor-ship Him with joy-ful sound; [C#m]Sing un-til your voice gives out;\nNo mat-ter where [A] or who’s a-round; [F#m] re-lease your wor-[E]ship; [| E |]\n{end_of_verse}\n\n{start_of_chorus: Chorus}\n[E]Praise Him like we’re there in glo-ry;\n[F#m]Here and now He’s just as ho-ly; [A]Je-sus He’s so wor-thy of it all [| E | E |]\n[E]Bring your song He loves to hear it.\n[F#m]Bring Him ev-’ry prayer-soaked lyric. [A]Je-sus, He’s so wor-thy of it all [E] [| E |]\n{end_of_chorus}\n\n{start_of_bridge: Bridge}\nThe One [E] Who was; the One [F#m/E] Who is; the One [E] Who is to come [F#m/E]\nThe One [E] Who was; the One [F#m/E] Who is; the One [E] Who is to come [F#m/E]\n{end_of_bridge}\n\n{start_of_bridge: Bridge}\nThe One [E] Who was; the One [F#m/E] Who is; the One [E] Who is to come [F#m/E]\nThe One [E] Who was; the One [F#m/E] Who is; the One [E] Who is to come [F#m/E]\n{end_of_bridge}\n\n{start_of_chorus: Chorus}\n[E]Praise Him like we’re there in glo-ry;\n[F#m]Here and now He’s just as ho-ly; [A]Je-sus He’s so wor-thy of it all [| E | E |]\n[E]Bring your song He loves to hear it.\n[F#m]Bring Him ev-’ry prayer-soaked lyric. [A]Je-sus, He’s so wor-thy of it all [E] [| E |]\n{end_of_chorus}\n\n{start_of_bridge: Bridge}\nThe One [E] Who was; the One [F#m/E] Who is; the One [E] Who is to come [F#m/E]\nThe One [E] Who was; the One [F#m/E] Who is; the One [E] Who is to come [F#m/E]\n{end_of_bridge}\n\n{start_of_bridge: Bridge}\nThe One [E] Who was; the One [F#m/E] Who is; the One [G6] Who is to come [F#m/E]\nThe One [E] Who was; the One [F#m/E] Who is; the One [G6] Who is to come [F#m/E]\n{end_of_bridge}\n"}, {"id": "center", "cho": "# Source: Center (A Key).pages. Chords and lyrics copied from that file as written.\n# Chord positions read from the chart layout; see working notes for lines to check.\n{title: Center}\n{key: A}\n{x_original_key: A}\n\n{start_of_intro: Intro}\n{x_box: off}\n[| A2 | A2 | D69 | D69 |]\n[| F#m11 | F#m11 | D69 | D69 |]\n{end_of_intro}\n\n{start_of_verse: Verse 1}\n[A2]Maybe we've made this com-pli-cated\n[D69]More; than it was ever meant to be\n[F#m]Hasn't it always been about the same thing\n[D69]Lord; bring us back to simple things\n{end_of_verse}\n\n{start_of_chorus: Chorus}\n[D]You; be the [F#m]cen-ter of it [E]all; My heart belongs to [D]You;\nMy [F#m]Sa-vior all in [E]all; You're the One I hold on [C#m]to\nFor the beauty of Your [F#m]Name; My soul will live to [D]say; Jesus, I love [E]You\n{end_of_chorus}\n\n{start_of_verse: Verse 2}\n[A2]Teach us to discern the [AM7]mo-ment\nWhen to serve; [DM7]and when to sit here at Your feet\n[F#m]Keep us awake; to what's important\nJust like [DM7]Ma-ry; chose the better thing\n{end_of_verse}\n\n{start_of_chorus: Chorus}\n{x_repeat: 2 times}\n[D]You; are the [F#m]cen-ter of it [E]all; My heart belongs to [D]You;\nMy [F#m]Sa-vior all in [E]all; You're the One I hold on [C#m]to\nFor the beauty of Your [F#m]Name; My soul will live to [DM7]say; Jesus, I love [E]You\n{end_of_chorus}\n\n{start_of_tag: Tag}\nOh, how I [F#m]love You; [C#m] Oh, how I [DM7]love You, Je-sus I love [E]You.\nOh, how I [F#m]love You; [C#m] Oh, how I [DM7]love You, Je-sus I [E]love You.\n{end_of_tag}\n\n{start_of_bridge: Bridge}\n{x_repeat: 3 times}\nAnd my whole [D]life; for Your glory My whole [E]world; for You on-ly\nEv-ery-[F#m]thing; for the honor of [C#m]Your Name\nAnd if my [D]days; tell a story Let it be; [E] of You on-ly\nEv-ery-[F#m]thing; for the honor of Your [C#m]Name\n{end_of_bridge}\n\n{start_of_tag: Tag}\nOh, how I [D]love You; [E] Oh, how I [F#m7]love You, Je-sus I [C#m7]love You.\nOh, how I [D]love You; [E] Oh, how I [F#m7]love You, Je-sus I [C#m7]love You.\n{end_of_tag}\n\n{start_of_bridge: Bridge}\n{x_repeat: 2 times}\nAnd my whole [D]life; for Your glory My [E]whole world; for You on-ly\nEv-ery-[F#m]thing; for the honor of [AM9]Your Name\nAnd if my [DM7]days; tell a story Let it be; [E]of You on-ly\nEv-ery-[F#m]thing; for the honor of Your [E/C#(AM9)]Name\n{end_of_bridge}\n\n{start_of_tag: Tag}\n{x_repeat: 4 times}\nOh, how I [D]love You; [E] Oh, how I [F#m]love You, Je-sus I love [A/C#]You.\nOh, how I [D]love You; [E] Oh, how I [F#m]love You, Je-sus I [A/C#]love You.\n{end_of_tag}\n\n{x_note: Go to Bridge -> End}\n"}, {"id": "hallowed-manger-ground", "cho": "# Source: Hallowed Manger Ground (G Key).pages. Chords and lyrics copied from that file as written.\n# Chord positions read from the chart layout; see working notes for lines to check.\n{title: Hallowed Manger Ground}\n{key: G}\n{x_original_key: C}\n{x_meta: 6/8}\n\n{start_of_intro: Intro}\n{x_box: off}\n[| G | C/E | G/D | C/E |]\n{end_of_intro}\n\n{start_of_verse: Verse 1}\nWhat [G]hope we hold; this [C]star-lit night;\na [Dsus]King is born; in [Gsus]Beth-le-[G]hem\nOur [G/B]jour-ney long; we [C]seek the light\nthat [G/D]leads to the Hal-lowed [Dsus]man-ger [G]ground [| C/G]\n{end_of_verse}\n\n{start_of_verse: Verse 2}\nWhat [G]fear we felt; in the [C]si-lent age;\nfour [Dsus]hun-dred years; can [Gsus]He be [G]found?\nBut [G/B]bro-ken by; a [C]ba-by’s cry;\nRe-[G/D]joice in the hal-low-ed [Dsus]man-ger [G]ground [| C/G]\n{end_of_verse}\n\n{start_of_chorus: Chorus}\nEm-[G]man-u-[Dsus]el; Em-[G/B]man-u-[C]el;\n[G/B]God in-[C]car-nate; [G/D]here to [Dsus]dwell\nEm-[G]man-u-[Dsus]el; Em-[G/B]man-u-[C]el;\n[G/B]Praise His [C]name; Em-[| G/D]man - [Dsus]u - [| G |]el\n{end_of_chorus}\n\n{start_of_interlude: Interlude}\n{x_box: off}\n[| C/E | G/D | C/E |]\n{end_of_interlude}\n\n{start_of_verse: Verse 3}\nThe [G]Son of God; here, [C]born to bleed;\na [Dsus]crown of thorns; would [G]pierce His brow;\nAnd [G/B]we be-held; this [C]of-fer-ing;\nex-[G/D]alt-ed now; the [C/E]King of kings;\npraise; [Am]God; for the hal-low-ed [Dsus]man-ger [G]ground [| D/G, C/G |]\n{end_of_verse}\n\n{start_of_chorus: Chorus}\nEm-[G]man-u-[Dsus]el; Em-[G/B]man-u-[C]el;\n[G/B]God in-[C]car-nate; [G/D]here to [Dsus]dwell\nEm-[G]man-u-[Dsus]el; Em-[G/B]man-u-[C]el;\n[G/B]Praise His [C]name; Em-[G/D]man [| Dsus]- u - [Em]el [| Em |]\n{end_of_chorus}\n\n{start_of_part: -}\n{x_box: off}\n[G/B]Praise His [C]name; Em-[| G/D]man [| Dsus]- u - [| G]el [| C/E | G | C/G |]\n{end_of_part}\n\n{start_of_tag: Tag}\nO [G]praise His name; [C/E] Em-[G/D]man - u - el [| C | G |]\n{end_of_tag}\n"}, {"id": "holy-forever", "cho": "# Source: Holy Forever (G Key).pages. Chords and lyrics copied from that file as written.\n# Chord positions read from the chart layout; see working notes for lines to check.\n{title: Holy Forever}\n{key: G}\n{x_original_key: Db}\n\n{start_of_intro: Intro}\n{x_box: off}\n[| C - Em7 | D | G/B | Em7 - Dsus |]\n{end_of_intro}\n\n{start_of_verse: Verse}\n(A) [G]thousand generations; [C]falling down in [G]worship\n(To) [Em7]sing the song of [Dsus]ages to the [C2]Lamb\n(And) [G]all who've gone before us; (and) [C]all who will [G]believe\n(Will) [Em7]sing the song of [Dsus]ages to the [C]Lamb\n{end_of_verse}\n\n{start_of_prechorus: P-Chorus}\nYour [C]name; is the highest; [Em7]Your [D]name is the greatest\nYour [Em7]name; stands above them [C]all\nAll [C]thrones; and dominions; [Em7] All [D]powers; and positions\nYour [Em7]name; stands above them [Am7]all\n{end_of_prechorus}\n\n{start_of_chorus: Chorus}\nAnd the angels cry; [C] Ho [Em7]- - - - [D]ly; All creation [G/B]cries; Ho - - - - [Em7]ly;\nYou are lifted [Am7]high; Ho - - - - [Dsus]ly; Holy fore [G]- ver [| G |]\n{end_of_chorus}\n\n{start_of_verse: Verse}\n[G]If you've been forgiven; [C]if you've been [G]redeemed\n[Em7]Sing the song [Dsus]forever; to the [C]Lamb\n[G]If you walk in freedom; [C]if you bear His [G]name\n[Em7]Sing the song [Dsus]forever; to the [C]Lamb\n(We’ll) [Em7]sing the song [Dsus]forever and [C]Amen\n{end_of_verse}\n\n{start_of_chorus: Chorus}\nAnd the angels cry; [C] Ho [Em7]- - - - [D]ly; All creation [G/B]cries; Ho - - - - [Em7]ly;\nYou are lifted [Am7]high; Ho - - - - [Dsus]ly; Holy fore [G]- ver [| G |]\n{end_of_chorus}\n\n{start_of_chorus: Chorus 2}\nHear your people [C]sing; Ho [Em7]- - - - [D]ly; To the King of Kings; [G/B]Ho - - - - [Em7]ly;\nYou will always [Am7]be; Ho - - - - [D]ly; Holy fore [G]- ver [| G |]\n{end_of_chorus}\n\n{start_of_prechorus: P-Chorus}\n{x_repeat: 2 times}\nYour [C]name is the highest [Em7]Your [D]name is the greatest\nYour [Em7]name stands above them [C]all\nAll [C]thrones and dominions [Em7]All [D]powers and positions\nYour [Em7]name stands above them [C (Am7)]all\n{end_of_prechorus}\n\n{start_of_chorus: Chorus}\nAnd the angels cry; [C] Ho [Em7]- - - - [D]ly; All creation [G/B]cries; Ho - - - - [Em7]ly;\nYou are lifted [Am7]high; Ho - - - - [Dsus]ly; Holy fore [G]- ver [| G |]\n{end_of_chorus}\n\n{start_of_chorus: Chorus 2}\nHear your people [C]sing; Ho [Em7]- - - - [D]ly; To the King of Kings; [G/B]Ho - - - - [Em7]ly;\nYou will always [Am7]be; Ho - - - - [D]ly; Holy fore [G]- ver [| G |]\n{end_of_chorus}\n\n{start_of_part: -}\n{x_box: off}\nYou will always [Am7]be Ho - - - - [D]ly; Holy fore [G]- ver [| G |]\n{end_of_part}\n"}, {"id": "silent-night", "cho": "# Source: Silent Night (G).pages. Chords and lyrics copied from that file as written.\n# Chord positions read from the chart layout; see working notes for lines to check.\n{title: Silent Night}\n{key: G}\n{x_original_key: Bb}\n{x_meta: 3/4}\n\n{start_of_intro: Intro}\n{x_box: off}\n[| G | G |]\n[| G | G |]\n{end_of_intro}\n\n{start_of_verse: Verse 1}\n[G]Si-lent [Em]night; [Bm]Ho-ly night; [D]All is calm; [Em]all is [G]bright\n[C]Round yon vir-gin [G]moth-er and Child\n[C]Ho-ly [Em]in-fant so [G]ten-der and mild\n[D]Sleep in [D7]heav-en-ly [Em]pea-ce; [G]Sleep in [D]hea-ven-ly [G]peace. [| G | G | G |]\n{end_of_verse}\n\n{start_of_verse: Verse 2}\n[G]Si-lent [Em]night; [Bm]Ho-ly night; [D]She-pherds quake; [Em]at the [G]sight.\n[C]Glo-ries stre-am from [G]hea-ven a-far;\n[C]Hea-ven-ly [Em]ho-sts sing [G]Al-le-lu-ia\n[D]Christ the [D7]Sa-vior is [Em]bo-rn; [G]Christ the [D]Sa-vior is [G]born [| G |]\n{end_of_verse}\n\n{start_of_interlude: Interlude}\n{x_box: off}\n[| G | Em | Bm | Bm || G | Em | Bm | D |]\n[| CM7 | Em | D | D7 || G | G | G | G |]\n{end_of_interlude}\n\n{start_of_verse: Verse 3}\n[G]Si-lent night; Ho-ly night; [D]Son of God; [Em]love’s pure [G]light;\n[C]Ra-diant bea-ms from [G]Thy holy face\n[C]With the [Em]dawn of re-[G]dee-ming grace\n[D]Je-sus, [D7]Lord at Thy [Em]birth; [G]Je-sus [D]Lord at Thy [G]birth\n{end_of_verse}\n"}]</script>
+<script>
+{
+/* ================= ChordPro parsing ================= */
+const SONGS = JSON.parse(document.getElementById('songs-data').textContent).map(parseSong);
+const byId = Object.fromEntries(SONGS.map(s => [s.id, s]));
+
+function parseSong(src){
+  const song = {id: src.id, title: src.id, key: 'C', orig: '', meta: '', by: '', sections: []};
+  let cur = null;
+  for (const raw of src.cho.split(/\r?\n/)) {
+    const line = raw.replace(/\s+$/,'');
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    const d = line.trim().match(/^\{\s*([^:}]+?)\s*(?::\s*(.*?))?\s*\}$/);
+    if (d) {
+      const name = d[1].toLowerCase(), val = d[2] || '';
+      if (name === 'title' || name === 't') song.title = val;
+      else if (name === 'key') song.key = val;
+      else if (name === 'x_original_key') song.orig = val;
+      else if (name === 'x_chart_by') song.by = val;
+      else if (name === 'x_meta') song.meta = val;
+      else if (name === 'x_repeat') { if (cur) cur.rep = val; }
+      else if (name === 'x_note') { song.sections.push({kind: 'note', label: '', box: false, lines: [[{type: 'note', t: val}]]}); cur = null; }
+      else if (name === 'x_box') { if (cur) cur.box = !/^(off|no|false|0)$/i.test(val.trim()); }
+      else if (name.startsWith('start_of_') || name === 'soc' || name === 'sov' || name === 'sob') {
+        const kind = name === 'soc' ? 'chorus' : name === 'sov' ? 'verse' : name === 'sob' ? 'bridge' : name.slice(9);
+        cur = {kind, label: val === '-' ? '' : (val || kind[0].toUpperCase() + kind.slice(1)), box: true, lines: []};
+        song.sections.push(cur);
+      } else if (name.startsWith('end_of_') || name === 'eoc' || name === 'eov' || name === 'eob') cur = null;
+      continue;
+    }
+    if (!cur) { cur = {kind: 'other', label: '', lines: []}; song.sections.push(cur); }
+    cur.lines.push(parseLine(line.trim()));
+  }
+  return song;
+}
+
+/* A line becomes a list of items: {type:'word', segs:[{c,t}]}, {type:'gap', c}, {type:'bars', c} */
+function parseLine(line){
+  const parts = []; // [{c, t}]
+  const re = /\[([^\]]*)\]/g; let last = 0, m, pend = null;
+  while ((m = re.exec(line))) {
+    parts.push({c: pend, t: line.slice(last, m.index)});
+    pend = m[1]; last = re.lastIndex;
+  }
+  parts.push({c: pend, t: line.slice(last)});
+  const items = []; let word = null;
+  const flush = () => { if (word && word.segs.length) items.push(word); word = null; };
+  for (const p of parts) {
+    let text = p.t;
+    if (p.c !== null) {
+      if (p.c.trim().startsWith('|') && (text === '' || text[0] === ' ')) { flush(); items.push({type: 'bars', c: p.c.trim()}); }
+      else if (text === '' || text[0] === ' ') { flush(); items.push({type: 'gap', c: p.c.trim()}); }
+      else {
+        const first = text.match(/^[^ ]+/)[0];
+        (word = word || {type: 'word', segs: []}).segs.push({c: p.c.trim(), t: first});
+        text = text.slice(first.length);
+      }
+    }
+    const chunks = text.split(/( +)/);
+    chunks.forEach((ch, i) => {
+      if (ch === '') return;
+      if (/^ +$/.test(ch)) { flush(); return; }
+      (word = word || {type: 'word', segs: []}).segs.push({c: null, t: ch});
+    });
+  }
+  flush();
+  return items;
+}
+
+/* ================= Transposition ================= */
+const SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const IDX = {C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+const MAJOR_KEYS = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const MINOR_KEYS = ['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+const FLAT_KEYS = new Set(['F','Bb','Eb','Ab','Db','Gb','Cb','Dm','Gm','Cm','Fm','Bbm','Ebm']);
+function keyRoot(k){ const m = String(k).match(/^([A-G][#b]?)(m?)/); return m ? {r: IDX[m[1]], minor: !!m[2]} : {r: 0, minor: false}; }
+function keyList(songKey){ return keyRoot(songKey).minor ? MINOR_KEYS : MAJOR_KEYS; }
+function shiftOf(fromKey, toKey){ return ((keyRoot(toKey).r - keyRoot(fromKey).r) % 12 + 12) % 12; }
+function note(n, semi, flats){ const i = IDX[n]; if (i === undefined) return n; return (flats ? FLAT : SHARP)[(i + semi) % 12]; }
+function trChord(ch, semi, flats){
+  if (!semi) return ch;
+  return ch.replace(/(^|[\/(\s|,])([A-G][#b]?)/g, (all, pre, n) => pre + note(n, semi, flats));
+}
+function trBars(s, semi, flats){
+  if (!semi) return s;
+  return s.replace(/[A-G][#b]?[^\s|]*/g, t => trChord(t, semi, flats));
+}
+
+
+/* ================= Keep the screen awake while the app is open ================= */
+// 1) Screen Wake Lock API (iOS Safari 16.4+, Chrome). It needs the page to be visible and drops when the app goes to the background.
+// 2) Fallback: a tiny muted, looping, inline video (the NoSleep.js idea), started on a tap.
+const WL = {lock: null, video: null, state: 'off', why: ''};
+async function keepAwake(){
+  if (document.visibilityState !== 'visible') return;
+  if (WL.lock && !WL.lock.released) return;
+  if ('wakeLock' in navigator) {
+    try {
+      WL.lock = await navigator.wakeLock.request('screen');
+      WL.lock.addEventListener('release', () => { WL.lock = null; });
+      if (WL.video) WL.video.pause();
+      WL.state = 'api'; return wlNote();
+    } catch (e) { WL.why = (e && e.name) || 'error'; }
+  } else WL.why = 'no-api';
+  try {
+    if (!WL.video) {
+      const v = document.createElement('video');
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+      v.muted = true; v.loop = true; v.preload = 'auto';
+      v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+      v.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1';
+      v.src = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAXAbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAll0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArZHsBEAAADAAQAAAMACDxImSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAApAAAAKQAAAABhzdHRzAAAAAAAAAAEAAAACAABAAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAABxzdHN6AAAAAAAAAAAAAAACAAAChgAAAAoAAAAYc3RjbwAAAAAAAAACAAAGBQAACKsAAAKRdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAgAAAAAAAAfQAAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAAH0AAABAAAAQAAAAACCW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAH0AAAEKAVcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAAAAU291bmRIYW5kbGVyAAAAAbRtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAXhzdGJsAAAAfnN0c2QAAAAAAAAAAQAAAG5tcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAAH0AAAAAAADZlc2RzAAAAAAOAgIAlAAIABICAgBdAFQAAAAAAH0AAAAE/BYCAgAUViFblAAaAgIABAgAAABRidHJ0AAAAAAAAH0AAAAE/AAAAIHN0dHMAAAAAAAAAAgAAABAAAAQAAAAAAQAAAoAAAAAoc3RzYwAAAAAAAAACAAAAAQAAAAEAAAABAAAAAgAAAAgAAAABAAAAWHN0c3oAAAAAAAAAAAAAABEAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAABxzdGNvAAAAAAAAAAMAAAXwAAAIiwAACLUAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAEQAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC7W1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAJwBgX//2zcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MTExIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0xIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAADmWIhAW///8PRQABT3+AARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZo4CvqAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAc=';
+      document.body.appendChild(v); WL.video = v;
+    }
+    await WL.video.play();
+    WL.state = 'video';
+  } catch (e) { WL.state = 'failed'; WL.why += '/' + ((e && e.name) || 'video'); }
+  wlNote();
+}
+function wlNote(){ const n = document.getElementById('wlNote'); if (n) n.classList.toggle('hidden', WL.state !== 'failed'); }
+document.addEventListener('pointerdown', keepAwake, {capture: true, passive: true});
+document.addEventListener('touchend', keepAwake, {capture: true, passive: true});
+document.addEventListener('click', keepAwake, {capture: true, passive: true});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+setTimeout(keepAwake, 0);
+
+/* ================= Storage (this device only) ================= */
+const STORE_KEY = 'wtc.v1';
+let storeOK = true;
+let state = {setlists: [], keys: {}, fs: 17};
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+  localStorage.setItem(STORE_KEY + '.t', '1'); localStorage.removeItem(STORE_KEY + '.t');
+} catch (e) { storeOK = false; }
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { storeOK = false; showStoreNote(); } }
+function showStoreNote(){
+  document.getElementById('storeNote').textContent = storeOK
+    ? 'Your setlists are saved on this phone only.'
+    : 'This browser is not keeping data, so setlists will be lost when you close the page. Use Copy backup to keep them.';
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ================= Home: songs ================= */
+const ACC = ['verse', 'chorus', 'bridge', 'intro', 'pre'];
+function accOf(id){ let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'var(--' + ACC[h % ACC.length] + ')'; }
+function songMeta(s){ return [s.orig ? 'Original ' + s.orig : '', /(^|\D)6\/8(\D|$)/.test(s.meta || '') ? '6/8' : ''].filter(Boolean).join(' · '); }
+function monoOf(s){ const m = String(s.title).match(/[A-Za-z0-9]/); return m ? m[0].toUpperCase() : '•'; }
+function heroStats(){
+  const n = SONGS.length, k = state.setlists.length;
+  $('heroStats').innerHTML = `<span>${n} song${n === 1 ? '' : 's'}</span><span>${k} setlist${k === 1 ? '' : 's'}</span><span>Any key</span>`;
+}
+function renderSongs(){
+  const q = $('q').value.trim().toLowerCase();
+  const list = SONGS.filter(s => !q || s.title.toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title));
+  $('songList').innerHTML = list.length ? list.map(s =>
+    `<li><button class="card" data-song="${esc(s.id)}" style="--a:${accOf(s.id)}"><span class="mono">${esc(monoOf(s))}</span><span class="tx"><span class="t">${esc(s.title)}</span><span class="m">${esc(songMeta(s) || 'Chord chart')}</span></span><span class="kb"><small>KEY</small>${esc(state.keys[s.id] || s.key)}</span></button></li>`).join('')
+    : '<li class="empty">No songs found.</li>';
+  heroStats();
+}
+$('q').addEventListener('input', renderSongs);
+$('songList').addEventListener('click', e => {
+  const b = e.target.closest('[data-song]'); if (!b) return;
+  const s = byId[b.dataset.song];
+  openPlayer({mode: 'song', items: [{songId: s.id, key: state.keys[s.id] || s.key}], idx: 0});
+});
+
+function setTab(which){
+  $('tabSongs').setAttribute('aria-selected', which === 'songs');
+  $('tabSets').setAttribute('aria-selected', which === 'sets');
+  $('viewSongs').classList.toggle('hidden', which !== 'songs');
+  $('viewSets').classList.toggle('hidden', which !== 'sets');
+  ui.tab = which; snap();
+}
+$('tabSongs').onclick = () => setTab('songs');
+$('tabSets').onclick = () => { setTab('sets'); showSetsIndex(); };
+
+/* ================= Home: setlists ================= */
+let editing = null;
+function renderSets(){
+  $('setList').innerHTML = state.setlists.length ? state.setlists.map(sl =>
+    {
+      const ss = sl.items.map(it => byId[it.songId] && {s: byId[it.songId], k: it.key}).filter(Boolean);
+      const names = ss.slice(0, 3).map(x => x.s.title).join(' · ') + (ss.length > 3 ? ' …' : '');
+      return `<li style="position:relative"><button class="scard" data-set="${esc(sl.id)}" style="--a:${accOf(sl.id + 'x')}"><span class="t">${esc(sl.name)}</span><span class="c">${sl.items.length} song${sl.items.length === 1 ? '' : 's'}</span><span class="m">${esc(names || 'No songs yet')}</span>${ss.length ? `<span class="keys2">${ss.slice(0, 6).map(x => `<span>${esc(x.k || x.s.key)}</span>`).join('')}</span>` : ''}</button>${ss.length ? `<button class="playc" data-playset="${esc(sl.id)}" aria-label="Play ${esc(sl.name)}" style="--a:${accOf(sl.id + 'x')}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg></button>` : ''}</li>`;
+    }).join('')
+    : '<li class="empty">No setlists yet. Tap New setlist to make one.</li>';
+  showStoreNote(); heroStats();
+}
+function showSetsIndex(){ editing = null; $('setsIndex').classList.remove('hidden'); $('setEdit').classList.add('hidden'); renderSets(); ui.set = null; snap(); }
+function openSet(id){
+  editing = state.setlists.find(s => s.id === id); if (!editing) return showSetsIndex();
+  $('setsIndex').classList.add('hidden'); $('setEdit').classList.remove('hidden');
+  $('setName').value = editing.name; delArmed = false; $('delSet').textContent = 'Delete';
+  renderItems(); ui.set = id; snap();
+}
+$('setList').addEventListener('click', e => {
+  const p = e.target.closest('[data-playset]');
+  if (p) { editing = state.setlists.find(s => s.id === p.dataset.playset); if (editing) { playSet(0); editing = null; } return; }
+  const b = e.target.closest('[data-set]'); if (b) openSet(b.dataset.set);
+});
+$('newSet').onclick = () => {
+  const n = state.setlists.length + 1;
+  const sl = {id: uid(), name: 'Setlist ' + n, items: []};
+  state.setlists.unshift(sl); save(); openSet(sl.id);
+  setTimeout(() => { $('setName').focus(); $('setName').select(); }, 50);
+};
+$('backSets').onclick = showSetsIndex;
+$('setName').addEventListener('input', () => { if (editing) { editing.name = $('setName').value || 'Untitled'; save(); } });
+let delArmed = false;
+$('delSet').onclick = () => {
+  if (!delArmed) { delArmed = true; $('delSet').textContent = 'Tap again to delete'; return; }
+  state.setlists = state.setlists.filter(s => s !== editing); save(); showSetsIndex();
+};
+function renderItems(){
+  const its = editing.items;
+  $('items').innerHTML = its.length ? its.map((it, i) => {
+    const s = byId[it.songId];
+    if (!s) return `<div class="item" style="--a:var(--other)"><span class="n">${i + 1}</span><span class="t">(song removed)</span><button class="ib" data-act="rm" data-i="${i}" aria-label="Remove">✕</button></div>`;
+    const opts = keyList(s.key).map(k => `<option ${k === it.key ? 'selected' : ''}>${k}</option>`).join('');
+    return `<div class="item" style="--a:${accOf(s.id)}"><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span>
+      <select data-i="${i}" aria-label="Key for ${esc(s.title)}">${opts}</select>
+      <span class="acts"><button class="ib up" data-act="up" data-i="${i}" aria-label="Move up">↑</button>
+      <button class="ib" data-act="dn" data-i="${i}" aria-label="Move down">↓</button>
+      <button class="ib go" data-act="play" data-i="${i}" aria-label="Play from here">▶</button>
+      <button class="ib" data-act="rm" data-i="${i}" aria-label="Remove">✕</button></span></div>`;
+  }).join('') : '<p class="empty">This setlist is empty. Tap Add songs.</p>';
+}
+$('items').addEventListener('change', e => {
+  const sel = e.target.closest('select'); if (!sel) return;
+  editing.items[+sel.dataset.i].key = sel.value; save();
+});
+$('items').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const i = +b.dataset.i, its = editing.items;
+  if (b.dataset.act === 'up' && i > 0) [its[i - 1], its[i]] = [its[i], its[i - 1]];
+  if (b.dataset.act === 'dn' && i < its.length - 1) [its[i + 1], its[i]] = [its[i], its[i + 1]];
+  if (b.dataset.act === 'rm') its.splice(i, 1);
+  if (b.dataset.act === 'play') return playSet(i);
+  save(); renderItems();
+});
+function playSet(start){
+  const items = editing.items.filter(it => byId[it.songId]);
+  if (!items.length) return;
+  openPlayer({mode: 'set', setId: editing.id, items, idx: Math.min(start || 0, items.length - 1)});
+}
+$('playSet').onclick = () => playSet(0);
+$('addSongs').onclick = () => {
+  const html = `<h2>Add songs</h2><input id="aq" class="search" type="search" placeholder="Search songs"><ul class="list" id="aList"></ul>
+    <div class="bar"><button class="btn primary" id="aDone">Done</button><span id="aMsg" class="note"></span></div>`;
+  const close = openSheet(html);
+  const draw = () => {
+    const q = $('aq').value.trim().toLowerCase();
+    $('aList').innerHTML = SONGS.filter(s => !q || s.title.toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title)).map(s =>
+      `<li><button class="addrow${editing.items.some(it => it.songId === s.id) ? ' added' : ''}" data-add="${esc(s.id)}" style="--a:${accOf(s.id)}"><span class="mono">${esc(monoOf(s))}</span><span class="t">${esc(s.title)}</span><span class="kb">${esc(state.keys[s.id] || s.key)}</span><span class="plus">${editing.items.some(it => it.songId === s.id) ? 'Added' : '+ Add'}</span></button></li>`).join('');
+  };
+  draw(); $('aq').addEventListener('input', draw);
+  $('aList').addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if (!b) return;
+    const s = byId[b.dataset.add];
+    editing.items.push({songId: s.id, key: state.keys[s.id] || s.key}); save(); renderItems(); draw();
+    $('aMsg').textContent = 'Added ' + s.title;
+  });
+  $('aDone').onclick = close;
+};
+
+/* backup */
+$('copyBk').onclick = async () => {
+  const txt = JSON.stringify({setlists: state.setlists});
+  $('bkText').value = txt;
+  try { await navigator.clipboard.writeText(txt); $('bkMsg').textContent = 'Copied.'; }
+  catch (e) { $('bkText').select(); $('bkMsg').textContent = 'Select the text above and copy it.'; }
+};
+$('restoreBk').onclick = () => {
+  try {
+    const d = JSON.parse($('bkText').value);
+    if (!Array.isArray(d.setlists)) throw 0;
+    const have = new Set(state.setlists.map(s => s.id));
+    d.setlists.forEach(sl => { if (sl && sl.id && Array.isArray(sl.items) && !have.has(sl.id)) state.setlists.push({id: String(sl.id), name: String(sl.name || 'Setlist'), items: sl.items.map(it => ({songId: String(it.songId), key: String(it.key)}))}); });
+    save(); renderSets(); $('bkMsg').textContent = 'Restored.';
+  } catch (e) { $('bkMsg').textContent = 'That backup could not be read.'; }
+};
+
+/* ================= Sheet ================= */
+function openSheet(html){
+  const host = $('sheetHost');
+  host.innerHTML = `<div class="scrim"><div class="sheet" role="dialog">${html}</div></div>`;
+  const close = () => { host.innerHTML = ''; };
+  host.querySelector('.scrim').addEventListener('click', e => { if (e.target.classList.contains('scrim')) close(); });
+  return close;
+}
+
+/* ================= Player ================= */
+let P = null; // {mode, setId, items, idx, page, pages}
+function curSong(){ return byId[P.items[P.idx].songId]; }
+
+function renderLine(items, semi, flats){
+  if (items.length === 1 && items[0].type === 'note') return `<div class="ln noteline"><span class="nt">${esc(items[0].t)}</span></div>`;
+  const hasLyric = items.some(it => it.type === 'word');
+  if (!hasLyric) return `<div class="ln barline">${items.map(it => it.type === 'bars' ? `<span class="bars">${esc(trBars(it.c, semi, flats))}</span>` : `<span class="bars">${esc(trChord(it.c, semi, flats))}</span>`).join('<span>&nbsp;</span>')}</div>`;
+  const anyChord = items.some(it => it.type !== 'word' || it.segs.some(s => s.c));
+  const html = items.map(it => {
+    if (it.type === 'word') return `<span class="w">${it.segs.map(s => `<span class="sg"><span class="c">${s.c ? esc(trChord(s.c, semi, flats)) : ''}</span><span class="l">${esc(s.t)}</span></span>`).join('')}</span>`;
+    if (it.type === 'gap') return `<span class="w gap"><span class="sg"><span class="c">${esc(trChord(it.c, semi, flats))}</span><span class="l"> </span></span></span>`;
+    return `<span class="w"><span class="sg"><span class="c" style="white-space:pre">${esc(trBars(it.c, semi, flats))}</span><span class="l"> </span></span></span>`;
+  }).join('');
+  return `<div class="ln${anyChord ? '' : ' nochord'}">${html}</div>`;
+}
+function secHTML(sec, linesHTML, cont){
+  const kind = secKind(sec);
+  return `<div class="blk"><div class="lab ${kind}">${esc(sec.label + (cont ? ' (cont.)' : ''))}${sec.rep ? `<span class="rep">${esc(sec.rep)}</span>` : ''}</div><div class="sec ${kind}${sec.box === false ? ' nobox' : ''}"><div class="lines">${linesHTML.join('')}</div></div></div>`;
+}
+function secKind(sec){ return /pre/.test(sec.kind) ? 'prechorus' : ['intro','verse','chorus','bridge'].includes(sec.kind) ? sec.kind : 'other'; }
+// song structure as one row of short names; consecutive equal names become one item like "B×2"
+function progItems(song){
+  const out = [];
+  song.sections.forEach((sec, i) => {
+    if (!sec.label) return;
+    const a = String(sec.label).trim(), last = out[out.length - 1];
+    if (last && last.a === a && last.idx[last.idx.length - 1] === i - 1) last.idx.push(i);
+    else out.push({a, sh: secShort(a), kind: secKind(sec), idx: [i]});
+  });
+  return out;
+}
+// short names for chips not on this page: I, V1, C, PC/Pre, B, Tag ...
+function secShort(label){
+  const m = String(label).trim().match(/^(.*?)\s*(\d+)?$/), base = (m[1] || '').toLowerCase().replace(/[\s_-]+/g, ''), num = m[2] || '';
+  const map = {intro: 'I', verse: 'V', chorus: 'C', prechorus: 'Pre', pchorus: 'PC', bridge: 'B', tag: 'Tag', outro: 'Out', ending: 'End', interlude: 'Int', instrumental: 'Inst', refrain: 'R', turnaround: 'TA'};
+  return (map[base] || (m[1] || '').trim().split(/\s+/)[0].slice(0, 4)) + num;
+}
+// one row of chips. opt: z = size step 0..3, nowFull = 'all' | 'first', foldPast / foldTail = how many chips to fold into "…"
+function progHTML(items, onPage, allNow, opt){
+  if (!items.length) return '';
+  opt = opt || {};
+  const first = onPage.length ? Math.min(...onPage) : -1;
+  const st = items.map(it => {
+    const now = allNow || it.idx.some(i => onPage.includes(i));
+    return {it, now, past: !now && it.idx[it.idx.length - 1] < first};
+  });
+  let nowSeen = 0;
+  const chip = x => {
+    const n = x.it.idx.length, full = x.now && (opt.nowFull !== 'first' || nowSeen++ === 0);
+    const txt = full ? x.it.a + (n > 1 ? ' \u00D7' + n : '') : x.it.sh + (n > 1 ? '\u00D7' + n : '');
+    return `<span class="s ${x.it.kind}${x.now ? ' now' : x.past ? ' past' : ''}">${esc(txt)}</span>`;
+  };
+  const fold = '<span class="s other past">\u2026</span>';
+  let parts = st.map(chip);
+  const fp = Math.min(opt.foldPast || 0, st.filter(x => x.past).length);
+  if (fp > 1) parts = [fold].concat(parts.slice(fp));
+  const ft = opt.foldTail || 0;
+  if (ft > 1) { const ups = st.filter(x => !x.now && !x.past).length, k = Math.min(ft, ups); if (k > 1) parts = parts.slice(0, parts.length - k).concat([fold]); }
+  return `<div class="prog${opt.z ? ' z' + opt.z : ''}">${parts.join('')}</div>`;
+}
+// make each page's row fit on one line: smaller chips, then one full name, then fold past chips, then fold the end
+// after the pages are made: share the empty space at the bottom of each page as small gaps between boxes (at most 16px each)
+function spreadBlocks(){
+  $('track').querySelectorAll('.page').forEach(pg => {
+    const blks = pg.querySelectorAll(':scope > .blk');
+    if (blks.length < 2) return;
+    const cs = getComputedStyle(pg);
+    const bottom = pg.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
+    const free = bottom - blks[blks.length - 1].getBoundingClientRect().bottom - 2;
+    if (free <= 1) return;
+    const add = Math.min(16, Math.floor(free / (blks.length - 1)));
+    if (add < 1) return;
+    for (let i = 1; i < blks.length; i++) blks[i].style.marginTop = add + 'px';
+  });
+}
+function fitProgs(items, onPages){
+  const fits = e => e.scrollWidth <= e.clientWidth + 0.5;
+  const triesFor = op => {
+    const pastN = items.filter(it => !it.idx.some(i => op.includes(i)) && it.idx[it.idx.length - 1] < Math.min(...op)).length;
+    const upN = items.filter(it => !it.idx.some(i => op.includes(i)) && it.idx[0] > Math.max(...op)).length;
+    const t = [];
+    for (const z of [0, 1, 2, 3]) t.push({z, nowFull: 'all'});
+    for (const z of [0, 1, 2, 3]) t.push({z, nowFull: 'first'});
+    for (let k = 2; k <= pastN; k++) t.push({z: 3, nowFull: 'first', foldPast: k});
+    for (let k = 2; k <= upN; k++) t.push({z: 3, nowFull: 'first', foldPast: pastN, foldTail: k});
+    return t;
+  };
+  const run = (zMin) => {
+    let zUsed = 0;
+    $('track').querySelectorAll('.page > .prog').forEach((el, n) => {
+      const op = onPages[n]; let cur = el;
+      for (const t of triesFor(op).filter(t => t.z >= zMin)) {
+        const tmp = document.createElement('div'); tmp.innerHTML = progHTML(items, op, false, t);
+        const nel = tmp.firstChild; cur.replaceWith(nel); cur = nel;
+        if (fits(cur)) { zUsed = Math.max(zUsed, t.z); return; }
+      }
+      zUsed = 3;
+    });
+    return zUsed;
+  };
+  // first find the smallest chip size every page needs, then use that one size on all pages of the song
+  const z = run(0);
+  if (z > 0) run(z);
+}
+function headerHTML(song, key){
+  return `<div class="hdr"><span class="ti">${esc(song.title)} (${esc(key)})</span><span class="meta">${[song.orig ? 'Original (' + esc(song.orig) + ')' : '', esc(song.meta || '')].filter(Boolean).join(' · ')}</span></div>`;
+}
+
+const CAP_W = 393;
+function build(keepPage){
+  const song = curSong(), key = P.items[P.idx].key || song.key;
+  const semi = shiftOf(song.key, key), flats = FLAT_KEYS.has(key);
+  const W = window.innerWidth, H = window.innerHeight;
+  const meas = $('measure');
+  meas.style.width = W + 'px';
+  // page box to read padding
+  meas.innerHTML = `<div class="page" style="width:${W}px;height:${H}px"><div id="mInner"></div></div>`;
+  const pg = meas.firstChild, cs = getComputedStyle(pg);
+  const avail = H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+  const inner = $('mInner');
+  // text size: the first line of the first verse fills the screen width; longer lines wrap
+  const root = document.documentElement, BASE = 20;
+  root.style.setProperty('--fs', BASE + 'px');
+  const ref = song.sections.find(x => x.kind === 'verse') || song.sections.find(x => x.lines.some(l => l.some(it => it.type === 'word'))) || song.sections[0];
+  const refLine = ref ? (ref.lines.find(l => l.some(it => it.type === 'word')) || ref.lines[0]) : null;
+  inner.innerHTML = refLine ? secHTML(ref, [renderLine(refLine, semi, flats)], false) : '';
+  inner.querySelectorAll('.ln').forEach(ln => ln.style.flexWrap = 'nowrap');
+  const ratioNow = () => {
+    let r = 3;
+    for (const ln of inner.querySelectorAll('.ln')) {
+      const pad = parseFloat(getComputedStyle(ln).paddingLeft) + parseFloat(getComputedStyle(ln).paddingRight);
+      let cw = 0; for (const ch of ln.children) cw = Math.max(cw, ch.offsetLeft + ch.offsetWidth - ln.offsetLeft);
+      const need = Math.max(cw - parseFloat(getComputedStyle(ln).paddingLeft), ln.scrollWidth - pad);
+      r = Math.min(r, (ln.clientWidth - pad) / Math.max(1, need));
+    }
+    return r;
+  };
+  let ratio = ratioNow();
+  // never larger than on a 393pt-wide phone (iPhone 15 Pro): wider screens keep that size and fit more per page
+  if (W > CAP_W) {
+    pg.style.width = CAP_W + 'px';
+    ratio = Math.min(ratio, ratioNow());
+    pg.style.width = W + 'px';
+  }
+  const fit = Math.max(8, Math.min(32, Math.floor(BASE * ratio * 0.99 * 2) / 2));
+  P.fit = fit;
+  P.fs = fit;
+  root.style.setProperty('--fs', P.fs + 'px');
+  const pItems = progItems(song);
+  inner.innerHTML = progHTML(pItems, [], true, {z: 3, nowFull: 'first', foldPast: 99});
+  const progH = inner.firstChild ? inner.firstChild.getBoundingClientRect().height + 14 : 0;
+  const availP = avail - progH;
+  inner.innerHTML = headerHTML(song, key);
+  const hdrH = inner.firstChild.getBoundingClientRect().height + 6;
+  // measure sections
+  const secs = song.sections.map((sec, si) => {
+    const lines = sec.lines.map(l => renderLine(l, semi, flats));
+    inner.innerHTML = secHTML(sec, lines, false);
+    const el = inner.firstChild;
+    const lh = [...el.querySelectorAll('.ln')].map(x => x.getBoundingClientRect().height);
+    const total = el.getBoundingClientRect().height + 6;
+    return {sec, si, lines, lh, chrome: total - lh.reduce((a, b) => a + b, 0)};
+  });
+  // pack into pages: a section is never split; if it does not fit in the space left, it starts the next page.
+  // only a section taller than a whole page is split (marked "(cont.)").
+  const pages = [[headerHTML(song, key)]], onPage = [[]], firstOf = [null]; let used = hdrH;
+  const newPage = () => { pages.push([]); onPage.push([]); firstOf.push(null); used = 0; };
+  const put = (s, from, to, cont) => {
+    const n = pages.length - 1;
+    pages[n].push(secHTML(s.sec, s.lines.slice(from, to), cont));
+    if (!onPage[n].includes(s.si)) onPage[n].push(s.si);
+    if (!firstOf[n]) firstOf[n] = {si: s.si, start: from};
+  };
+  for (const s of secs) {
+    const total = s.chrome + s.lh.reduce((a, b) => a + b, 0);
+    if (used + total <= availP) { put(s, 0, s.lines.length, false); used += total; continue; }
+    if (total <= availP) { newPage(); put(s, 0, s.lines.length, false); used = total; continue; }
+    // taller than a page: start on a fresh page and split by lines
+    if (used > 0) newPage();
+    let i = 0, first = true;
+    while (i < s.lines.length) {
+      let h = s.chrome, j = i;
+      while (j < s.lines.length && used + h + s.lh[j] <= availP) { h += s.lh[j]; j++; }
+      if (j === i) { j = i + 1; h += s.lh[i]; }
+      put(s, i, j, !first);
+      used += h; first = false; i = j;
+      if (i < s.lines.length) newPage();
+    }
+  }
+  // what comes next, shown in the bottom bar of each page
+  P.next = pages.map((_, n) => {
+    const f = firstOf[n + 1]; if (!f) return null;
+    const sec = song.sections[f.si];
+    return {label: sec.label ? sec.label + (f.start > 0 ? ' (cont.)' : '') : '', kind: secKind(sec), note: sec.kind === 'note' ? sec.lines[0][0].t : ''};
+  });
+  meas.innerHTML = '';
+  P.pages = pages.length;
+  const track = $('track');
+  track.classList.remove('anim');
+  track.style.width = (W * pages.length) + 'px';
+  track.innerHTML = pages.map((p, n) => `<div class="page" style="width:${W}px">${progHTML(pItems, onPage[n], false)}${p.join('')}</div>`).join('');
+  fitProgs(pItems, onPage);
+  spreadBlocks();
+  P.W = W;
+  if (keepPage === 'last') P.page = pages.length - 1;
+  else if (typeof keepPage === 'number') P.page = Math.min(keepPage, pages.length - 1);
+  else P.page = 0;
+  place(false); updateUI();
+}
+function place(anim){
+  const t = $('track');
+  t.classList.toggle('anim', !!anim);
+  t.style.transform = `translate3d(${-P.page * P.W}px,0,0)`;
+}
+function updateUI(){
+  const song = curSong(), key = P.items[P.idx].key || song.key;
+  $('pTitle').textContent = song.title;
+  $('pKey').textContent = 'Key ' + key;
+  $('pPage').textContent = `Page ${P.page + 1} of ${P.pages}`;
+  const inSet = P.mode === 'set';
+  const nxt = P.next && P.next[P.page];
+  let l;
+  if (nxt) l = nxt.label ? `<span class="nl">Next</span><span class="nk ${nxt.kind}">${esc(nxt.label)}</span>` : nxt.note ? `<span class="nl">Next</span><span class="nt">${esc(nxt.note)}</span>` : '';
+  else if (inSet && P.idx < P.items.length - 1) { const nx = P.items[P.idx + 1]; l = `<span class="nl">Next song</span><span class="ns">${esc(byId[nx.songId].title)} (${esc(nx.key)})</span>`; }
+  else l = `<span class="nl">End</span><span class="nt">${esc(song.title)}</span>`;
+  $('fL').innerHTML = l;
+  $('fR').textContent = (inSet ? `Song ${P.idx + 1}/${P.items.length} · ` : '') + `${P.page + 1}/${P.pages}`;
+  $('bctl').classList.toggle('hidden', !inSet || $('ctl').classList.contains('hidden'));
+  $('setPos').textContent = inSet ? `Song ${P.idx + 1} of ${P.items.length}` : '';
+  $('prevSong').disabled = P.idx === 0; $('nextSong').disabled = P.idx >= P.items.length - 1;
+  ui.p = {mode: P.mode, setId: P.setId, idx: P.idx, page: P.page, items: P.items}; snap();
+}
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1100); }
+function go(dir){
+  if (dir > 0) {
+    if (P.page < P.pages - 1) { P.page++; place(true); updateUI(); }
+    else if (P.idx < P.items.length - 1) { P.idx++; build(0); const s = curSong(); toast(`${s.title} (${P.items[P.idx].key})`); }
+    else toast(P.mode === 'set' ? 'End of setlist' : 'End of song');
+  } else {
+    if (P.page > 0) { P.page--; place(true); updateUI(); }
+    else if (P.idx > 0) { P.idx--; build('last'); const s = curSong(); toast(`${s.title} (${P.items[P.idx].key})`); }
+    else toast('Start');
+  }
+}
+
+function openPlayer(p){
+  P = Object.assign({page: 0, pages: 1}, p);
+  $('home').classList.add('hidden'); $('player').classList.remove('hidden');
+  $('ctl').classList.add('hidden');
+  build(p.page || 0); keepAwake();
+  if (!state.hintSeen) { toast('Tap left or right edge to turn pages. Tap the middle for controls.'); state.hintSeen = 1; save(); }
+}
+function closePlayer(){
+  P = null; ui.p = null; snap();
+  $('player').classList.add('hidden'); $('home').classList.remove('hidden');
+  renderSongs(); if (editing) renderItems();
+}
+$('pBack').onclick = e => { e.stopPropagation(); closePlayer(); };
+$('prevSong').onclick = e => { e.stopPropagation(); if (P.idx > 0) { P.idx--; build(0); } };
+$('nextSong').onclick = e => { e.stopPropagation(); if (P.idx < P.items.length - 1) { P.idx++; build(0); } };
+$('pKey').onclick = e => {
+  e.stopPropagation();
+  const song = curSong(), it = P.items[P.idx];
+  const html = `<h2>Choose key · ${esc(song.title)}</h2><div class="keys">${keyList(song.key).map(k =>
+    `<button data-k="${k}" aria-pressed="${k === it.key}">${k}${k === song.key ? '<small>chart</small>' : ''}${song.orig && keyRoot(k).r === keyRoot(song.orig).r ? '<small>original</small>' : ''}</button>`).join('')}</div>`;
+  const close = openSheet(html);
+  document.querySelector('.keys').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-k]'); if (!b) return;
+    it.key = b.dataset.k;
+    if (P.mode === 'set') { const sl = state.setlists.find(s => s.id === P.setId); const orig = sl && sl.items.find(x => x.songId === it.songId); if (orig) orig.key = it.key; }
+    else state.keys[song.id] = it.key;
+    save(); close(); build(P.page);
+  });
+};
+['ctl', 'bctl'].forEach(id => $(id).addEventListener('pointerup', e => e.stopPropagation()));
+
+/* edge taps and swipes */
+let sx = null, sy = null, st = 0;
+const pl = $('player');
+pl.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); });
+pl.addEventListener('pointerup', e => {
+  if (sx === null || !P) return;
+  if (e.target.closest('#ctl,#bctl')) { sx = null; return; }
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { go(dx < 0 ? 1 : -1); return; }
+  if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
+  const x = e.clientX / window.innerWidth;
+  if (x < 0.33) go(-1);
+  else if (x > 0.67) go(1);
+  else { $('ctl').classList.toggle('hidden'); updateUI(); }
+});
+document.addEventListener('keydown', e => {
+  if (!P) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+});
+let rz;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P) build(P.page); }, 150); });
+
+/* ================= keep view across page updates ================= */
+const ui = {tab: 'songs', set: null, p: null};
+function snap(){ try { window.claude?.hot?.snapshot(() => ui); } catch (e) {} }
+function start(d){
+  renderSongs(); showStoreNote();
+  if (d && d.tab === 'sets') { setTab('sets'); if (d.set) openSet(d.set); else showSetsIndex(); }
+  if (d && d.p && d.p.items && d.p.items.every(it => byId[it.songId])) openPlayer({mode: d.p.mode, setId: d.p.setId, items: d.p.items, idx: Math.min(d.p.idx, d.p.items.length - 1), page: d.p.page});
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+<button id="swToast" type="button" aria-live="polite"><i></i><span>New version ready</span><b>Tap to update</b></button>
+<script>
+/* ===== Home-screen app: offline copy and a quiet update notice ===== */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  let waiting = null, tapped = false;
+  const t = document.getElementById('swToast');
+  const playing = () => { const p = document.getElementById('player'); return p && !p.classList.contains('hidden'); };
+  function offer(w) {
+    waiting = w;
+    const show = () => { if (!waiting) return; if (playing()) { setTimeout(show, 2000); return; } t.classList.add('on'); };
+    show();
+  }
+  t.addEventListener('click', () => { if (!waiting) return; tapped = true; t.classList.remove('on'); waiting.postMessage('SKIP_WAITING'); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tapped) location.reload(); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) offer(nw); });
+      });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>
