@@ -1,8 +1,8 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '1.9';
-const VERSION = '1.9-da000de54c';
+const APP_VERSION = '1.10';
+const VERSION = '1.10-de063f30f3';
 const CACHE = 'chord-charts-' + VERSION;
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
