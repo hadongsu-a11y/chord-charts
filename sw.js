@@ -1,6 +1,6 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '1.6';
-const VERSION = '1.6-8d49480ee1';
+const APP_VERSION = '1.7';
+const VERSION = '1.7-a3ea7926dc';
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
