@@ -143,7 +143,7 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .hdr .ti{font-weight:800;font-size:calc(var(--fs) * 1.12)}
 .hdr .meta{color:var(--sub);font-size:12px;margin-left:auto}
 
-.blk{padding-bottom:4.5px}
+.blk{padding-bottom:3.5px}
 .sec{--k:var(--box);--tint:4%;border:1.5px solid var(--k);background:var(--bg)}
 @supports (background:color-mix(in srgb,red 5%,white)){.sec{background:color-mix(in srgb,var(--k) var(--tint),var(--bg))}}
 @media (prefers-color-scheme:dark){.sec{--tint:6%}}
@@ -254,7 +254,7 @@ background:linear-gradient(150deg,#20367e,#4b2a8c);box-shadow:0 10px 28px rgba(3
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.5</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.6</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -724,7 +724,7 @@ function progHTML(items, onPage, allNow, opt){
   return `<div class="prog${opt.z ? ' z' + opt.z : ''}">${parts.join('')}</div>`;
 }
 // make each page's row fit on one line: smaller chips, then one full name, then fold past chips, then fold the end
-// after the pages are made: share the empty space at the bottom of each page as small gaps between boxes (at most 16px each)
+// after the pages are made: share the empty space at the bottom of each page as small gaps between boxes (at most 8px each)
 function pageOverflow(){
   // largest amount by which any page's content runs past the bottom of its usable area (0 = all fit)
   let worst = 0;
@@ -749,7 +749,7 @@ function spreadBlocks(){
     const bottom = pg.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
     const free = bottom - blks[blks.length - 1].getBoundingClientRect().bottom - 2;
     if (free <= 1) return;
-    const add = Math.min(12, Math.floor(free / (blks.length - 1)));
+    const add = Math.min(8, Math.floor(free / (blks.length - 1)));
     if (add < 1) return;
     for (let i = 1; i < blks.length; i++) blks[i].style.marginTop = add + 'px';
   });
@@ -1239,7 +1239,7 @@ function buildTab(keepPage){
   P.pages = screens.length;
   if (nota) fixHyphens(track);
   fitProgs(pItems, onPage);
-  // share the empty space at the bottom of each column as small gaps between boxes (at most 16px each)
+  // share the empty space at the bottom of each column as small gaps between boxes (at most 12px each)
   track.querySelectorAll('.col').forEach(col => {
     const blks = col.querySelectorAll(':scope > .blk');
     if (blks.length < 2) return;
