@@ -278,6 +278,12 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 #ctl .r2{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 #ctl .keybtn{color:var(--chord);font-weight:800;min-width:72px}
 #ctl .grow{flex:1}
+#ctl .ttl{padding-left:4px}
+/* Close (v1.13): right end of the top row, filled so it is easy to find */
+.closebtn{flex:none;display:inline-flex;align-items:center;gap:7px;border:0;padding:10px 18px 10px 14px;color:#fff;background:linear-gradient(150deg,var(--hero1),var(--hero2));box-shadow:0 6px 16px color-mix(in srgb,var(--hero2) 32%,transparent);transition:transform .12s}
+.closebtn:active{transform:scale(.95)}
+.closebtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;display:block}
+@supports (color:light-dark(#000,#fff)){.closebtn{background:linear-gradient(150deg,light-dark(var(--hero1),#5468d4),light-dark(var(--hero2),#8657e8));box-shadow:0 6px 16px light-dark(rgba(60,40,140,.3),rgba(0,0,0,.45))}}
 #wlNote{font-size:12px;color:var(--sub)}
 /* recording player (v1.11): lives in the controls panel, so it never sits on the chart */
 #player{--acc:var(--hero2);--acc2:var(--hero3)}
@@ -386,7 +392,7 @@ background:linear-gradient(150deg,#20367e,#4b2a8c);box-shadow:0 10px 28px rgba(3
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.12</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.1</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -432,8 +438,8 @@ background:linear-gradient(150deg,#20367e,#4b2a8c);box-shadow:0 10px 28px rgba(3
   <div class="foot"><span id="fA" class="fa hidden" aria-hidden="true"><i></i><i></i><i></i><b id="fAt"></b></span><span id="fL"></span><span id="fR"></span></div>
   <div id="ctl" class="hidden">
     <div class="r1">
-      <button id="pBack" class="btn">Close</button>
       <div class="ttl" id="pTitle"></div>
+      <button id="pBack" class="btn closebtn" aria-label="Close chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Close</button>
     </div>
     <div class="r2">
       <button id="pKey" class="btn keybtn"></button>
