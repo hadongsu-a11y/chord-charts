@@ -617,7 +617,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.2</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.3</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1986,7 +1986,7 @@ function updateUI(){
   audSync();
 }
 let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1100); }
+function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 1100); }
 function go(dir){
   if (dir > 0) {
     if (P.page < P.pages - 1) { P.page++; place(true); updateUI(); }
@@ -2066,7 +2066,7 @@ $('pKey').onclick = e => {
    it stays on their device only (never in this file). The whole recording is loaded, then played
    through a small pitch shifter (pitch-worklet.js) that follows the key chosen for the chart. */
 const AUDIO = (() => { try { const a = JSON.parse(document.getElementById('audio-data').textContent); a.keys = a.keys || {}; return a; } catch (e) { return {base: '', songs: [], keys: {}}; } })();
-const AUD = {listed: new Set(AUDIO.songs || []), has: {}, probing: {}, bytes: new Map(), ctx: null, node: null, mod: null, cur: null, drag: false, mem: ''};
+const AUD = {listed: new Set(AUDIO.songs || []), has: {}, probing: {}, bytes: new Map(), ctx: null, node: null, mod: null, cur: null, drag: false, mem: '', blob: ''};
 const TEAMKEY = 'wtc.teamPassword';
 function teamKey(){ try { return localStorage.getItem(TEAMKEY) || AUD.mem; } catch (e) { return AUD.mem; } }
 function setTeamKey(v){ AUD.mem = v || ''; try { if (v) localStorage.setItem(TEAMKEY, v); else localStorage.removeItem(TEAMKEY); } catch (e) {} }
@@ -2109,7 +2109,7 @@ async function audNode(){
   return (AUD.node = n);
 }
 function audPlain(id){ return audBase() + '/' + encodeURIComponent(id) + '.m4a'; }
-function audKeep(id, buf){ AUD.bytes.set(id, buf); while (AUD.bytes.size > 3) AUD.bytes.delete(AUD.bytes.keys().next().value); return buf; }
+function audKeep(id, buf){ AUD.bytes.clear(); AUD.bytes.set(id, buf); return buf; } // v2.3: one song's file at a time (phones have little memory)
 async function audFetch(id, onPct){
   if (AUD.bytes.has(id)) return AUD.bytes.get(id);
   const plain = audPlain(id);
@@ -2141,13 +2141,12 @@ function audDecode(ctx, buf){ return new Promise((res, rej) => { try { const p =
 function audTap(){
   if (!P) return;
   const song = curSong();
-  if (!audCtx()) { toast('This device can\u2019t play recordings'); return; }
   const c = AUD.cur;
   if (c && c.id === song.id) {
     if (c.ready) { if (c.playing) audPause(); else audPlay(); }
     return; // still loading
   }
-  if (!teamKey() && !OFF.idx[audPlain(song.id)]) return askTeamKey(() => { audCtx(); if (P && curSong() === song) audLoad(song); }, false);
+  if (!teamKey() && !OFF.idx[audPlain(song.id)]) return askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, false);
   audLoad(song);
 }
 function askTeamKey(onOk, wrong, label){
@@ -2195,17 +2194,95 @@ function askTeamKey(onOk, wrong, label){
   if (wrong) pin.classList.add('bad');
   draw();
 }
-async function audLoad(song){
-  audStop(); if (!AE.paused) AE.pause(); // only one thing plays at a time
-  const my = AUD.cur = {id: song.id, loading: true, pct: -1, ready: false, playing: false, sec: 0, dur: 0};
+// v2.3: the recording plays as recorded through a plain <audio> stream (starts at once, no decoding).
+// Only a changed recording key uses the key engine (decode + worklet); if that fails or takes too long, it falls back to as recorded.
+const CE = document.createElement('audio');
+CE.preload = 'auto'; CE.setAttribute('playsinline', ''); CE.setAttribute('aria-hidden', 'true'); CE.style.display = 'none';
+document.body.appendChild(CE);
+const AUD_LIMIT = 12000; // most time the key engine may take to get a song ready
+function audWait(p, ms, code){ let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(audErr(code)), ms); })]).finally(() => clearTimeout(t)); }
+function ceClear(){
+  try { CE.pause(); } catch (e) {}
+  CE.removeAttribute('src'); try { CE.load(); } catch (e) {}
+  if (AUD.blob) { URL.revokeObjectURL(AUD.blob); AUD.blob = ''; }
+}
+function wkClear(){ if (AUD.node) { AUD.node.port.postMessage({type: 'pause'}); AUD.node.port.postMessage({type: 'unload'}); } }
+function aeClear(){
+  // the Audio tab's player lets go of the phone's audio completely, not only pauses
+  if (typeof apCur === 'function' && apCur()) { apStop(); return; }
+  try { AE.pause(); } catch (e) {}
+  if (AE.getAttribute('src')) { AE.removeAttribute('src'); try { AE.load(); } catch (e) {} }
+}
+function ceMeta(song){
+  const ms = navigator.mediaSession; if (!ms) return;
+  try { if (typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({title: song.title, artist: 'Kutaisi Church Worship Team', album: 'Chord chart'}); } catch (e) {}
+  const set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+  set('play', () => audPlay()); set('pause', () => audPause()); set('stop', null);
+  set('previoustrack', null); set('nexttrack', null); set('seekbackward', null); set('seekforward', null);
+  set('seekto', d => { const c = AUD.cur; if (c && c.mode === 'el' && d && isFinite(d.seekTime)) { CE.currentTime = d.seekTime; } });
+}
+function audLoad(song){
+  audStop(); aeClear(); // only one thing plays at a time
+  const s = semisFor(song, audKey(song));
+  const my = AUD.cur = {id: song.id, mode: s ? 'wk' : 'el', loading: true, pct: -1, ready: false, playing: false, sec: 0, dur: 0};
   audUI();
+  if (s) audWk(song, my, 0, true); else audEl(song, my, 0, true);
+}
+function audSwitch(c, mode){
+  const song = curSong(); if (!song || song.id !== c.id) return;
+  const at = c.ready ? c.sec : 0, play = c.playing;
+  const my = AUD.cur = {id: c.id, mode, loading: true, pct: -1, ready: false, playing: false, sec: at, dur: c.dur};
+  audUI();
+  if (mode === 'wk') audWk(song, my, at, play); else { wkClear(); audEl(song, my, at, play); }
+}
+async function audEl(song, my, at, play){
+  ceClear();
+  const u = audPlain(song.id), off = !!OFF.idx[u];
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: play even with the ring/silent switch on
+  if (!off && !teamKey()) { AUD.cur = null; audUI(); return askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, false); }
+  let src = '';
+  if (off) {
+    if (play) { CE.src = SILENT; const p = CE.play(); if (p) p.catch(() => {}); } // keeps the tap's permission to play while the copy is read
+    const res = await offGet(u);
+    if (AUD.cur !== my) return;
+    if (res) { try { const b = await res.blob(); if (AUD.cur !== my) return; src = AUD.blob = URL.createObjectURL(b); } catch (e) {} }
+    if (!src) { delete OFF.idx[u]; offSave(); if (!teamKey()) { AUD.cur = null; audUI(); return askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, false); } }
+  }
+  my.seekTo = at > 0 ? at : 0;
+  CE.src = src || keyed(u);
+  ceMeta(song);
+  if (play) {
+    const p = CE.play();
+    if (p) p.catch(e => {
+      if (AUD.cur !== my || !e || e.name !== 'NotAllowedError') return;
+      my.loading = false; my.ready = true; my.playing = false; audUI(); // the phone wants a tap first
+    });
+  } else { try { CE.load(); } catch (e) {} my.loading = false; my.ready = true; audUI(); }
+}
+async function audWk(song, my, at, play){
+  const s = semisFor(song, audKey(song));
+  const back = (why) => { // as recorded, with a short note
+    if (AUD.cur !== my) return;
+    wkClear();
+    toast('The key couldn\u2019t change on this device, so it plays as recorded', 3600);
+    const fb = AUD.cur = {id: song.id, mode: 'el', fb: s, loading: true, pct: -1, ready: false, playing: false, sec: at, dur: my.dur};
+    audUI(); audEl(song, fb, at, play);
+  };
   try {
-    const node = await audNode();
+    ceClear(); aeClear(); // no <audio> may hold the phone's audio while the key engine starts
+    if (!audCtx()) throw audErr('device');
+    await audWait(AUD.ctx.resume ? AUD.ctx.resume() : Promise.resolve(), 4000, 'device');
+    if (AUD.cur !== my) return;
+    const node = await audWait(audNode(), 8000, 'device');
+    if (AUD.cur !== my) return;
+    wkClear(); // the last song leaves the key engine
+    for (const k of [...AUD.bytes.keys()]) if (k !== song.id) AUD.bytes.delete(k); // keep only this song's file
     const buf = await audFetch(song.id, p => { if (AUD.cur === my) { my.pct = p; audUI(); } });
     if (AUD.cur !== my) return;
     my.pct = 2; audUI(); // preparing
     let ab;
-    try { ab = await audDecode(AUD.ctx, buf); } catch (e) { throw audErr('decode'); }
+    try { ab = await audWait(audDecode(AUD.ctx, buf), AUD_LIMIT, 'timeout'); }
+    catch (e) { throw audErr(e && e.code === 'timeout' ? 'timeout' : 'decode'); }
     if (AUD.cur !== my) return;
     const len = ab.length, ch = [];
     for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) {
@@ -2213,36 +2290,80 @@ async function audLoad(song){
       for (let i = 0; i < len; i++) { const v = f[i]; a[i] = v >= 1 ? 32767 : v <= -1 ? -32767 : (v * 32767) | 0; }
       ch.push(a);
     }
-    node.port.postMessage({type: 'load', ch, len, sr: ab.sampleRate}, ch.map(a => a.buffer));
+    const sr = ab.sampleRate; ab = null;
+    node.port.postMessage({type: 'load', ch, len, sr}, ch.map(a => a.buffer));
+    if (at > 0) node.port.postMessage({type: 'seek', sec: at});
     AUD.has[song.id] = true;
-    Object.assign(my, {loading: false, ready: true, dur: len / ab.sampleRate});
-    audRatio(); audPlay();
+    Object.assign(my, {loading: false, ready: true, dur: len / sr, sec: at, semis: undefined});
+    ceMeta(song);
+    audRatio();
+    if (play && AUD.cur === my) audPlay(); else audUI();
   } catch (e) {
-    if (AUD.cur === my) AUD.cur = null;
     const code = e && e.code;
-    if (code === 'auth') { setTeamKey(''); if (P && curSong() === song) askTeamKey(() => { audCtx(); if (P && curSong() === song) audLoad(song); }, true); }
+    if (AUD.cur !== my) return;
+    if (code === 'device' || code === 'decode' || code === 'timeout') return back(code);
+    AUD.cur = null;
+    if (code === 'auth') { setTeamKey(''); if (P && curSong() === song) askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, true); }
     else if (code === 'missing') { AUD.has[song.id] = false; toast('No recording for this song yet'); }
-    else if (code === 'device') toast('This device can\u2019t change the key of a recording');
-    else if (code === 'decode') toast('This recording can\u2019t play on this device');
     else toast('The recording didn\u2019t load. Check the internet connection.');
     audUI();
   }
 }
-function audPlay(){ const c = AUD.cur; if (!c || !c.ready || !AUD.node) return; if (!AE.paused) AE.pause(); audCtx(); AUD.node.port.postMessage({type: 'play'}); if (c.sec >= c.dur - 0.05) c.sec = 0; c.playing = true; audUI(); }
-function audPause(){ const c = AUD.cur; if (!c || !AUD.node) return; AUD.node.port.postMessage({type: 'pause'}); c.playing = false; audUI(); }
+async function audElFail(my){
+  if (AUD.cur !== my) return;
+  const song = curSong(), wasBlob = CE.src.startsWith('blob:');
+  AUD.cur = null; audUI();
+  if (wasBlob) { toast('This recording can\u2019t play on this device'); return; }
+  let st = -1; const ac = window.AbortController ? new AbortController() : null;
+  try { const r = await fetch(keyed(audPlain(my.id)), {cache: 'no-store', signal: ac ? ac.signal : undefined}); st = r.status; if (ac) ac.abort(); } catch (e) {}
+  if (AUD.cur) return; // something else started meanwhile
+  if (st === 401 || st === 403) { setTeamKey(''); if (P && curSong() === song) askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, true); }
+  else if (st === 404) { AUD.has[my.id] = false; toast('No recording for this song yet'); audUI(); }
+  else if (st === -1) toast('The recording didn\u2019t load. Check the internet connection.');
+  else toast('This recording can\u2019t play on this device');
+}
+const ceOn = () => { const c = AUD.cur; return c && c.mode === 'el' && CE.getAttribute('src') && CE.src !== SILENT ? c : null; };
+CE.addEventListener('loadedmetadata', () => { const c = ceOn(); if (!c) return; if (isFinite(CE.duration)) c.dur = CE.duration; if (c.seekTo) { try { CE.currentTime = c.seekTo; } catch (e) {} c.sec = c.seekTo; c.seekTo = 0; } audTime(); });
+CE.addEventListener('durationchange', () => { const c = ceOn(); if (c && isFinite(CE.duration)) { c.dur = CE.duration; audTime(); } });
+CE.addEventListener('playing', () => { const c = ceOn(); if (!c) return; AUD.has[c.id] = true; c.loading = false; c.ready = true; c.playing = true; audUI(); });
+CE.addEventListener('pause', () => { const c = ceOn(); if (c && c.ready) { c.playing = false; audUI(); } });
+CE.addEventListener('timeupdate', () => { const c = ceOn(); if (c && !c.seekTo) { c.sec = CE.currentTime; audTime(); } });
+CE.addEventListener('ended', () => { const c = ceOn(); if (c) { c.playing = false; c.sec = c.dur; audUI(); } });
+CE.addEventListener('error', () => { const c = ceOn(); if (c) audElFail(c); });
+function audPlay(){
+  const c = AUD.cur; if (!c || !c.ready) return;
+  if (!AE.paused) AE.pause();
+  if (c.mode === 'el') {
+    if (CE.ended || (isFinite(CE.duration) && CE.currentTime >= CE.duration - 0.2)) CE.currentTime = 0;
+    const p = CE.play(); if (p) p.catch(() => {});
+    c.playing = true; audUI(); return;
+  }
+  if (!AUD.node) return;
+  audCtx(); AUD.node.port.postMessage({type: 'play'}); if (c.sec >= c.dur - 0.05) c.sec = 0; c.playing = true; audUI();
+}
+function audPause(){
+  const c = AUD.cur; if (!c) return;
+  if (c.mode === 'el') { try { CE.pause(); } catch (e) {} c.playing = false; audUI(); return; }
+  if (!AUD.node) return; AUD.node.port.postMessage({type: 'pause'}); c.playing = false; audUI();
+}
 function audStop(){
-  if (AUD.cur && AUD.node) { AUD.node.port.postMessage({type: 'pause'}); AUD.node.port.postMessage({type: 'unload'}); }
+  const had = !!AUD.cur;
+  ceClear(); if (had) wkClear();
   AUD.cur = null; AUD.drag = false;
+  if (had && !(typeof apCur === 'function' && apCur())) { const ms = navigator.mediaSession; if (ms) { try { ms.metadata = null; ms.playbackState = 'none'; } catch (e) {} } }
   if (P) audUI(); else { $('fA').classList.add('hidden'); }
 }
 function audRatio(){
-  const c = AUD.cur; if (!c || !c.ready || !AUD.node || !P) return;
+  const c = AUD.cur; if (!c || !P || c.loading || !c.ready) return;
   const song = curSong(); if (song.id !== c.id) return;
   const s = semisFor(song, audKey(song));
-  if (c.semis !== s) { c.semis = s; AUD.node.port.postMessage({type: 'ratio', ratio: Math.pow(2, s / 12)}); }
+  if (c.mode === 'wk') {
+    if (!s) return audSwitch(c, 'el'); // back to the original key: a plain stream again, and the decoded song is let go
+    if (c.semis !== s && AUD.node) { c.semis = s; AUD.node.port.postMessage({type: 'ratio', ratio: Math.pow(2, s / 12)}); }
+  } else if (s && c.fb !== s) audSwitch(c, 'wk');
 }
 function audMsg(d){
-  const c = AUD.cur; if (!c || !d) return;
+  const c = AUD.cur; if (!c || c.mode !== 'wk' || !d) return;
   if (d.type === 'time') { if (c.playing) { c.sec = d.sec; audTime(); } }
   else if (d.type === 'ended') { c.playing = false; c.sec = c.dur; audUI(); }
 }
@@ -2273,7 +2394,7 @@ function audUI(){
   const key = audKey(song), rk = recKey(song), s = semisFor(song, key);
   const n = $('aNote');
   if (c && c.loading) n.textContent = c.pct > 1 ? 'Getting it ready\u2026' : c.pct >= 0 ? `Loading ${Math.round(c.pct * 100)}%` : 'Loading\u2026';
-  else n.innerHTML = s ? `Recorded in ${esc(rk)}` : 'As recorded';
+  else n.innerHTML = c && c.fb ? 'Playing as recorded' : s ? `Recorded in ${esc(rk)}` : 'As recorded';
   $('aKeyN').textContent = key; $('aKey').classList.toggle('moved', !!s);
   $('aKey').setAttribute('aria-label', `Recording key ${key}` + (s ? `, recorded in ${rk}` : ''));
   audTime();
@@ -2307,11 +2428,14 @@ $('aKey').addEventListener('click', e => {
   const show = () => { const c = AUD.cur; if (!c || !c.ready) return; $('aTime').textContent = `${fmtT(sk.value / 1000 * c.dur)} / ${fmtT(c.dur)}`; sk.style.setProperty('--v', sk.value / 10 + '%'); };
   sk.addEventListener('input', () => { AUD.drag = true; show(); });
   sk.addEventListener('change', () => {
-    AUD.drag = false; const c = AUD.cur; if (!c || !c.ready || !AUD.node) return;
-    c.sec = sk.value / 1000 * c.dur; AUD.node.port.postMessage({type: 'seek', sec: c.sec}); audTime();
+    AUD.drag = false; const c = AUD.cur; if (!c || !c.ready) return;
+    c.sec = sk.value / 1000 * c.dur;
+    if (c.mode === 'el') { try { CE.currentTime = c.sec; } catch (e) {} }
+    else if (AUD.node) AUD.node.port.postMessage({type: 'seek', sec: c.sec});
+    audTime();
   });
 })();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUD.ctx && AUD.cur && AUD.cur.playing && AUD.ctx.state !== 'running') { try { AUD.ctx.resume(); } catch (e) {} } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUD.ctx && AUD.cur && AUD.cur.mode === 'wk' && AUD.cur.playing && AUD.ctx.state !== 'running') { try { AUD.ctx.resume(); } catch (e) {} } });
 
 /* edge taps and swipes */
 let sx = null, sy = null, st = 0;
