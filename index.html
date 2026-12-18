@@ -617,7 +617,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.3</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.4</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2136,7 +2136,8 @@ async function audFetch(id, onPct){
   } else buf = await r.arrayBuffer();
   return audKeep(id, buf);
 }
-function audDecode(ctx, buf){ return new Promise((res, rej) => { try { const p = ctx.decodeAudioData(buf.slice(0), res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } }); }
+// v2.4: noSlice: the caller has its own copy already (and let go of the stored file), so decodeAudioData takes the buffer as it is
+function audDecode(ctx, buf, noSlice){ return new Promise((res, rej) => { try { const p = ctx.decodeAudioData(noSlice ? buf : buf.slice(0), res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } }); }
 
 function audTap(){
   if (!P) return;
@@ -2222,8 +2223,9 @@ function ceMeta(song){
   set('seekto', d => { const c = AUD.cur; if (c && c.mode === 'el' && d && isFinite(d.seekTime)) { CE.currentTime = d.seekTime; } });
 }
 function audLoad(song){
-  audStop(); aeClear(); // only one thing plays at a time
   const s = semisFor(song, audKey(song));
+  if (s) audCtx(); // v2.4: wake the key engine inside the tap, before anything is reset or awaited
+  audStop(); aeClear(); // only one thing plays at a time
   const my = AUD.cur = {id: song.id, mode: s ? 'wk' : 'el', loading: true, pct: -1, ready: false, playing: false, sec: 0, dur: 0};
   audUI();
   if (s) audWk(song, my, 0, true); else audEl(song, my, 0, true);
@@ -2233,7 +2235,7 @@ function audSwitch(c, mode){
   const at = c.ready ? c.sec : 0, play = c.playing;
   const my = AUD.cur = {id: c.id, mode, loading: true, pct: -1, ready: false, playing: false, sec: at, dur: c.dur};
   audUI();
-  if (mode === 'wk') audWk(song, my, at, play); else { wkClear(); audEl(song, my, at, play); }
+  if (mode === 'wk') { audCtx(); audWk(song, my, at, play); } else { wkClear(); audEl(song, my, at, play); } // v2.4: audCtx() inside the tap, before ceClear() or any await
 }
 async function audEl(song, my, at, play){
   ceClear();
@@ -2280,18 +2282,21 @@ async function audWk(song, my, at, play){
     const buf = await audFetch(song.id, p => { if (AUD.cur === my) { my.pct = p; audUI(); } });
     if (AUD.cur !== my) return;
     my.pct = 2; audUI(); // preparing
+    // v2.4: the stored file is let go at once; one copy goes to decodeAudioData, which takes it over (no second slice)
+    const copy = buf.slice(0); AUD.bytes.clear();
     let ab;
-    try { ab = await audWait(audDecode(AUD.ctx, buf), AUD_LIMIT, 'timeout'); }
+    try { ab = await audWait(audDecode(AUD.ctx, copy, true), AUD_LIMIT, 'timeout'); }
     catch (e) { throw audErr(e && e.code === 'timeout' ? 'timeout' : 'decode'); }
     if (AUD.cur !== my) return;
-    const len = ab.length, ch = [];
-    for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) {
-      const f = ab.getChannelData(c), a = new Int16Array(len);
-      for (let i = 0; i < len; i++) { const v = f[i]; a[i] = v >= 1 ? 32767 : v <= -1 ? -32767 : (v * 32767) | 0; }
-      ch.push(a);
+    // v2.4: one mono channel, (L + R) / 2: half the memory posted to the worklet, which copies mono to both stereo outputs
+    const len = ab.length, sr = ab.sampleRate, mono = new Int16Array(len);
+    const L = ab.getChannelData(0), R = ab.numberOfChannels >= 2 ? ab.getChannelData(1) : null;
+    for (let i = 0; i < len; i++) {
+      const v = R ? (L[i] + R[i]) * 0.5 : L[i];
+      mono[i] = v >= 1 ? 32767 : v <= -1 ? -32767 : (v * 32767) | 0;
     }
-    const sr = ab.sampleRate; ab = null;
-    node.port.postMessage({type: 'load', ch, len, sr}, ch.map(a => a.buffer));
+    ab = null;
+    node.port.postMessage({type: 'load', ch: [mono], len, sr}, [mono.buffer]);
     if (at > 0) node.port.postMessage({type: 'seek', sec: at});
     AUD.has[song.id] = true;
     Object.assign(my, {loading: false, ready: true, dur: len / sr, sec: at, semis: undefined});
