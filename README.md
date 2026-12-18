@@ -25,10 +25,10 @@ Open the link in Safari, tap Share, then Add to Home Screen.
 
 ## Updating songs
 
-Run `python3 build.py`, then upload the new files from `pwa/` over the old ones.
+Run `python3 build.py --bump` (raises the app version shown on the home screen), then upload the new files from `pwa/` over the old ones.
 Phones get the new version the next time they open the app online: a small
 "New version ready" notice appears, and one tap reloads it.
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-18 05:11 UTC, cache version `15045552a4`.
+Build 2026-12-18 05:13 UTC, app version v1.0, cache version `1.0-4862d7cba0`.
