@@ -319,13 +319,34 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .akey small{font:800 9.5px/1 var(--hfont);letter-spacing:.08em;text-transform:uppercase;opacity:.8}
 .akey b{font:800 17px/1 var(--hfont)}
 .akey.moved{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
-.aknote{margin:-4px 0 12px;font-size:13.5px;color:var(--sub);line-height:1.45}
-.akeys button[aria-pressed=true]{background:var(--acc,var(--hero2));border-color:var(--acc,var(--hero2));color:#fff}
-.akeys button{color:var(--acc,var(--hero2))}
-.akeys{--acc:var(--hero2)}
-@supports (color:light-dark(#000,#fff)){.akeys{--acc:light-dark(var(--hero2),#c9b5ff)}.akeys button[aria-pressed=true]{color:light-dark(#fff,#1a1230)}}
-.akeys button small{color:var(--sub)}
-.akeys button[aria-pressed=true] small{color:inherit;opacity:.85}
+.aknote{margin:12px 2px 0;font-size:13.5px;color:var(--sub);line-height:1.45}
+/* recording key sheet (v2.5): semitone stepper with a live target key display */
+.ktune{position:relative;overflow:hidden;border-radius:22px;padding:16px;color:#fff;background:radial-gradient(130% 95% at 100% 0%,color-mix(in srgb,var(--hero3) 78%,transparent) 0%,transparent 58%),radial-gradient(90% 80% at 0% 100%,rgba(190,160,255,.24) 0%,transparent 62%),linear-gradient(150deg,var(--hero1) 0%,var(--hero2) 74%);border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 36px color-mix(in srgb,var(--hero2) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+.ktune::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 34%)}
+.krec{position:relative;z-index:1;display:inline-flex;align-items:baseline;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:800 10.5px/1 var(--hfont);letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.krec b{font:900 15px/1 var(--hfont);letter-spacing:.01em;text-transform:none;color:#fff}
+.kstep{position:relative;z-index:1;display:grid;grid-template-columns:66px minmax(0,1fr) 66px;align-items:center;gap:12px;margin:18px 0 16px}
+.ksb{display:flex;align-items:center;justify-content:center;width:66px;height:66px;padding:0;border-radius:22px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 18px rgba(8,4,36,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .12s,background .15s,border-color .15s,opacity .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ksb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.ksb:active:not(:disabled){transform:scale(.92);background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.5)}
+.ksb:disabled{opacity:.3;box-shadow:none;cursor:default}
+.ksb:focus-visible,.kreset:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.kread{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.kread b{font:900 44px/1 var(--hfont);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;transition:color .18s}
+.kread small{font:800 10px/1 var(--hfont);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.ktune.moved .kread b{color:#ffd9b3;text-shadow:0 0 22px rgba(255,170,96,.45)}
+.kout{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 12px 12px;border-radius:16px;background:rgba(8,5,30,.28);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .2s,background .2s}
+.kout .klab{font:800 10px/1 var(--hfont);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.kout .kkey{font:900 40px/1.05 var(--hfont);letter-spacing:-.01em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.kout .ksub{font:700 13px/1.3 var(--hfont);color:rgba(255,255,255,.8)}
+.ktune.moved .kout{border-color:rgba(255,205,150,.42);background:rgba(8,5,30,.36)}
+.ktune.moved .kkey{color:#ffe3c8}
+.kreset{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--hero2) 32%,var(--line));background:var(--home);color:var(--hero2);font:800 14.5px/1 var(--hfont);transition:transform .12s,opacity .15s,background .15s;-webkit-tap-highlight-color:transparent}
+@supports (color:light-dark(#000,#fff)){.kreset{color:light-dark(var(--hero2),#d9c8ff);border-color:light-dark(color-mix(in srgb,var(--hero2) 32%,var(--line)),rgba(201,181,255,.34))}}
+.kreset svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kreset:active:not(:disabled){transform:scale(.98);background:color-mix(in srgb,var(--hero2) 8%,var(--home))}
+.kreset:disabled{opacity:.4;cursor:default}
+@media (max-width:359px){.kstep{grid-template-columns:58px minmax(0,1fr) 58px;gap:8px}.ksb{width:58px;height:58px;border-radius:19px}.kread b{font-size:38px}.kout .kkey{font-size:34px}}
 @media (max-width:520px){.atop:has(.atime:not(:empty)) .alab{display:none}}
 /* while the controls are hidden, a small sign in the bottom strip shows the recording is on (no taps, covers nothing) */
 .fa{flex:none;display:inline-flex;align-items:flex-end;gap:2px;margin-right:auto;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
@@ -617,7 +638,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.4</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.5</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1068,7 +1089,7 @@ setTimeout(keepAwake, 0);
 /* ================= Storage (this device only) ================= */
 const STORE_KEY = 'wtc.v1';
 let storeOK = true;
-let state = {setlists: [], keys: {}, akeys: {}, fs: 17};
+let state = {setlists: [], keys: {}, akeys: {}, asemis: {}, fs: 17};
 try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) state = Object.assign(state, JSON.parse(raw));
@@ -2074,8 +2095,21 @@ function audBase(){ return String(AUDIO.base || '').replace(/\/+$/, ''); }
 function audOn(song){ if (!audBase() || !song) return false; const h = AUD.has[song.id]; return h === undefined ? AUD.listed.has(song.id) : h; }
 function recKey(song){ return AUDIO.keys[song.id] || song.orig || song.key; }
 // v1.12: the recording has its own key (starts at the recorded key), kept per song on this device; the chart key no longer moves it
-function audKey(song){ const k = state.akeys && state.akeys[song.id]; return k || recKey(song); }
+// v2.5: the recording key is kept in semitones (state.asemis, -12..+12); an older saved key name in state.akeys still counts
+function audSemis(song){
+  const m = state.asemis && state.asemis[song.id];
+  if (typeof m === 'number' && isFinite(m)) return Math.max(-12, Math.min(12, Math.round(m)));
+  const k = state.akeys && state.akeys[song.id];
+  return k ? semisFor(song, k) : 0;
+}
+function audKey(song){
+  const rk = recKey(song), s = audSemis(song);
+  if (!s) return rk;
+  const kr = keyRoot(rk), r = ((kr.r + s) % 12 + 12) % 12;
+  return (kr.minor ? MINOR_KEYS : MAJOR_KEYS)[r];
+}
 function semisFor(song, key){ const s = ((keyRoot(key).r - keyRoot(recKey(song)).r) % 12 + 12) % 12; return s >= 6 ? s - 12 : s; }
+function semisLabel(s){ const n = Math.abs(s), dir = s < 0 ? 'down' : 'up'; return n === 12 ? `1 octave ${dir}` : `${n} semitone${n === 1 ? '' : 's'} ${dir}`; }
 function fmtT(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function audErr(code, msg){ const e = new Error(msg || code); e.code = code; return e; }
 
@@ -2222,18 +2256,19 @@ function ceMeta(song){
   set('previoustrack', null); set('nexttrack', null); set('seekbackward', null); set('seekforward', null);
   set('seekto', d => { const c = AUD.cur; if (c && c.mode === 'el' && d && isFinite(d.seekTime)) { CE.currentTime = d.seekTime; } });
 }
-function audLoad(song){
-  const s = semisFor(song, audKey(song));
+function audLoad(song, play){
+  if (play === undefined) play = true;
+  const s = audSemis(song);
   if (s) audCtx(); // v2.4: wake the key engine inside the tap, before anything is reset or awaited
   audStop(); aeClear(); // only one thing plays at a time
-  const my = AUD.cur = {id: song.id, mode: s ? 'wk' : 'el', loading: true, pct: -1, ready: false, playing: false, sec: 0, dur: 0};
+  const my = AUD.cur = {id: song.id, mode: s ? 'wk' : 'el', loading: true, pct: -1, ready: false, playing: false, want: play, sec: 0, dur: 0};
   audUI();
-  if (s) audWk(song, my, 0, true); else audEl(song, my, 0, true);
+  if (s) audWk(song, my, 0, play); else audEl(song, my, 0, play);
 }
 function audSwitch(c, mode){
   const song = curSong(); if (!song || song.id !== c.id) return;
   const at = c.ready ? c.sec : 0, play = c.playing;
-  const my = AUD.cur = {id: c.id, mode, loading: true, pct: -1, ready: false, playing: false, sec: at, dur: c.dur};
+  const my = AUD.cur = {id: c.id, mode, loading: true, pct: -1, ready: false, playing: false, want: play, sec: at, dur: c.dur};
   audUI();
   if (mode === 'wk') { audCtx(); audWk(song, my, at, play); } else { wkClear(); audEl(song, my, at, play); } // v2.4: audCtx() inside the tap, before ceClear() or any await
 }
@@ -2262,7 +2297,7 @@ async function audEl(song, my, at, play){
   } else { try { CE.load(); } catch (e) {} my.loading = false; my.ready = true; audUI(); }
 }
 async function audWk(song, my, at, play){
-  const s = semisFor(song, audKey(song));
+  const s = audSemis(song);
   const back = (why) => { // as recorded, with a short note
     if (AUD.cur !== my) return;
     wkClear();
@@ -2299,7 +2334,7 @@ async function audWk(song, my, at, play){
     node.port.postMessage({type: 'load', ch: [mono], len, sr}, [mono.buffer]);
     if (at > 0) node.port.postMessage({type: 'seek', sec: at});
     AUD.has[song.id] = true;
-    Object.assign(my, {loading: false, ready: true, dur: len / sr, sec: at, semis: undefined});
+    Object.assign(my, {loading: false, ready: true, dur: len / sr, sec: at, semis: undefined, playing: play});
     ceMeta(song);
     audRatio();
     if (play && AUD.cur === my) audPlay(); else audUI();
@@ -2361,7 +2396,7 @@ function audStop(){
 function audRatio(){
   const c = AUD.cur; if (!c || !P || c.loading || !c.ready) return;
   const song = curSong(); if (song.id !== c.id) return;
-  const s = semisFor(song, audKey(song));
+  const s = audSemis(song);
   if (c.mode === 'wk') {
     if (!s) return audSwitch(c, 'el'); // back to the original key: a plain stream again, and the decoded song is let go
     if (c.semis !== s && AUD.node) { c.semis = s; AUD.node.port.postMessage({type: 'ratio', ratio: Math.pow(2, s / 12)}); }
@@ -2396,12 +2431,12 @@ function audUI(){
   b.classList.toggle('spin', !!(c && c.loading && (c.pct < 0 || c.pct > 1)));
   b.style.setProperty('--p', c && c.loading && c.pct >= 0 ? Math.round(Math.min(1, c.pct) * 100) : 0);
   b.setAttribute('aria-label', c && c.playing ? 'Pause recording' : 'Play recording');
-  const key = audKey(song), rk = recKey(song), s = semisFor(song, key);
+  const key = audKey(song), rk = recKey(song), s = audSemis(song);
   const n = $('aNote');
   if (c && c.loading) n.textContent = c.pct > 1 ? 'Getting it ready\u2026' : c.pct >= 0 ? `Loading ${Math.round(c.pct * 100)}%` : 'Loading\u2026';
   else n.innerHTML = c && c.fb ? 'Playing as recorded' : s ? `Recorded in ${esc(rk)}` : 'As recorded';
   $('aKeyN').textContent = key; $('aKey').classList.toggle('moved', !!s);
-  $('aKey').setAttribute('aria-label', `Recording key ${key}` + (s ? `, recorded in ${rk}` : ''));
+  $('aKey').setAttribute('aria-label', `Recording key ${key}` + (s ? `, recorded in ${rk}, ${semisLabel(s)}` : ''));
   audTime();
 }
 function audTime(){
@@ -2415,18 +2450,53 @@ function audTime(){
   const f = $('fA'); f.classList.toggle('hidden', !c); f.classList.toggle('on', !!(c && c.playing)); $('fAt').textContent = c ? fmtT(sec) : '';
 }
 $('aPlay').addEventListener('click', e => { e.stopPropagation(); audTap(); });
+// v2.5: the recording key sheet is a semitone stepper (-12..+12) that shows the key it moves to, live
 $('aKey').addEventListener('click', e => {
   e.stopPropagation(); if (!P) return;
-  const song = curSong(), rk = recKey(song), cur = audKey(song), chart = P.items[P.idx].key || song.key, same = (a, b) => keyRoot(a).r === keyRoot(b).r;
-  const close = openSheet(`<h2>Recording key \u00b7 ${esc(song.title)}</h2>
-    <p class="aknote">The recording plays in this key. It doesn\u2019t follow the chart, so with a capo you can read one key and hear another.</p>
-    <div class="keys akeys">${keyList(rk).map(k => `<button data-k="${k}" aria-pressed="${same(k, cur)}">${k}${same(k, rk) ? '<small>recorded</small>' : ''}${same(k, chart) ? '<small>chart</small>' : ''}</button>`).join('')}</div>`);
-  document.querySelector('.akeys').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-k]'); if (!b) return;
-    state.akeys = state.akeys || {};
-    if (same(b.dataset.k, rk)) delete state.akeys[song.id]; else state.akeys[song.id] = b.dataset.k;
-    save(); close(); audRatio(); audUI();
+  const song = curSong(), rk = recKey(song);
+  openSheet(`<h2>Recording key \u00b7 ${esc(song.title)}</h2>
+    <div class="ktune" id="kTune">
+      <span class="krec">Recorded in <b>${esc(rk)}</b></span>
+      <div class="kstep">
+        <button class="ksb" type="button" data-d="-1" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <div class="kread" aria-live="polite"><b id="kNum"></b><small>Semitones</small></div>
+        <button class="ksb" type="button" data-d="1" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <div class="kout">
+        <span class="klab">Key</span>
+        <b class="kkey" id="kKey" aria-live="polite"></b>
+        <span class="ksub" id="kSub"></span>
+      </div>
+    </div>
+    <button class="kreset" id="kReset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.8-8.3L4 10"/></svg>Reset (Original)</button>
+    <p class="aknote">The recording plays in the key you pick here. It doesn\u2019t follow the chart, so with a capo you can read one key and hear another.</p>`);
+  const tune = document.getElementById('kTune'), num = document.getElementById('kNum'), keyEl = document.getElementById('kKey'), sub = document.getElementById('kSub'), rst = document.getElementById('kReset');
+  const minus = tune.querySelector('[data-d="-1"]'), plus = tune.querySelector('[data-d="1"]');
+  const draw = () => {
+    const s = audSemis(song);
+    num.textContent = s > 0 ? '+' + s : String(s);
+    keyEl.textContent = audKey(song);
+    sub.textContent = s ? semisLabel(s) : 'As recorded';
+    tune.classList.toggle('moved', !!s);
+    minus.disabled = s <= -12; plus.disabled = s >= 12; rst.disabled = !s;
+  };
+  const setS = v => {
+    v = Math.max(-12, Math.min(12, Math.round(v)));
+    state.asemis = state.asemis || {};
+    if (state.akeys && state.akeys[song.id] !== undefined) delete state.akeys[song.id];
+    if (v) state.asemis[song.id] = v; else delete state.asemis[song.id];
+    save(); draw();
+    const c = AUD.cur;
+    if (c && c.id === song.id && c.loading && c.mode === 'el' && v) audLoad(song, c.want !== false); // a stream still loading restarts in the new key inside this tap
+    else audRatio();
+    audUI();
+  };
+  tune.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-d]'); if (!b || b.disabled) return;
+    setS(audSemis(song) + Number(b.dataset.d));
   });
+  rst.addEventListener('click', () => { if (audSemis(song)) setS(0); });
+  draw();
 });
 (() => {
   const sk = $('aSeek');
