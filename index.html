@@ -128,10 +128,10 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 #player{position:fixed;inset:0;background:var(--bg);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #track{position:absolute;top:0;left:0;height:100%;display:flex;will-change:transform}
 @media (prefers-reduced-motion:no-preference){#track.anim{transition:transform .16s ease-out}}
-.page{flex:none;height:100%;overflow:hidden;padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 20px) calc(var(--safe-l) + 8px)}
-.foot{position:absolute;left:0;right:0;bottom:0;padding:0 calc(var(--safe-r) + 10px) calc(var(--safe-b) + 3px) calc(var(--safe-l) + 10px);display:flex;justify-content:space-between;font-size:12px;color:var(--sub);pointer-events:none;height:calc(var(--safe-b) + 18px);align-items:flex-end}
+.page{flex:none;height:100%;overflow:hidden;padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 8px)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:0 calc(var(--safe-r) + 10px) calc(var(--safe-b) + 3px) calc(var(--safe-l) + 10px);display:flex;justify-content:flex-end;font-size:11px;color:var(--sub);pointer-events:none;height:calc(var(--safe-b) + 15px);align-items:flex-end}
 .foot b{color:var(--ink);font-weight:600}
-#fL{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
+#fL{display:none}
 #fR{flex:none;margin-left:12px;font-variant-numeric:tabular-nums}
 .foot .nl{flex:none;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);opacity:.8}
 .foot .nk{flex:none;font-weight:800;color:var(--other)}
@@ -143,7 +143,7 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .hdr .ti{font-weight:800;font-size:calc(var(--fs) * 1.12)}
 .hdr .meta{color:var(--sub);font-size:12px;margin-left:auto}
 
-.blk{padding-bottom:6px}
+.blk{padding-bottom:4.5px}
 .sec{--k:var(--box);--tint:4%;border:1.5px solid var(--k);background:var(--bg)}
 @supports (background:color-mix(in srgb,red 5%,white)){.sec{background:color-mix(in srgb,var(--k) var(--tint),var(--bg))}}
 @media (prefers-color-scheme:dark){.sec{--tint:6%}}
@@ -180,13 +180,13 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 /* tablet (iPad, Android tablets): the original chart page as it is, label column on the left, no wrapping */
 .tabv .cols{display:flex;align-items:flex-start;justify-content:center}
 .tabv .page>.prog{max-width:var(--cw,none);margin-left:auto;margin-right:auto}
-.tabv .page{padding:calc(var(--safe-t) + 16px) calc(var(--safe-r) + 24px) calc(var(--safe-b) + 30px) calc(var(--safe-l) + 24px)}
-.tabv .foot{font-size:14px;padding-left:calc(var(--safe-l) + 24px);padding-right:calc(var(--safe-r) + 24px);padding-bottom:calc(var(--safe-b) + 6px);height:calc(var(--safe-b) + 26px)}
+.tabv .page{padding:calc(var(--safe-t) + 16px) calc(var(--safe-r) + 24px) calc(var(--safe-b) + 24px) calc(var(--safe-l) + 24px)}
+.tabv .foot{font-size:13px;padding-left:calc(var(--safe-l) + 24px);padding-right:calc(var(--safe-r) + 24px);padding-bottom:calc(var(--safe-b) + 5px);height:calc(var(--safe-b) + 22px)}
 .tabv .foot .nl{font-size:11px}
 .tabv .col{flex:none;overflow:hidden}
 .tabv .hdr{margin:0 2px 10px}
 .tabv .hdr .meta{font-size:calc(var(--fs) * .8)}
-.tabv .blk.tb{padding-bottom:8px}
+.tabv .blk.tb{padding-bottom:6px}
 .tabv .tb .sec{display:grid;grid-template-columns:var(--labw) minmax(0,1fr)}
 .tabv .tlab{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:calc(var(--fs) * .9);line-height:1.25;padding:5px 6px 5px 6px !important;white-space:nowrap;color:var(--k);border-right:1px solid var(--line)}
 @supports (color:color-mix(in srgb,red 5%,white)){.tabv .tlab{border-right-color:color-mix(in srgb,var(--k) 30%,transparent)}}
@@ -202,7 +202,7 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .nsys .harm text{fill:var(--ctext);font-weight:700}
 .nsys .harm tspan{font-size:341px} /* pad chords: 405 -> 384 (1px smaller) -> 341 (same 90%->80% step as chord charts, Dec 18) */
 /* sheet music on the tablet: no boxes, like the original page; each section is marked by a number in a square and its name */
-.tabv .blk.nb{padding-bottom:6px}
+.tabv .blk.nb{padding-bottom:4.5px}
 .nb .nlab{display:flex;align-items:center;gap:.45em;font-weight:800;font-size:calc(var(--fs) * 1.05);line-height:1.2;padding:0 2px 2px}
 .nb .nlab .num{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:1.5em;height:1.5em;padding:0 .35em;border-radius:6px;background:var(--k);color:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18);font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:.85em;line-height:1}
 .nb .nlab .rep{font-weight:700;font-size:.82em;opacity:.75}
@@ -254,7 +254,7 @@ background:linear-gradient(150deg,#20367e,#4b2a8c);box-shadow:0 10px 28px rgba(3
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.3</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v1.4</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -725,6 +725,22 @@ function progHTML(items, onPage, allNow, opt){
 }
 // make each page's row fit on one line: smaller chips, then one full name, then fold past chips, then fold the end
 // after the pages are made: share the empty space at the bottom of each page as small gaps between boxes (at most 16px each)
+function pageOverflow(){
+  // largest amount by which any page's content runs past the bottom of its usable area (0 = all fit)
+  let worst = 0;
+  $('track').querySelectorAll('.page').forEach(pg => {
+    const r = pg.getBoundingClientRect(), cs = getComputedStyle(pg);
+    const bottom = r.top + pg.clientHeight - parseFloat(cs.paddingBottom);
+    let last = 0;
+    for (const ch of pg.children) last = Math.max(last, ch.getBoundingClientRect().bottom);
+    worst = Math.max(worst, last - bottom);
+    pg.querySelectorAll('.col').forEach(col => {
+      const cb = Math.min(bottom, col.getBoundingClientRect().bottom);
+      for (const ch of col.children) worst = Math.max(worst, ch.getBoundingClientRect().bottom - cb);
+    });
+  });
+  return worst;
+}
 function spreadBlocks(){
   $('track').querySelectorAll('.page').forEach(pg => {
     const blks = pg.querySelectorAll(':scope > .blk');
@@ -733,7 +749,7 @@ function spreadBlocks(){
     const bottom = pg.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
     const free = bottom - blks[blks.length - 1].getBoundingClientRect().bottom - 2;
     if (free <= 1) return;
-    const add = Math.min(16, Math.floor(free / (blks.length - 1)));
+    const add = Math.min(12, Math.floor(free / (blks.length - 1)));
     if (add < 1) return;
     for (let i = 1; i < blks.length; i++) blks[i].style.marginTop = add + 'px';
   });
@@ -917,7 +933,8 @@ function buildPhone(keepPage){
   PROG_FULL = false;
   const song = curSong(), key = P.items[P.idx].key || song.key;
   const semi = shiftOf(song.key, key), flats = FLAT_KEYS.has(key);
-  const W = window.innerWidth, H = window.innerHeight;
+  // the player's real height (on iPhone the visible area can be shorter than window.innerHeight)
+  const W = window.innerWidth, H = Math.min(window.innerHeight, $('player').clientHeight || window.innerHeight);
   const meas = $('measure');
   meas.style.width = W + 'px';
   // page box to read padding
@@ -987,44 +1004,49 @@ function buildPhone(keepPage){
   });
   // pack into pages: a section is never split; if it does not fit in the space left, it starts the next page.
   // only a section taller than a whole page is split (marked "(cont.)").
-  const pages = [[headerHTML(song, key)]], onPage = [[]], firstOf = [null]; let used = hdrH;
-  const newPage = () => { pages.push([]); onPage.push([]); firstOf.push(null); used = 0; };
-  const put = (s, from, to, cont) => {
-    const n = pages.length - 1;
-    pages[n].push(secHTML(s.sec, s.lines.slice(from, to), cont));
-    if (!onPage[n].includes(s.si)) onPage[n].push(s.si);
-    if (!firstOf[n]) firstOf[n] = {si: s.si, start: from};
-  };
-  for (const s of secs) {
-    const total = s.chrome + s.lh.reduce((a, b) => a + b, 0);
-    if (used + total <= availP) { put(s, 0, s.lines.length, false); used += total; continue; }
-    if (total <= availP) { newPage(); put(s, 0, s.lines.length, false); used = total; continue; }
-    // taller than a page: start on a fresh page and split by lines
-    if (used > 0) newPage();
-    let i = 0, first = true;
-    while (i < s.lines.length) {
-      let h = s.chrome, j = i;
-      while (j < s.lines.length && used + h + s.lh[j] <= availP) { h += s.lh[j]; j++; }
-      if (j === i) { j = i + 1; h += s.lh[i]; }
-      put(s, i, j, !first);
-      used += h; first = false; i = j;
-      if (i < s.lines.length) newPage();
+  const pack = (lim) => {
+    const pages = [[headerHTML(song, key)]], onPage = [[]]; let used = hdrH;
+    const newPage = () => { pages.push([]); onPage.push([]); used = 0; };
+    const put = (s, from, to, cont) => {
+      const n = pages.length - 1;
+      pages[n].push(secHTML(s.sec, s.lines.slice(from, to), cont));
+      if (!onPage[n].includes(s.si)) onPage[n].push(s.si);
+    };
+    for (const s of secs) {
+      const total = s.chrome + s.lh.reduce((a, b) => a + b, 0);
+      if (used + total <= lim) { put(s, 0, s.lines.length, false); used += total; continue; }
+      if (total <= lim) { newPage(); put(s, 0, s.lines.length, false); used = total; continue; }
+      // taller than a page: start on a fresh page and split by lines
+      if (used > 0) newPage();
+      let i = 0, first = true;
+      while (i < s.lines.length) {
+        let h = s.chrome, j = i;
+        while (j < s.lines.length && used + h + s.lh[j] <= lim) { h += s.lh[j]; j++; }
+        if (j === i) { j = i + 1; h += s.lh[i]; }
+        put(s, i, j, !first);
+        used += h; first = false; i = j;
+        if (i < s.lines.length) newPage();
+      }
     }
-  }
-  // what comes next, shown in the bottom bar of each page
-  P.next = pages.map((_, n) => {
-    const f = firstOf[n + 1]; if (!f) return null;
-    const sec = song.sections[f.si];
-    return {label: sec.label ? sec.label + (f.start > 0 ? ' (cont.)' : '') : '', kind: secKind(sec), note: sec.kind === 'note' ? sec.lines[0][0].t : ''};
-  });
+    return {pages, onPage};
+  };
   meas.innerHTML = '';
-  P.pages = pages.length;
   const track = $('track');
   track.classList.remove('anim');
-  track.style.width = (W * pages.length) + 'px';
-  track.innerHTML = pages.map((p, n) => `<div class="page" style="width:${W}px">${progHTML(pItems, onPage[n], false)}${p.join('')}</div>`).join('');
-  fitProgs(pItems, onPage);
+  // render, then check every page on the real screen: if any box runs past the page bottom
+  // (the phone can be shorter or the text taller than measured), pack again with less room. Nothing may be cut off.
+  let lim = availP, pages, onPage;
+  for (let tries = 0; tries < 8; tries++) {
+    ({pages, onPage} = pack(lim));
+    track.style.width = (W * pages.length) + 'px';
+    track.innerHTML = pages.map((p, n) => `<div class="page" style="width:${W}px">${progHTML(pItems, onPage[n], false)}${p.join('')}</div>`).join('');
+    fitProgs(pItems, onPage);
+    const over = pageOverflow();
+    if (over <= 0.5) break;
+    lim -= Math.ceil(over) + 2;
+  }
   spreadBlocks();
+  P.pages = pages.length;
   P.W = W;
   if (keepPage === 'last') P.page = pages.length - 1;
   else if (typeof keepPage === 'number') P.page = Math.min(keepPage, pages.length - 1);
@@ -1103,7 +1125,8 @@ function buildTab(keepPage){
   PROG_FULL = true;
   const song = curSong(), key = P.items[P.idx].key || song.key;
   const semi = shiftOf(song.key, key), flats = FLAT_KEYS.has(key);
-  const W = window.innerWidth, H = window.innerHeight;
+  // the player's real height (on iPhone the visible area can be shorter than window.innerHeight)
+  const W = window.innerWidth, H = Math.min(window.innerHeight, $('player').clientHeight || window.innerHeight);
   const root = document.documentElement, BASE = 20;
   const pl = $('player'); pl.classList.add('tabv');
   const m = tabMeasure();
@@ -1157,49 +1180,63 @@ function buildTab(keepPage){
   P.fs = fs;
   const colH = H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - progH - 2;
   // pack sections into page columns; a section is never split unless it is taller than a whole column
-  const cols = [[headerHTML(song, key)]], onCol = [[]], firstOf = [null]; let used = hdrH;
-  const newCol = () => { cols.push([]); onCol.push([]); firstOf.push(null); used = 0; };
-  const put = (s, from, to, cont) => {
-    const n = cols.length - 1, ls = s.lines.slice(from, to);
-    cols[n].push(boxHTML(s.sec, ls, cont, ls[0]));
-    if (!onCol[n].includes(s.si)) onCol[n].push(s.si);
-    if (!firstOf[n]) firstOf[n] = {si: s.si, start: from};
-  };
-  for (const s of secs) {
-    const total = s.chrome + s.lh.reduce((a, b) => a + b, 0);
-    if (used + total <= colH) { put(s, 0, s.lines.length, false); used += total; continue; }
-    if (total <= colH) { newCol(); put(s, 0, s.lines.length, false); used = total; continue; }
-    if (used > 0) newCol();
-    let i = 0, first = true;
-    while (i < s.lines.length) {
-      let h = s.chrome, j = i;
-      while (j < s.lines.length && used + h + s.lh[j] <= colH) { h += s.lh[j]; j++; }
-      if (j === i) { j = i + 1; h += s.lh[i]; }
-      put(s, i, j, !first);
-      used += h; first = false; i = j;
-      if (i < s.lines.length) newCol();
+  const pack = (lim) => {
+    const cols = [[headerHTML(song, key)]], onCol = [[]]; let used = hdrH;
+    const newCol = () => { cols.push([]); onCol.push([]); used = 0; };
+    const put = (s, from, to, cont) => {
+      const n = cols.length - 1, ls = s.lines.slice(from, to);
+      cols[n].push(boxHTML(s.sec, ls, cont, ls[0]));
+      if (!onCol[n].includes(s.si)) onCol[n].push(s.si);
+    };
+    for (const s of secs) {
+      const total = s.chrome + s.lh.reduce((a, b) => a + b, 0);
+      if (used + total <= lim) { put(s, 0, s.lines.length, false); used += total; continue; }
+      if (total <= lim) { newCol(); put(s, 0, s.lines.length, false); used = total; continue; }
+      if (used > 0) newCol();
+      let i = 0, first = true;
+      while (i < s.lines.length) {
+        let h = s.chrome, j = i;
+        while (j < s.lines.length && used + h + s.lh[j] <= lim) { h += s.lh[j]; j++; }
+        if (j === i) { j = i + 1; h += s.lh[i]; }
+        put(s, i, j, !first);
+        used += h; first = false; i = j;
+        if (i < s.lines.length) newCol();
+      }
     }
-  }
-  // screens of N columns
-  const screens = [], onPage = [], firstScr = [];
-  for (let c = 0; c < cols.length; c += N) {
-    screens.push(cols.slice(c, c + N));
-    onPage.push([].concat(...onCol.slice(c, c + N)));
-    firstScr.push(firstOf[c]);
-  }
-  P.next = screens.map((_, n) => {
-    const f = firstScr[n + 1]; if (!f) return null;
-    const sec = secList[f.si];
-    return {label: sec.label ? sec.label + (f.start > 0 ? ' (cont.)' : '') : '', kind: secKind(sec), note: sec.kind === 'note' ? sec.lines[0][0].t : ''};
-  });
+    // screens of N columns
+    const screens = [], onPage = [];
+    for (let c = 0; c < cols.length; c += N) {
+      screens.push(cols.slice(c, c + N));
+      onPage.push([].concat(...onCol.slice(c, c + N)));
+    }
+    return {screens, onPage};
+  };
   meas.innerHTML = '';
-  P.pages = screens.length;
   const track = $('track');
   track.classList.remove('anim');
-  track.style.width = (W * screens.length) + 'px';
   track.style.setProperty('--labw', labw + 'px');
   track.style.setProperty('--cw', colW + 'px');
-  track.innerHTML = screens.map((sc, n) => `<div class="page" style="width:${W}px">${progHTML(pItems, onPage[n], false)}<div class="cols" style="gap:${GAP}px">${sc.map(c => `<div class="col" style="width:${colW}px;height:${colH}px">${c.join('')}</div>`).join('')}</div></div>`).join('');
+  // render, then check on the real screen that nothing runs past the bottom; if it does, pack again with less room
+  let lim = colH, screens, onPage;
+  for (let tries = 0; tries < 8; tries++) {
+    ({screens, onPage} = pack(lim));
+    track.style.width = (W * screens.length) + 'px';
+    track.innerHTML = screens.map((sc, n) => `<div class="page" style="width:${W}px">${progHTML(pItems, onPage[n], false)}<div class="cols" style="gap:${GAP}px">${sc.map(c => `<div class="col" style="width:${colW}px;height:${colH}px">${c.join('')}</div>`).join('')}</div></div>`).join('');
+    fitProgs(pItems, onPage);
+    let over = 0;
+    track.querySelectorAll('.page').forEach(pg => {
+      const r = pg.getBoundingClientRect(), pcs = getComputedStyle(pg);
+      const pageBottom = r.top + pg.clientHeight - parseFloat(pcs.paddingBottom);
+      pg.querySelectorAll('.col').forEach(col => {
+        const bottom = Math.min(pageBottom, col.getBoundingClientRect().bottom);
+        let last = 0; for (const ch of col.children) last = Math.max(last, ch.getBoundingClientRect().bottom);
+        over = Math.max(over, last - bottom);
+      });
+    });
+    if (over <= 0.5) break;
+    lim -= Math.ceil(over) + 2;
+  }
+  P.pages = screens.length;
   if (nota) fixHyphens(track);
   fitProgs(pItems, onPage);
   // share the empty space at the bottom of each column as small gaps between boxes (at most 16px each)
@@ -1207,7 +1244,7 @@ function buildTab(keepPage){
     const blks = col.querySelectorAll(':scope > .blk');
     if (blks.length < 2) return;
     const free = col.getBoundingClientRect().bottom - blks[blks.length - 1].getBoundingClientRect().bottom - 2;
-    const add = Math.min(16, Math.floor(free / (blks.length - 1)));
+    const add = Math.min(12, Math.floor(free / (blks.length - 1)));
     if (add >= 1) for (let i = 1; i < blks.length; i++) blks[i].style.marginTop = add + 'px';
   });
   P.W = W;
@@ -1216,7 +1253,18 @@ function buildTab(keepPage){
   else P.page = 0;
   place(false); updateUI();
 }
-function build(keepPage){
+let recheckT, rechecked = false;
+function build(keepPage, again){
+  if (!again) rechecked = false;
+  // a moment later, check once more that nothing runs past a page bottom (the phone's bars can settle after opening)
+  clearTimeout(recheckT);
+  recheckT = setTimeout(() => {
+    if (!P) return;
+    const h = $('player').clientHeight;
+    if (Math.abs(h - (P.builtH || h)) > 1) build(P.page);
+    else if (!rechecked && pageOverflow() > 0.5) { rechecked = true; build(P.page, true); }
+  }, 450);
+  P.builtH = $('player').clientHeight;
   if (isTab()) return buildTab(keepPage);
   $('player').classList.remove('tabv');
   $('track').style.removeProperty('--labw');
@@ -1234,12 +1282,6 @@ function updateUI(){
   $('pKey').textContent = 'Key ' + key;
   $('pPage').textContent = `Page ${P.page + 1} of ${P.pages}`;
   const inSet = P.mode === 'set';
-  const nxt = P.next && P.next[P.page];
-  let l;
-  if (nxt) l = nxt.label ? `<span class="nl">Next</span><span class="nk ${nxt.kind}">${esc(nxt.label)}</span>` : nxt.note ? `<span class="nl">Next</span><span class="nt">${esc(nxt.note)}</span>` : '';
-  else if (inSet && P.idx < P.items.length - 1) { const nx = P.items[P.idx + 1]; l = `<span class="nl">Next song</span><span class="ns">${esc(byId[nx.songId].title)} (${esc(nx.key)})</span>`; }
-  else l = `<span class="nl">End</span><span class="nt">${esc(song.title)}</span>`;
-  $('fL').innerHTML = l;
   $('fR').textContent = (inSet ? `Song ${P.idx + 1}/${P.items.length} · ` : '') + `${P.page + 1}/${P.pages}`;
   $('bctl').classList.toggle('hidden', !inSet || $('ctl').classList.contains('hidden'));
   $('setPos').textContent = inSet ? `Song ${P.idx + 1} of ${P.items.length}` : '';
@@ -1341,6 +1383,7 @@ document.addEventListener('keydown', e => {
 if (document.fonts && document.fonts.load) document.fonts.load('700 20px "WTC Chart Latin"').then(() => { TABM = null; if (P) build(P.page); }).catch(() => {});
 let rz;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P) build(P.page); }, 150); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P) build(P.page); }, 150); });
 
 /* ================= keep view across page updates ================= */
 const ui = {tab: 'songs', set: null, p: null};
