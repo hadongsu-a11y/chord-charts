@@ -8,9 +8,7 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (Signalsmith Stretch WASM engine, with the earlier WSOLA engine as fallback)
-- `stretch.wasm` - the Signalsmith Stretch engine (MIT; see `stretch.LICENSE.txt`), read by the page and handed to the worklet; cached for offline use
-- `stretch.LICENSE.txt` - licence notice for Signalsmith Stretch
+- `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (WSOLA; stereo)
 - `icons/` - app icons (192, 512, maskable 512, Apple 180)
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
 - `robots.txt` and a noindex tag in `index.html` - ask search engines not to list the app
@@ -34,4 +32,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-19 01:34 UTC, app version v2.71, cache version `2.71-9d2564a389`.
+Build 2026-12-19 01:49 UTC, app version v2.72, cache version `2.72-2596e6a931`.
