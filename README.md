@@ -34,4 +34,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-19 01:25 UTC, app version v2.6, cache version `2.6-c66983b8f7`.
+Build 2026-12-19 01:28 UTC, app version v2.7, cache version `2.7-119e235a68`.
