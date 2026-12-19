@@ -1,5 +1,5 @@
-/* Worship Team Charts: recording player with live key change (v2.7).
-   Runs in an AudioWorklet. Holds the whole recording (16-bit mono) and plays it
+/* Worship Team Charts: recording player with live key change (v2.71).
+   Runs in an AudioWorklet. Holds the whole recording (16-bit stereo, or mono) and plays it
    pitch-shifted with the Signalsmith Stretch WASM engine (MIT, Signalsmith Audio):
    the main thread reads stretch.wasm and hands the bytes over by postMessage
    (iOS Safari blocks fetch() inside a worklet), and the engine is started here.
@@ -41,8 +41,8 @@ class WtcPitch extends AudioWorkletProcessor {
     this.needSeek = true;     // v2.7: seek the engine once after load/seekTo, then stream continuously
     this.inCursor = 0;        // v2.7: next recording position to feed the engine (fractional samples)
     this.ssSemi = NaN;        // v2.7: last semitone value sent to the engine
-    this.fadeFrom = 0;        // v2.7: last output sample held while fading in after a jump (no click)
-    this.lastOut = 0;         // v2.7: last output sample written
+    this.fadeFrom = [0, 0];   // v2.7: last output samples (L, R) held while fading in after a jump (no click)
+    this.lastOut = [0, 0];    // v2.7: last output samples (L, R) written
     this.port.onmessage = e => this.msg(e.data);
   }
   msg(d){
@@ -53,10 +53,10 @@ class WtcPitch extends AudioWorkletProcessor {
       this.acc = this.ch.map(() => new Float32Array(this.N * 2));
       this.seekTo(0); this.ended = false;
     } else if (d.type === 'ratio') { this.ratio = d.ratio; this.semitones = d.ratio > 0 ? 12 * Math.log(d.ratio) / Math.LN2 : 0; }
-    else if (d.type === 'play') { if (this.t >= this.len) this.seekTo(0); else if (!this.playing || this.stopping) { this.vol = 0; this.fadeFrom = 0; } this.playing = true; this.stopping = false; this.ended = false; }
+    else if (d.type === 'play') { if (this.t >= this.len) this.seekTo(0); else if (!this.playing || this.stopping) { this.vol = 0; this.fadeFrom = [0, 0]; } this.playing = true; this.stopping = false; this.ended = false; }
     else if (d.type === 'pause') { if (this.playing) this.stopping = true; } // fade out, then stop (no click)
     else if (d.type === 'seek') { this.seekTo(Math.max(0, Math.min(this.len, Math.round(d.sec * this.sr)))); }
-    else if (d.type === 'unload') { this.ch = null; this.len = 0; this.acc = null; this.playing = false; this.stopping = false; this.lastOut = 0; this.fadeFrom = 0; }
+    else if (d.type === 'unload') { this.ch = null; this.len = 0; this.acc = null; this.playing = false; this.stopping = false; this.lastOut = [0, 0]; this.fadeFrom = [0, 0]; }
   }
   async initStretch(bytes){
     if (this.stretchTried || !bytes) return;
@@ -64,7 +64,9 @@ class WtcPitch extends AudioWorkletProcessor {
     try {
       const SS = await WtcStretchFactory({wasmBinary: bytes});
       SS._main();
-      const ch = 2; // the node outputs stereo; the mono recording is fed to both channels
+      // v2.71: the node outputs stereo and the engine is configured for 2 channels
+      // (presetDefault calls configure(ch=2, sampleRate) inside the WASM build); a mono recording is copied to both channels in fillIn
+      const ch = 2;
       SS._presetDefault(ch, sampleRate);
       const BL = SS._inputLatency() + SS._outputLatency();
       if (!(BL > 0)) throw new Error('engine latency');
@@ -97,7 +99,7 @@ class WtcPitch extends AudioWorkletProcessor {
     if (this.acc) this.acc.forEach(a => a.fill(0));
     this.needSeek = true; // v2.7: jump the Signalsmith engine on the next quantum
     this.inCursor = 0;
-    this.fadeFrom = this.lastOut || 0; // v2.7: fade in from the last sample that was heard, so a jump does not click
+    this.fadeFrom = [this.lastOut[0] || 0, this.lastOut[1] || 0]; // v2.7: fade in from the last samples that were heard, so a jump does not click
     this.vol = 0; // fade in after a jump, so there is no click
   }
   // one sample of channel c at a fractional position (cubic), 0 outside the recording
@@ -143,22 +145,25 @@ class WtcPitch extends AudioWorkletProcessor {
     }
     this.prev = start; this.accN = N;
   }
-  // v2.7: fill count engine-input samples from the mono recording, starting at fractional
-  // recording position startRec and stepping rr recording samples per engine sample
-  fillIn(v0, v1, startRec, count, rr){
-    const src = this.ch[0], len = this.len;
-    if (rr === 1) {
-      const s = Math.round(startRec);
-      for (let k = 0; k < count; k++) { const p = s + k; v0[k] = (p >= 0 && p < len) ? src[p] / 32768 : 0; }
-    } else {
-      for (let k = 0; k < count; k++) {
-        const p = startRec + k * rr, i = Math.floor(p), f = p - i;
-        let v = 0;
-        if (i >= 0 && i < len) { v = src[i] / 32768; if (i + 1 < len) v += (src[i + 1] / 32768 - v) * f; }
-        v0[k] = v;
+  // v2.71: fill count engine-input samples per channel from the recording, starting at fractional
+  // recording position startRec and stepping rr recording samples per engine sample.
+  // Left (ch[0] -> inV[0]) and right (ch[1] -> inV[1]) stay independent; a mono recording is copied to both.
+  fillIn(startRec, count, rr){
+    const len = this.len, nch = this.ch.length, nv = this.inV.length;
+    for (let c = 0; c < nv; c++) {
+      const src = this.ch[Math.min(c, nch - 1)], v = this.inV[c];
+      if (rr === 1) {
+        const s = Math.round(startRec);
+        for (let k = 0; k < count; k++) { const p = s + k; v[k] = (p >= 0 && p < len) ? src[p] / 32768 : 0; }
+      } else {
+        for (let k = 0; k < count; k++) {
+          const p = startRec + k * rr, i = Math.floor(p), f = p - i;
+          let val = 0;
+          if (i >= 0 && i < len) { val = src[i] / 32768; if (i + 1 < len) val += (src[i + 1] / 32768 - val) * f; }
+          v[k] = val;
+        }
       }
     }
-    if (v1) v1.set(v0.subarray(0, count), 0);
   }
   // v2.7: Signalsmith Stretch engine for one 128-sample quantum.
   // The engine is seeked once after a load or jump, with a BL-sample pre-roll window
@@ -168,25 +173,24 @@ class WtcPitch extends AudioWorkletProcessor {
   stretchBlock(out, n){
     if (this.t >= this.len) {
       for (const o of out) o.fill(0);
-      this.lastOut = 0;
+      this.lastOut = [0, 0];
       if (!this.ended) { this.ended = true; this.playing = false; this.port.postMessage({type: 'ended'}); }
       return true;
     }
     const SS = this.ss, BL = this.bl, sr = this.sr, rate = sampleRate;
     if (this.mem !== SS.HEAP8.buffer || this.outN !== n) this.views(n);
-    const v0 = this.inV[0], v1 = this.inV.length > 1 ? this.inV[1] : null;
     const rr = sr / rate; // recording samples per engine sample
     if (this.ssSemi !== this.semitones) { SS._setTransposeSemitones(this.semitones, 8000 / rate); this.ssSemi = this.semitones; }
     if (this.needSeek) {
       // jump: pre-roll the whole BL-sample window ending at playhead + engine latency, seek once
-      this.fillIn(v0, v1, this.t, BL, rr);
+      this.fillIn(this.t, BL, rr);
       SS._seek(BL, 1);
       this.inCursor = this.t + BL * rr;
       this.needSeek = false;
       SS._process(0, n);
     } else {
       // continuous playback: append just the next n input samples after the last fed position
-      this.fillIn(v0, v1, this.inCursor, n, rr);
+      this.fillIn(this.inCursor, n, rr);
       this.inCursor += n * rr;
       SS._process(n, n);
     }
@@ -197,22 +201,24 @@ class WtcPitch extends AudioWorkletProcessor {
     for (let i = 0; i < n; i++) {
       if (this.t >= this.len) {
         for (let k = i; k < n; k++) for (let c = 0; c < oc; c++) out[c][k] = 0;
-        this.lastOut = 0;
+        this.lastOut = [0, 0];
         if (!this.ended) { this.ended = true; this.playing = false; this.port.postMessage({type: 'ended'}); }
         break;
       }
       if (this.stopping) {
         this.vol -= fout;
         if (this.vol <= 0) {
-          this.vol = 0; this.playing = false; this.stopping = false; this.fadeFrom = 0; this.lastOut = 0;
+          this.vol = 0; this.playing = false; this.stopping = false; this.fadeFrom = [0, 0]; this.lastOut = [0, 0];
           for (let k = i; k < n; k++) for (let c = 0; c < oc; c++) out[c][k] = 0;
           break;
         }
       } else if (this.vol < 1) this.vol = Math.min(1, this.vol + fin);
       const keep = this.stopping ? 0 : (1 - this.vol);
-      out[0][i] = o0[i] * this.vol + this.fadeFrom * keep;
-      for (let c = 1; c < oc; c++) out[c][i] = o1[i] * this.vol + this.fadeFrom * keep;
-      this.lastOut = out[0][i];
+      // v2.71: each output channel follows its own engine output (left -> left, right -> right)
+      out[0][i] = o0[i] * this.vol + this.fadeFrom[0] * keep;
+      if (oc > 1) out[1][i] = o1[i] * this.vol + this.fadeFrom[1] * keep;
+      for (let c = 2; c < oc; c++) out[c][i] = o0[i] * this.vol + this.fadeFrom[0] * keep;
+      this.lastOut[0] = out[0][i]; if (oc > 1) this.lastOut[1] = out[1][i];
       this.t += stepT;
     }
     if (currentTime - this.lastTick > 0.2) { this.lastTick = currentTime; this.port.postMessage({type: 'time', sec: this.t / this.sr}); }
