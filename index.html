@@ -665,7 +665,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.84</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.85</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3376,7 +3376,7 @@ $('addRecs').onclick = () => {
 
 /* ---------- Now Playing cover visualizer (v2.74) ---------- */
 const NPV = (() => {
-  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Harmonograph', 'Falling Petals', 'Kaleidoscope Bloom', 'Ocean Caustics', 'Orbit Garden', 'Fireflies', 'Mountain Dawn', 'Galaxy Swirl', 'Candle Flame', 'Stained Glass', 'Breathing Rose', 'Incense Smoke', 'Morning Clouds', 'Floating Lanterns', 'Moonlit Sea', 'Dandelion Seeds', 'Tree of Life', 'Wheat Field'];
+  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Northern Lights', 'Falling Petals', 'Kaleidoscope Bloom', 'Ocean Caustics', 'Orbit Garden', 'Fireflies', 'Mountain Dawn', 'Galaxy Swirl', 'Candle Flame', 'Still Waters', 'Breathing Rose', 'Incense Smoke', 'Morning Clouds', 'Floating Lanterns', 'Moonlit Sea', 'Dandelion Seeds', 'Tree of Life', 'Wheat Field'];
   const TAU = Math.PI * 2;
   const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   function rgb(hex){ let s = String(hex || '').replace('#', ''); if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; const n = parseInt(s, 16); if (!isFinite(n)) return [107, 76, 230]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -3464,26 +3464,28 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 3. Harmonograph (v2.79) */
+    /* 3. Northern Lights (v2.85: replaced Harmonograph; soft curtains of light that sway and shimmer) */
     {
-      init(P, R){ const q = [[3, 2], [5, 4], [4, 3], [5, 3], [3, 4]][Math.floor(R() * 5)]; return { a: q[0], b: q[1], ph: R() * TAU }; },
+      init(P, R){ return { c: [0, 1, 2].map(k => ({ base: 0.5 + k * 0.1, f1: 1 + R() * 1.4, f2: 2.6 + R() * 2, p1: R() * TAU, p2: R() * TAU, sp: 0.12 + R() * 0.1, len: 0.3 - k * 0.05, col: k })), stars: Array.from({ length: 50 }, () => ({ x: R(), y: R() * 0.6, ph: R() * TAU, z: 0.4 + R() * 0.6 })) }; },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, cx = w / 2, cy = h / 2, R0 = Math.min(w, h) * 0.38, N = 720;
-        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.4), P.deep, P.dark, 0.5, 0.5, Math.max(w, h) * 0.75);
+        const s = Math.min(w, h) / 360, step = 6 * s, bw = 16 * s, cols = [mix(P.light, [120, 255, 210], 0.35), P.light, mix(P.p1, P.pale, 0.3)];
+        bgLinear(ctx, w, h, [[0, P.dark], [0.55, mix(P.dark, P.deep, 0.6)], [1, mix(P.deep, P.p2, 0.3)]]);
+        for (const sr of st.stars) { ctx.fillStyle = cs(P.pale, (0.25 + 0.35 * Math.sin(t * 1.3 + sr.ph)) * sr.z); ctx.beginPath(); ctx.arc(sr.x * w, sr.y * h, 0.9 * s * sr.z, 0, TAU); ctx.fill(); }
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.p1, cx, cy, 170 * s, 0.14 + 0.04 * Math.sin(t * 0.5));
-        const path = () => {
-          ctx.beginPath();
-          for (let i = 0; i <= N; i++) {
-            const u = i / N * TAU;
-            const x = cx + R0 * (0.66 * Math.sin(st.a * u + t * 0.11 + st.ph) + 0.26 * Math.sin((st.a + 2) * u - t * 0.05));
-            const y = cy + R0 * (0.66 * Math.sin(st.b * u + t * 0.08) + 0.26 * Math.sin((st.b + 1) * u + t * 0.06 + st.ph));
-            if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        glow(ctx, P.p1, w * 0.5, h * 0.62, 230 * s, 0.1 + 0.04 * Math.sin(t * 0.25));
+        for (const C of st.c) {
+          const spr = beamSprite(cols[C.col]);
+          for (let x = -bw; x <= w + bw; x += step) {
+            const u = x / w;
+            const yb = h * (C.base + 0.07 * Math.sin(u * C.f1 * TAU + t * C.sp + C.p1) + 0.035 * Math.sin(u * C.f2 * TAU - t * C.sp * 1.7 + C.p2));
+            const len = h * C.len * (0.75 + 0.25 * Math.sin(u * 7 + t * 0.6 + C.p2));
+            const a = 0.1 + 0.09 * Math.sin(u * 23 + t * 1.1 + C.p1) + 0.05 * Math.sin(u * 9 - t * 0.7);
+            if (a <= 0) continue;
+            ctx.globalAlpha = cl(a);
+            ctx.save(); ctx.translate(x, yb); ctx.scale(1, -1); ctx.drawImage(spr, -bw / 2, 0, bw, len); ctx.restore();
           }
-        };
-        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        path(); ctx.strokeStyle = cs(P.p1, 0.16); ctx.lineWidth = 7 * s; ctx.stroke();
-        path(); ctx.strokeStyle = cs(P.light, 0.5 + 0.15 * Math.sin(t * 0.7)); ctx.lineWidth = 1.2 * s; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
       }
     },
@@ -3592,16 +3594,29 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 9. Mountain Dawn (v2.79) */
+    /* 9. Mountain Dawn (v2.85: ridges drift at different speeds, mist flows between them, the sun slowly rises and sinks, light rays turn, birds glide by) */
     {
-      init(P, R){ return { l: [0, 1, 2, 3].map(k => ({ base: 0.6 + k * 0.1, amp: 0.09 - k * 0.012, f1: 1.4 + R() * 1.2, f2: 3.5 + R() * 2.5, p1: R() * TAU, p2: R() * TAU, sp: 0.004 + k * 0.004 })) }; },
+      init(P, R){ return { l: [0, 1, 2, 3].map(k => ({ base: 0.6 + k * 0.1, amp: 0.09 - k * 0.012, f1: 1.4 + R() * 1.2, f2: 3.5 + R() * 2.5, p1: R() * TAU, p2: R() * TAU, sp: 0.008 + k * 0.009 })), mist: Array.from({ length: 9 }, (_, i) => ({ k: i % 3, x: R(), sp: 0.006 + R() * 0.012, sc: 2.6 + R() * 1.6, ph: R() * TAU })), birds: Array.from({ length: 4 }, () => ({ x: R(), y: 0.22 + R() * 0.22, sp: 0.018 + R() * 0.016, ph: R() * TAU, z: 0.6 + R() * 0.5 })) }; },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, sunY = h * (0.58 + 0.015 * Math.sin(t * 0.12));
-        bgLinear(ctx, w, h, [[0, P.deep], [0.5, mix(P.deep, P.p1, 0.45)], [0.75, mix(P.p1, P.warm, 0.5)], [1, P.dark]]);
+        const s = Math.min(w, h) / 360, rise = 0.5 - 0.5 * Math.cos(t * 0.06), sunY = h * (0.66 - 0.11 * rise), br = 0.8 + 0.2 * Math.sin(t * 0.45);
+        bgLinear(ctx, w, h, [[0, P.deep], [0.5, mix(P.deep, P.p1, 0.35 + 0.15 * rise)], [0.75, mix(P.p1, P.warm, 0.5)], [1, P.dark]]);
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.warm, w * 0.5, sunY, 210 * s, 0.32 + 0.06 * Math.sin(t * 0.4));
-        glow(ctx, P.gold, w * 0.5, sunY, 46 * s, 0.75);
+        const ray = beamSprite(P.gold);
+        for (let i = 0; i < 9; i++) {
+          const an = Math.PI + (i - 4) * 0.3 + 0.12 * Math.sin(t * 0.08 + i), a = (0.05 + 0.04 * Math.sin(t * 0.5 + i * 1.7)) * br;
+          if (a <= 0) continue;
+          ctx.globalAlpha = cl(a); ctx.save(); ctx.translate(w * 0.5, sunY); ctx.rotate(an); ctx.drawImage(ray, -26 * s, 0, 52 * s, h * 0.75); ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        glow(ctx, P.warm, w * 0.5, sunY, 220 * s, (0.3 + 0.1 * rise) * br);
+        glow(ctx, P.gold, w * 0.5, sunY, (44 + 6 * Math.sin(t * 0.45)) * s, 0.8);
         ctx.globalCompositeOperation = 'source-over';
+        for (const b of st.birds) {
+          b.x += dt * b.sp; if (b.x > 1.1) { b.x = -0.1; b.y = 0.2 + ((b.y * 7.3 + 0.37) % 1) * 0.25; }
+          const x = b.x * w, y = h * b.y + 6 * s * Math.sin(t * 0.7 + b.ph), sw = 7 * s * b.z, fl = Math.sin(t * 5 + b.ph) * 3.2 * s * b.z;
+          ctx.strokeStyle = cs(P.dark, 0.55 * b.z); ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x - sw, y - fl); ctx.quadraticCurveTo(x - sw * 0.4, y - fl * 0.2 - 2 * s, x, y); ctx.quadraticCurveTo(x + sw * 0.4, y - fl * 0.2 - 2 * s, x + sw, y - fl); ctx.stroke();
+        }
         const step = 8 * s;
         st.l.forEach((L, k) => {
           ctx.beginPath(); ctx.moveTo(0, h);
@@ -3613,7 +3628,12 @@ const NPV = (() => {
           ctx.fillStyle = cs(mix(mix(P.deep, P.p1, 0.25), P.dark, 0.35 + k * 0.2)); ctx.fill();
           if (k < 3) {
             ctx.globalCompositeOperation = 'lighter';
-            glow(ctx, P.pale, w * (0.5 + 0.35 * Math.sin(t * 0.05 + k * 2)), h * (L.base + 0.03), 120 * s, 0.05);
+            for (const m of st.mist) {
+              if (m.k !== k) continue;
+              m.x += dt * m.sp; if (m.x > 1.3) m.x -= 1.6;
+              const my = h * (L.base + 0.035 + 0.01 * Math.sin(t * 0.3 + m.ph)), a = 0.1 + 0.05 * Math.sin(t * 0.35 + m.ph);
+              ctx.save(); ctx.translate(m.x * w, my); ctx.scale(m.sc, 0.45); glow(ctx, P.pale, 0, 0, 70 * s, a); ctx.restore();
+            }
             ctx.globalCompositeOperation = 'source-over';
           }
         });
@@ -3662,24 +3682,35 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 12. Stained Glass (v2.83: each cell slowly drifts through the song's colours on its own timing) */
+    /* 12. Still Waters (v2.85: replaced Stained Glass; soft raindrop rings spread across a calm pond) */
     {
-      init(P, R){ return { ph: Array.from({ length: 200 }, () => R() * 10), sp: Array.from({ length: 200 }, () => 0.12 + R() * 0.16), bp: Array.from({ length: 200 }, () => R() * TAU) }; },
+      init(P, R){ return { R, rings: [], next: 0, glints: Array.from({ length: 14 }, () => ({ x: R(), y: 0.35 + R() * 0.6, ph: R() * TAU })) }; },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, r = Math.min(w, h) / 7.2, dx = r * Math.sqrt(3), dy = r * 1.5, cols = [P.p1, P.light, P.warm, P.gold, mix(P.p2, P.p1, 0.5)], n = cols.length;
-        ctx.fillStyle = cs(mix(P.dark, [0, 0, 0], 0.3)); ctx.fillRect(0, 0, w, h);
-        let k = 0;
-        for (let row = -1; row * dy < h + r; row++) for (let col = -1; col * dx < w + dx; col++, k++) {
-          const x = col * dx + (row % 2 ? dx / 2 : 0), y = row * dy, i = ((k % 200) + 200) % 200;
-          const pos = t * st.sp[i] + st.ph[i], i0 = Math.floor(pos), f = pos - i0, e = f * f * (3 - 2 * f);
-          const c = mix(cols[((i0 % n) + n) % n], cols[(((i0 + 1) % n) + n) % n], e);
-          const a = 0.3 + 0.42 * (0.5 + 0.5 * Math.sin(t * st.sp[i] * 2.2 + st.bp[i]));
-          ctx.fillStyle = cs(c, a); ctx.beginPath();
-          for (let v = 0; v < 6; v++) { const an = TAU * v / 6 + Math.PI / 6, rr = r - 2.4 * s; const px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; if (v) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
-          ctx.closePath(); ctx.fill();
-        }
+        const s = Math.min(w, h) / 360;
+        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.3)], [0.45, P.deep], [1, mix(P.dark, P.deep, 0.4)]]);
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.pale, w * (0.5 + 0.3 * Math.sin(t * 0.07)), h * (0.4 + 0.2 * Math.cos(t * 0.05)), 200 * s, 0.16);
+        glow(ctx, P.p1, w * (0.5 + 0.18 * Math.sin(t * 0.07)), h * (0.45 + 0.06 * Math.cos(t * 0.05)), 220 * s, 0.16 + 0.04 * Math.sin(t * 0.3));
+        glow(ctx, P.warm, w * (0.3 + 0.1 * Math.cos(t * 0.06)), h * 0.75, 150 * s, 0.08);
+        for (const g of st.glints) glow(ctx, P.pale, g.x * w + 8 * s * Math.sin(t * 0.4 + g.ph), g.y * h, 9 * s, 0.12 + 0.1 * Math.sin(t * 1.2 + g.ph));
+        if (t >= st.next) {
+          const R = st.R;
+          st.rings.push({ x: 0.08 + R() * 0.84, y: 0.2 + R() * 0.72, t0: t, life: 3.2 + R() * 1.6, max: 60 + R() * 70 });
+          st.next = t + 0.35 + R() * 0.75;
+          if (st.rings.length > 24) st.rings.shift();
+        }
+        ctx.lineWidth = 1.1 * s;
+        st.rings = st.rings.filter(r => t - r.t0 < r.life && t >= r.t0);
+        for (const r of st.rings) {
+          const p = (t - r.t0) / r.life, ease = 1 - (1 - p) * (1 - p), sy = 0.36 + 0.3 * r.y, x = r.x * w, y = r.y * h;
+          if (p < 0.12) glow(ctx, P.pale, x, y, 10 * s, 0.4 * (1 - p / 0.12));
+          for (let q = 0; q < 3; q++) {
+            const rr = (ease * r.max - q * 12) * s * (0.6 + 0.6 * r.y);
+            if (rr <= 0) continue;
+            const a = 0.42 * (1 - p) * (1 - q * 0.3);
+            ctx.strokeStyle = cs(q ? P.light : P.pale, a);
+            ctx.beginPath(); ctx.ellipse(x, y, rr, rr * sy, 0, 0, TAU); ctx.stroke();
+          }
+        }
         ctx.globalCompositeOperation = 'source-over';
       }
     },
