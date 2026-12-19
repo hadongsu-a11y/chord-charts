@@ -665,7 +665,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.83</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.84</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3376,7 +3376,7 @@ $('addRecs').onclick = () => {
 
 /* ---------- Now Playing cover visualizer (v2.74) ---------- */
 const NPV = (() => {
-  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Harmonograph', 'Falling Petals', 'Kaleidoscope Bloom', 'Ocean Caustics', 'Orbit Garden', 'Fireflies', 'Mountain Dawn', 'Galaxy Swirl', 'Candle Flame', 'Stained Glass', 'Breathing Rose', 'Incense Smoke', 'Morning Clouds', 'Floating Lanterns', 'Moonlit Sea', 'Light of the Cross', 'Tree of Life', 'Wheat Field'];
+  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Harmonograph', 'Falling Petals', 'Kaleidoscope Bloom', 'Ocean Caustics', 'Orbit Garden', 'Fireflies', 'Mountain Dawn', 'Galaxy Swirl', 'Candle Flame', 'Stained Glass', 'Breathing Rose', 'Incense Smoke', 'Morning Clouds', 'Floating Lanterns', 'Moonlit Sea', 'Dandelion Seeds', 'Tree of Life', 'Wheat Field'];
   const TAU = Math.PI * 2;
   const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   function rgb(hex){ let s = String(hex || '').replace('#', ''); if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; const n = parseInt(s, 16); if (!isFinite(n)) return [107, 76, 230]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -3780,23 +3780,30 @@ const NPV = (() => {
         ctx.fillStyle = cs(mix(P.pale, [255, 255, 255], 0.5), 0.92); ctx.beginPath(); ctx.arc(cx, my, 22 * s, 0, TAU); ctx.fill();
       }
     },
-    /* 18. Light of the Cross (v2.82) */
+    /* 18. Dandelion Seeds (v2.84) */
     {
-      init(P, R){ return { m: Array.from({ length: 30 }, () => ({ x: R(), y: R(), sp: 0.01 + R() * 0.015, ph: R() * TAU })) }; },
+      init(P, R){ return { d: Array.from({ length: 30 }, () => ({ x: R(), y: R(), z: 0.35 + R() * 0.65, rot: R() * TAU, rs: (R() - 0.5) * 0.4, ph: R() * TAU })).sort((a, b) => a.z - b.z) }; },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, cx = w / 2, top = h * 0.2, bot = h * 0.82, arm = h * 0.38, half = w * 0.19, br = 0.8 + 0.2 * Math.sin(t * 0.45);
-        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.5), P.deep, P.dark, 0.5, 0.4, Math.max(w, h) * 0.8);
+        const s = Math.min(w, h) / 360;
+        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.35)], [0.7, P.deep], [1, mix(P.deep, P.warm, 0.3)]]);
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.light, cx, arm, 190 * s * br, 0.16);
-        for (let y = top; y <= bot; y += 9 * s) glow(ctx, P.gold, cx, y, 24 * s, 0.05 * br);
-        for (let x = cx - half; x <= cx + half; x += 9 * s) glow(ctx, P.gold, x, arm, 24 * s, 0.05 * br);
-        for (const m of st.m) {
-          m.y -= dt * m.sp; if (m.y < -0.03) { m.y += 1.06; m.x = (m.x + 0.29) % 1; }
-          ctx.fillStyle = cs(P.pale, 0.25 + 0.25 * Math.sin(t + m.ph)); ctx.beginPath(); ctx.arc(m.x * w, m.y * h, 1 * s, 0, TAU); ctx.fill();
+        glow(ctx, P.gold, w * 0.25, h * 0.85, 190 * s, 0.22 + 0.04 * Math.sin(t * 0.3));
+        ctx.lineCap = 'round';
+        for (const d of st.d) {
+          d.y -= dt * 0.014 * (0.4 + d.z); d.x += dt * (0.01 + 0.012 * Math.sin(t * 0.35 + d.ph)) * d.z; d.rot += dt * d.rs;
+          if (d.y < -0.08) { d.y += 1.16; d.x = (d.x + 0.53) % 1; }
+          if (d.x > 1.08) d.x -= 1.16;
+          const x = d.x * w, y = d.y * h, L = 13 * d.z * s, a = 0.35 + 0.5 * d.z, rot = d.rot + 0.25 * Math.sin(t * 0.6 + d.ph);
+          glow(ctx, P.pale, x, y, L * 1.6, 0.08 * d.z);
+          ctx.strokeStyle = cs(P.pale, a * 0.55); ctx.lineWidth = 0.7 * s;
+          ctx.beginPath();
+          for (let k = 0; k < 12; k++) { const an = rot - Math.PI / 2 + (k - 5.5) * 0.24; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(an) * L, y + Math.sin(an) * L); }
+          ctx.stroke();
+          ctx.strokeStyle = cs(P.light, a * 0.6); ctx.lineWidth = 0.9 * s;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(rot + Math.PI / 2) * L * 0.9, y + Math.sin(rot + Math.PI / 2) * L * 0.9); ctx.stroke();
+          ctx.fillStyle = cs(P.gold, a); ctx.beginPath(); ctx.arc(x + Math.cos(rot + Math.PI / 2) * L * 0.9, y + Math.sin(rot + Math.PI / 2) * L * 0.9, 1.3 * s * d.z, 0, TAU); ctx.fill();
         }
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = cs(mix(P.pale, [255, 255, 255], 0.5), 0.55 + 0.25 * br);
-        ctx.fillRect(cx - 2.2 * s, top, 4.4 * s, bot - top); ctx.fillRect(cx - half, arm - 2.2 * s, half * 2, 4.4 * s);
       }
     },
     /* 19. Tree of Life (v2.82) */
