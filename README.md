@@ -8,7 +8,6 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (WSOLA; stereo)
 - `icons/` - app icons (192, 512, maskable 512, Apple 180)
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
 - `robots.txt` and a noindex tag in `index.html` - ask search engines not to list the app
@@ -32,4 +31,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-19 06:02 UTC, app version v2.74, cache version `2.74-2f9081165e`.
+Build 2026-12-19 06:30 UTC, app version v2.75, cache version `2.75-c8f6be7efa`.

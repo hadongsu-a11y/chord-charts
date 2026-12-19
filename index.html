@@ -58,6 +58,8 @@ background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--hero3) 85
 .search{width:100%;font-size:16px;padding:13px 14px 13px 42px;border-radius:14px;border:1px solid var(--cardline);background:var(--card);box-shadow:var(--shadow);-webkit-appearance:none;appearance:none}
 .search:focus{outline:2px solid color-mix(in srgb,var(--hero2) 45%,transparent);outline-offset:1px}
 .sheet .search{box-shadow:none;background:var(--home)}
+/* v2.75: while a home search box has the keyboard, the page keeps room below it, so the box stays where the phone moved it even with one result */
+#home.srchhold::after{content:"";display:block;height:100vh;height:100lvh}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .card{--a:var(--verse);display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;background:var(--card);border:1px solid var(--cardline);border-radius:18px;box-shadow:var(--shadow);text-align:left;min-height:72px;position:relative;overflow:hidden;transition:transform .12s ease}
 .card:active{transform:scale(.985)}
@@ -650,7 +652,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.74</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.75</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3137,6 +3139,12 @@ function recRender(){
   $('recStore').innerHTML = storeRow();
 }
 $('recQ').addEventListener('input', recRender);
+(() => { // v2.75: keep the search box in place while the keyboard is open (few results no longer pull the page back down)
+  const home = $('home'), ids = ['q', 'recQ'];
+  const on = () => home.classList.add('srchhold');
+  const off = () => setTimeout(() => { if (!ids.includes((document.activeElement || {}).id)) home.classList.remove('srchhold'); }, 250);
+  ids.forEach(id => { const el = $(id); el.addEventListener('focus', on); el.addEventListener('blur', off); });
+})();
 $('recChips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { recFilter = b.dataset.f; recRender(); } });
 $('recList').addEventListener('click', e => {
   const p = e.target.closest('[data-rplay]'), d = e.target.closest('[data-rdl]'), m = e.target.closest('[data-rmore]');
