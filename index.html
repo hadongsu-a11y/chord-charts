@@ -638,7 +638,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.72</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.73</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2087,13 +2087,24 @@ $('pKey').onclick = e => {
    it stays on their device only (never in this file). The whole recording is loaded, then played
    through a small pitch shifter (pitch-worklet.js) that follows the key chosen for the chart. */
 const AUDIO = (() => { try { const a = JSON.parse(document.getElementById('audio-data').textContent); a.keys = a.keys || {}; return a; } catch (e) { return {base: '', songs: [], keys: {}}; } })();
-const AUD = {listed: new Set(AUDIO.songs || []), has: {}, probing: {}, bytes: new Map(), ctx: null, node: null, mod: null, cur: null, drag: false, mem: '', blob: ''};
+const AUD = {listed: new Set(AUDIO.songs || []), has: {}, url: {}, probing: {}, bytes: new Map(), ctx: null, node: null, mod: null, cur: null, drag: false, mem: '', blob: ''};
 const TEAMKEY = 'wtc.teamPassword';
 const TEAM_CODE = '3927'; // v2.6: team members only, no password prompt (the audio Worker still checks ?k=3927)
 function teamKey(){ return TEAM_CODE; }
 function setTeamKey(v){ AUD.mem = v || ''; try { if (v) localStorage.setItem(TEAMKEY, v); else localStorage.removeItem(TEAMKEY); } catch (e) {} }
 function audBase(){ return String(AUDIO.base || '').replace(/\/+$/, ''); }
-function audOn(song){ if (!audBase() || !song) return false; const h = AUD.has[song.id]; return h === undefined ? AUD.listed.has(song.id) : h; }
+function chartRec(id){ // v2.73: the catalog.json record for a chord chart (chartId, or the same id)
+  if (!id || !CAT.list.length) return null;
+  return CAT.by[id] || CAT.list.find(r => r.chartId === id) || null;
+}
+function audUrl(id){ const r = chartRec(id); return r ? recUrl(r) : audPlain(id); } // the catalog file when there is one; the short id name otherwise
+function audOn(song){
+  if (!audBase() || !song) return false;
+  let h = AUD.has[song.id];
+  if (h === false && AUD.url[song.id] !== undefined && AUD.url[song.id] !== audUrl(song.id)) h = undefined; // the file URL changed since that answer (catalog loaded)
+  if (h !== undefined) return h;
+  return AUD.listed.has(song.id) || !!chartRec(song.id);
+}
 function recKey(song){ return AUDIO.keys[song.id] || song.orig || song.key; }
 // v1.12: the recording has its own key (starts at the recorded key), kept per song on this device; the chart key no longer moves it
 // v2.5: the recording key is kept in semitones (state.asemis, -12..+12); an older saved key name in state.akeys still counts
@@ -2147,12 +2158,12 @@ function audPlain(id){ return audBase() + '/' + encodeURIComponent(id) + '.m4a';
 function audKeep(id, buf){ AUD.bytes.clear(); AUD.bytes.set(id, buf); return buf; } // v2.3: one song's file at a time (phones have little memory)
 async function audFetch(id, onPct){
   if (AUD.bytes.has(id)) return AUD.bytes.get(id);
-  const plain = audPlain(id);
-  const kept = await offGet(plain); // v2.2: an offline copy the person saved
+  const u = audUrl(id); // v2.73: same URL the Audio tab uses, so its offline copies are found here too
+  const kept = await offGet(u); // v2.2: an offline copy the person saved
   if (kept) { try { return audKeep(id, await kept.arrayBuffer()); } catch (e) {} }
   if (!teamKey()) throw audErr('auth');
   let r;
-  try { r = await fetch(plain + '?k=' + encodeURIComponent(teamKey())); }
+  try { r = await fetch(keyed(u)); }
   catch (e) { throw audErr('net'); }
   if (r.status === 401 || r.status === 403) throw audErr('auth');
   if (r.status === 404) throw audErr('missing');
@@ -2182,7 +2193,7 @@ function audTap(){
     if (c.ready) { if (c.playing) audPause(); else audPlay(); }
     return; // still loading
   }
-  if (!teamKey() && !OFF.idx[audPlain(song.id)]) return askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, false);
+  if (!teamKey() && !OFF.idx[audUrl(song.id)]) return askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, false);
   audLoad(song);
 }
 function askTeamKey(onOk){ if (onOk) onOk(); } // v2.6: the team password is built in; nothing to type
@@ -2231,7 +2242,7 @@ function audSwitch(c, mode){
 }
 async function audEl(song, my, at, play){
   ceClear();
-  const u = audPlain(song.id), off = !!OFF.idx[u];
+  const u = audUrl(song.id), off = !!OFF.idx[u]; // v2.73: catalog URL, so an offline copy saved in the Audio tab plays here too
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: play even with the ring/silent switch on
   if (!off && !teamKey()) { AUD.cur = null; audUI(); return askTeamKey(() => { if (P && curSong() === song) audLoad(song); }, false); }
   let src = '';
@@ -2301,7 +2312,7 @@ async function audWk(song, my, at, play){
     if (code === 'device' || code === 'decode' || code === 'timeout') return back(code);
     AUD.cur = null;
     if (code === 'auth') { toast('This recording can\u2019t play right now. Please try again later.'); }
-    else if (code === 'missing') { AUD.has[song.id] = false; toast('No recording for this song yet'); }
+    else if (code === 'missing') { AUD.has[song.id] = false; AUD.url[song.id] = audUrl(song.id); toast('No recording for this song yet'); }
     else toast('The recording didn\u2019t load. Check the internet connection.');
     audUI();
   }
@@ -2312,10 +2323,10 @@ async function audElFail(my){
   AUD.cur = null; audUI();
   if (wasBlob) { toast('This recording can\u2019t play on this device'); return; }
   let st = -1; const ac = window.AbortController ? new AbortController() : null;
-  try { const r = await fetch(keyed(audPlain(my.id)), {cache: 'no-store', signal: ac ? ac.signal : undefined}); st = r.status; if (ac) ac.abort(); } catch (e) {}
+  try { const r = await fetch(keyed(audUrl(my.id)), {cache: 'no-store', signal: ac ? ac.signal : undefined}); st = r.status; if (ac) ac.abort(); } catch (e) {}
   if (AUD.cur) return; // something else started meanwhile
   if (st === 401 || st === 403) toast('This recording can\u2019t play right now. Please try again later.');
-  else if (st === 404) { AUD.has[my.id] = false; toast('No recording for this song yet'); audUI(); }
+  else if (st === 404) { AUD.has[my.id] = false; AUD.url[my.id] = audUrl(my.id); toast('No recording for this song yet'); audUI(); }
   else if (st === -1) toast('The recording didn\u2019t load. Check the internet connection.');
   else toast('This recording can\u2019t play on this device');
 }
@@ -2367,15 +2378,22 @@ function audMsg(d){
 function audProbe(id){
   AUD.probing[id] = 1;
   const ac = window.AbortController ? new AbortController() : null;
-  fetch(audBase() + '/' + encodeURIComponent(id) + '.m4a?k=' + encodeURIComponent(teamKey()), ac ? {signal: ac.signal} : {})
-    .then(r => { if (r.ok) AUD.has[id] = true; else if (r.status === 404) AUD.has[id] = false; else delete AUD.probing[id]; if (ac) ac.abort(); if (P) audUI(); })
+  const u = audUrl(id);
+  fetch(keyed(u), ac ? {signal: ac.signal} : {})
+    .then(r => { if (r.ok) AUD.has[id] = true; else if (r.status === 404) { const rec = chartRec(id); if (rec && recUrl(rec) !== u) AUD.has[id] = true; else { AUD.has[id] = false; AUD.url[id] = u; } } else delete AUD.probing[id]; if (ac) ac.abort(); if (P) audUI(); })
     .catch(() => { delete AUD.probing[id]; });
 }
 function audSync(){
   if (!P) return;
   const song = curSong();
   if (AUD.cur && AUD.cur.id !== song.id) audStop();
-  if (audBase() && AUD.has[song.id] === undefined && !AUD.listed.has(song.id) && !AUD.probing[song.id] && teamKey()) audProbe(song.id);
+  // v2.73: the catalog.json record carries the chart's recording URL; fetch the catalog once in the background if it isn't here yet
+  if (audBase() && teamKey() && CAT.st === 'idle' && !CAT.busy) catLoad().then(() => { if (P && curSong() === song) audSync(); });
+  if (AUD.has[song.id] === false && AUD.url[song.id] !== undefined && AUD.url[song.id] !== audUrl(song.id)) delete AUD.has[song.id]; // the URL changed since that answer
+  if (AUD.has[song.id] === undefined) {
+    if (chartRec(song.id)) { AUD.has[song.id] = true; delete AUD.probing[song.id]; }
+    else if (audBase() && teamKey() && !AUD.listed.has(song.id) && !AUD.probing[song.id] && CAT.st !== 'idle' && CAT.st !== 'loading') audProbe(song.id);
+  }
   audRatio(); audUI();
 }
 function audUI(){
@@ -2922,6 +2940,7 @@ async function catLoad(force){
   })();
   await CAT.busy; CAT.busy = null;
   recRender(); if (homeTab === 'lists') { if (plOpen) renderPl(); else renderPls(); } heroStats();
+  if (P) audSync(); // v2.73: the chart's audio row follows the catalog URLs
 }
 // what the Audio tab lists: the server's list, or (when it can't be read) the songs kept offline
 function recAll(){
