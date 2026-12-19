@@ -665,7 +665,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.82</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.83</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3662,22 +3662,24 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 12. Stained Glass (v2.82) */
+    /* 12. Stained Glass (v2.83: each cell slowly drifts through the song's colours on its own timing) */
     {
-      init(P, R){ return { ph: Array.from({ length: 200 }, () => R() * TAU), ci: Array.from({ length: 200 }, () => Math.floor(R() * 5)) }; },
+      init(P, R){ return { ph: Array.from({ length: 200 }, () => R() * 10), sp: Array.from({ length: 200 }, () => 0.12 + R() * 0.16), bp: Array.from({ length: 200 }, () => R() * TAU) }; },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, r = Math.min(w, h) / 7.2, dx = r * Math.sqrt(3), dy = r * 1.5, cols = [P.p1, P.light, P.warm, P.gold, mix(P.p2, P.p1, 0.5)];
+        const s = Math.min(w, h) / 360, r = Math.min(w, h) / 7.2, dx = r * Math.sqrt(3), dy = r * 1.5, cols = [P.p1, P.light, P.warm, P.gold, mix(P.p2, P.p1, 0.5)], n = cols.length;
         ctx.fillStyle = cs(mix(P.dark, [0, 0, 0], 0.3)); ctx.fillRect(0, 0, w, h);
         let k = 0;
         for (let row = -1; row * dy < h + r; row++) for (let col = -1; col * dx < w + dx; col++, k++) {
           const x = col * dx + (row % 2 ? dx / 2 : 0), y = row * dy, i = ((k % 200) + 200) % 200;
-          const a = 0.22 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.35 + st.ph[i]));
-          ctx.fillStyle = cs(cols[st.ci[i]], a); ctx.beginPath();
+          const pos = t * st.sp[i] + st.ph[i], i0 = Math.floor(pos), f = pos - i0, e = f * f * (3 - 2 * f);
+          const c = mix(cols[((i0 % n) + n) % n], cols[(((i0 + 1) % n) + n) % n], e);
+          const a = 0.3 + 0.42 * (0.5 + 0.5 * Math.sin(t * st.sp[i] * 2.2 + st.bp[i]));
+          ctx.fillStyle = cs(c, a); ctx.beginPath();
           for (let v = 0; v < 6; v++) { const an = TAU * v / 6 + Math.PI / 6, rr = r - 2.4 * s; const px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; if (v) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
           ctx.closePath(); ctx.fill();
         }
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.pale, w * (0.5 + 0.3 * Math.sin(t * 0.07)), h * (0.4 + 0.2 * Math.cos(t * 0.05)), 200 * s, 0.2);
+        glow(ctx, P.pale, w * (0.5 + 0.3 * Math.sin(t * 0.07)), h * (0.4 + 0.2 * Math.cos(t * 0.05)), 200 * s, 0.16);
         ctx.globalCompositeOperation = 'source-over';
       }
     },
@@ -3752,24 +3754,30 @@ const NPV = (() => {
         }
       }
     },
-    /* 17. Moonlit Sea (v2.82) */
+    /* 17. Moonlit Sea (v2.83: the sea fades softly from the sky; the moon's path is soft light, not dashes) */
     {
-      init(P, R){ return { st: Array.from({ length: 40 }, () => [R(), R() * 0.5, R() * TAU]) }; },
+      init(P, R){ return { st: Array.from({ length: 40 }, () => [R(), R() * 0.5, R() * TAU]), sp: Array.from({ length: 16 }, () => [R(), R(), R() * TAU, 0.6 + R() * 0.8]) }; },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, hz = h * 0.58, cx = w / 2;
-        bgLinear(ctx, w, h, [[0, P.dark], [0.57, mix(P.deep, P.p2, 0.4)], [0.58, mix(P.dark, P.deep, 0.5)], [1, P.dark]]);
+        const s = Math.min(w, h) / 360, hz = h * 0.58, cx = w / 2, my = h * 0.26;
+        bgLinear(ctx, w, h, [[0, P.dark], [0.42, mix(P.deep, P.p2, 0.42)], [0.62, mix(P.deep, P.p2, 0.32)], [1, mix(P.dark, P.deep, 0.4)]]);
         ctx.globalCompositeOperation = 'lighter';
         for (const q of st.st) { ctx.fillStyle = cs(P.pale, 0.2 + 0.25 * Math.sin(t * 0.7 + q[2])); ctx.beginPath(); ctx.arc(q[0] * w, q[1] * hz, 0.8 * s, 0, TAU); ctx.fill(); }
-        glow(ctx, P.light, cx, h * 0.26, 140 * s, 0.22);
-        ctx.fillStyle = cs(mix(P.pale, [255, 255, 255], 0.5), 0.92); ctx.beginPath(); ctx.arc(cx, h * 0.26, 22 * s, 0, TAU); ctx.fill();
-        for (let j = 0; j < 26; j++) {
-          const u = j / 25, y = hz + 4 * s + u * (h - hz - 6 * s), spread = (12 + 70 * u) * s;
-          for (let k = 0; k < 3; k++) {
-            const x = cx + spread * Math.sin(t * 0.5 + j * 1.7 + k * 2.1), a = (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.1 + j * 0.9 + k))) * (1 - u * 0.5);
-            ctx.fillStyle = cs(P.pale, a); ctx.beginPath(); ctx.ellipse(x, y, (4 + 6 * u) * s, 1.1 * s, 0, 0, TAU); ctx.fill();
-          }
+        glow(ctx, P.light, cx, my, 140 * s, 0.22);
+        const lb = blob(P.light), pb = blob(P.pale);
+        ctx.globalAlpha = 0.1; ctx.drawImage(lb, -w * 0.25, hz - h * 0.07, w * 1.5, h * 0.14);
+        for (let j = 0; j < 20; j++) {
+          const u = j / 19, y = hz + u * h * 0.4, rw = (16 + 58 * u) * s * (0.85 + 0.15 * Math.sin(t * 0.6 + j * 0.8)), rh = (6 + 7 * u) * s;
+          const x = cx + 5 * s * Math.sin(t * 0.5 + j * 1.3);
+          ctx.globalAlpha = 0.2 * (1 - u * 0.75) * (0.6 + 0.4 * Math.sin(t * 0.8 + j * 1.1));
+          ctx.drawImage(pb, x - rw, y - rh, rw * 2, rh * 2);
         }
+        for (const q of st.sp) {
+          const u = (q[0] + t * 0.01 * q[3]) % 1, y = hz + u * h * 0.38, x = cx + (q[1] - 0.5) * (30 + 110 * u) * s;
+          glow(ctx, P.pale, x, y, 5 * s, 0.35 * (0.5 + 0.5 * Math.sin(t * q[3] + q[2])) * (1 - u * 0.6));
+        }
+        ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = cs(mix(P.pale, [255, 255, 255], 0.5), 0.92); ctx.beginPath(); ctx.arc(cx, my, 22 * s, 0, TAU); ctx.fill();
       }
     },
     /* 18. Light of the Cross (v2.82) */
