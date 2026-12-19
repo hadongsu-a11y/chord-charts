@@ -1,6 +1,6 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '2.73';
-const VERSION = '2.73-ec25f83df4';
+const APP_VERSION = '2.74';
+const VERSION = '2.74-2f9081165e';
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 
