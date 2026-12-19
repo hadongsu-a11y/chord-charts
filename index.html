@@ -411,6 +411,13 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .chip b{font-weight:800;opacity:.65;font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;border-color:transparent}
 .chip[aria-pressed=true] b{opacity:.8}
+/* v2.81: Play all and Shuffle at the end of the Audio tab's chip row */
+.chsp{flex:1 0 4px}
+.chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip svg .fillc{fill:currentColor;stroke:none}
+.chip.pshuf{padding:0;width:38px;justify-content:center}
+.chip.pall{background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;border-color:transparent;padding:0 16px 0 13px}
+.chip.pall svg{width:15px;height:15px}
 .rlist{gap:8px}
 .rrow{--a1:#6b4ce6;--a2:#2a1a66;display:flex;align-items:center;gap:2px;padding:8px 4px 8px 8px;background:var(--card);border:1px solid var(--cardline);border-radius:18px;box-shadow:var(--shadow);min-height:66px;transition:border-color .2s,background .2s}
 .rrow.now{border-color:color-mix(in srgb,var(--hero2) 40%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--hero2) 11%,var(--card)) 0%,var(--card) 72%);background-color:var(--card)}
@@ -658,7 +665,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.80</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v2.81</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2921,6 +2928,7 @@ const I = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path class="fillc" d="M7 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 7 5.2z"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 3.8c1.1 1.6 2.3 2.6 4.3 2.6H21"/><path d="M3 17h3.5c1.4 0 2.4-.5 3.3-1.4M14.2 8.4c.9-.9 1.9-1.4 3.3-1.4H21"/><path d="M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5"/></svg>',
   list: '<svg viewBox="0 0 24 24"><path d="M3 6h11M3 11h11M3 16h7"/><circle cx="17" cy="17.5" r="2.6"/><path d="M19.6 17.5V7.5l2.4.8"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
   box: '<svg viewBox="0 0 24 24"><path d="M4 7.5l8-4 8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg>',
@@ -3105,7 +3113,7 @@ let recFilter = 'all';
 function recShown(){
   const q = ($('recQ').value || '').trim().toLowerCase();
   return recAll().filter(r => (!q || r.title.toLowerCase().includes(q))
-    && (recFilter !== 'off' || OFF.idx[recUrl(r)]) && (recFilter !== 'chart' || chartOf(r)));
+    && (recFilter !== 'off' || OFF.idx[recUrl(r)]));
 }
 function nowUrl(){ const r = apCur(); return r ? recUrl(r) : ''; }
 function recRow(r){
@@ -3135,12 +3143,12 @@ function recRender(){
   const showMain = all.length || CAT.st === 'loading';
   $('recMain').classList.toggle('hidden', !showMain || (blocked && !all.length));
   if (CAT.st === 'loading' && !all.length) { $('recChips').innerHTML = ''; $('recList').innerHTML = '<li class="skel"></li>'.repeat(6); $('recStore').innerHTML = ''; return; }
-  const nOff = all.filter(r => OFF.idx[recUrl(r)]).length, nCh = all.filter(chartOf).length;
-  if (recFilter === 'off' && !nOff) recFilter = 'all';
-  if (recFilter === 'chart' && !nCh) recFilter = 'all';
-  $('recChips').innerHTML = [['all', 'All', all.length], ['off', 'Offline', nOff], ['chart', 'With chord chart', nCh]]
-    .filter(c => c[0] === 'all' || c[2]).map(c => `<button class="chip" data-f="${c[0]}" aria-pressed="${recFilter === c[0]}">${c[1]} <b>${c[2]}</b></button>`).join('');
-  const list = recShown();
+  const nOff = all.filter(r => OFF.idx[recUrl(r)]).length;
+  if (recFilter !== 'off' || !nOff) recFilter = 'all'; // v2.81: the With chord chart chip is gone; chart songs are found in Charts
+  const list = recShown(), shuf = recShuf();
+  $('recChips').innerHTML = [['all', 'All', all.length], ['off', 'Offline', nOff]]
+    .filter(c => c[0] === 'all' || c[2]).map(c => `<button class="chip" data-f="${c[0]}" aria-pressed="${recFilter === c[0]}">${c[1]} <b>${c[2]}</b></button>`).join('')
+    + (list.length ? `<span class="chsp"></span><button class="chip pshuf" data-shuf="1" aria-pressed="${shuf}" aria-label="Shuffle">${I.shuffle}</button><button class="chip pall" data-pall="1" aria-label="${shuf ? 'Shuffle and play all' : 'Play all in order'}">${I.play}Play all</button>` : '');
   $('recList').innerHTML = list.length ? list.map(recRow).join('') : `<li class="empty">${$('recQ').value.trim() ? 'No recordings found.' : 'Nothing here yet.'}</li>`;
   $('recStore').innerHTML = storeRow();
 }
@@ -3151,7 +3159,20 @@ $('recQ').addEventListener('input', recRender);
   const off = () => setTimeout(() => { if (!ids.includes((document.activeElement || {}).id)) home.classList.remove('srchhold'); }, 250);
   ids.forEach(id => { const el = $(id); el.addEventListener('focus', on); el.addEventListener('blur', off); });
 })();
-$('recChips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { recFilter = b.dataset.f; recRender(); } });
+/* v2.81: play the whole list shown, in order or shuffled (choice kept on this device) */
+const SHUFK = 'wtc-shuffle';
+function recShuf(){ try { return localStorage.getItem(SHUFK) === '1'; } catch (e) { return false; } }
+function recPlayAll(){
+  const list = recShown(); if (!list.length) return;
+  const shuf = recShuf(), q = list.slice();
+  if (shuf) for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+  apStart(q, 0, {auto: true, from: shuf ? 'All recordings \u00B7 Shuffle' : 'All recordings'}); npOpen();
+}
+$('recChips').addEventListener('click', e => {
+  if (e.target.closest('[data-shuf]')) { try { localStorage.setItem(SHUFK, recShuf() ? '0' : '1'); } catch (er) {} recRender(); return; }
+  if (e.target.closest('[data-pall]')) { recPlayAll(); return; }
+  const b = e.target.closest('[data-f]'); if (b) { recFilter = b.dataset.f; recRender(); }
+});
 $('recList').addEventListener('click', e => {
   const p = e.target.closest('[data-rplay]'), d = e.target.closest('[data-rdl]'), m = e.target.closest('[data-rmore]');
   if (d) { const r = recFind(d.dataset.rdl); if (r) dlTap(r); return; }
