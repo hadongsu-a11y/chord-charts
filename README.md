@@ -32,4 +32,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-20 03:06 UTC, app version v3.72 (by Pickle: keep right padding on all chart rows for favorite star), cache version `3.72-4f23159aad`.
+Build 2026-12-20 03:09 UTC, app version v3.73 (by Pickle: place favorite star inline after song title), cache version `3.73-47107b1565`.
