@@ -71,6 +71,15 @@ background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--hero3) 85
 .card .m .eddt{white-space:nowrap}
 .kb{flex:none;min-width:44px;height:34px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font:800 16px/1 var(--hfont);color:var(--a);background:color-mix(in srgb,var(--a) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--a) 45%,transparent)}
 .kb small{font-size:10px;font-weight:700;opacity:.7;margin-right:4px;letter-spacing:.04em}
+/* [v3.71 by Pickle] Charts 리스트 즐겨찾기: 키 배지 옆 노란 별표 버튼(.favbtn), 상단 섹션 라벨(.sec-hd), 우측 여백(.card.has-fav) 스타일 */
+.song-item{position:relative}
+.card.has-fav{padding-right:54px}
+.favbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:44px;padding:0;border:0;border-radius:12px;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--sub);-webkit-tap-highlight-color:transparent}
+.favbtn:active{transform:translateY(-50%) scale(.9)}
+.favbtn svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.favbtn.on{color:#f5b400}
+.favbtn.on svg{fill:#f5b400;stroke:#f5b400}
+.sec-hd{list-style:none;padding:4px 4px 0;margin:2px 0 0;font:800 12px/1 var(--hfont);letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
 .pill{display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:999px;background:var(--panel);font-weight:700;color:var(--chord);font-size:14px}
 .btn{border:1px solid var(--cardline);background:var(--card);border-radius:13px;padding:10px 16px;min-height:46px;font:700 15px/1.2 var(--hfont);box-shadow:var(--shadow)}
 .btn.primary{background:linear-gradient(150deg,var(--hero1),var(--hero2));border-color:transparent;color:#fff}
@@ -694,7 +703,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.7</span></p>
+    <!-- [v3.71 by Pickle] 즐겨찾기(Favorites): 앱 버전 표시 v3.71 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.71</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1151,12 +1161,14 @@ setTimeout(keepAwake, 0);
 /* ================= Storage (this device only) ================= */
 const STORE_KEY = 'wtc.v1';
 let storeOK = true;
-let state = {setlists: [], keys: {}, akeys: {}, asemis: {}, fs: 17};
+/* [v3.71 by Pickle] localStorage(wtc.v1)에 즐겨찾기 곡 ID 배열(favs) 저장 */
+let state = {setlists: [], keys: {}, akeys: {}, asemis: {}, fs: 17, favs: []};
 try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) state = Object.assign(state, JSON.parse(raw));
   localStorage.setItem(STORE_KEY + '.t', '1'); localStorage.removeItem(STORE_KEY + '.t');
 } catch (e) { storeOK = false; }
+if (!Array.isArray(state.favs)) state.favs = []; /* [v3.71 by Pickle] 기존 저장 데이터 호환: favs가 없거나 배열이 아니면 빈 배열로 초기화 */
 function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { storeOK = false; showStoreNote(); } }
 function showStoreNote(){
   document.getElementById('storeNote').textContent = storeOK
@@ -1186,15 +1198,41 @@ function heroStats(){
   $('heroStats').innerHTML = `<span>${n} song${n === 1 ? '' : 's'}</span><span>${k} setlist${k === 1 ? '' : 's'}</span><span>Any key</span>`;
 }
 function renderSongs(){
+  /* [v3.71 by Pickle] renderSongs: 검색어(#q) 필터 후 즐겨찾기 곡(favSet)과 일반 곡을 분리해 각각 알파벳 순(localeCompare)으로 정렬 */
   const q = $('q').value.trim().toLowerCase();
-  const list = SONGS.filter(s => !q || s.title.toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title));
-  $('songList').innerHTML = list.length ? list.map(s =>
-    `<li><button class="card" data-song="${esc(s.id)}" style="--a:${accOf(s.id)}"><span class="mono">${esc(monoOf(s))}</span><span class="tx"><span class="t">${esc(s.title)}</span><span class="m">${ADM.edited.has(s.id) ? '<span class="ed">Edited</span>' : ''}${esc(songMeta(s) || 'Chord chart')}${s.edited ? ` · <span class="eddt">Edited ${esc(fmtDay(s.edited))}</span>` : ''}</span></span><span class="kb"><small>KEY</small>${esc(state.keys[s.id] || s.key)}</span></button></li>`).join('')
-    : '<li class="empty">No songs found.</li>';
+  const all = SONGS.filter(s => !q || s.title.toLowerCase().includes(q));
+  const favSet = new Set(state.favs);
+  const byTitle = (a, b) => a.title.localeCompare(b.title);
+  const favList = all.filter(s => favSet.has(s.id)).sort(byTitle);
+  const restList = all.filter(s => !favSet.has(s.id)).sort(byTitle);
+  const rowHTML = s => {
+    /* [v3.71 by Pickle] 곡 행: .card의 형제로 별표 버튼(.favbtn, data-fav) 배치(중첩 button 금지), 활성 시 .on + aria-pressed=true, .card.has-fav로 우측 여백 확보 */
+    const on = favSet.has(s.id);
+    const lab = on ? 'Remove from favorites' : 'Add to favorites';
+    return `<li class="song-item" style="position:relative"><button class="card${on ? ' has-fav' : ''}" data-song="${esc(s.id)}" style="--a:${accOf(s.id)}"><span class="mono">${esc(monoOf(s))}</span><span class="tx"><span class="t">${esc(s.title)}</span><span class="m">${ADM.edited.has(s.id) ? '<span class="ed">Edited</span>' : ''}${esc(songMeta(s) || 'Chord chart')}${s.edited ? ` · <span class="eddt">Edited ${esc(fmtDay(s.edited))}</span>` : ''}</span></span><span class="kb"><small>KEY</small>${esc(state.keys[s.id] || s.key)}</span></button><button class="favbtn${on ? ' on' : ''}" type="button" data-fav="${esc(s.id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77 6.6 19.61l1.03-6.01L3.27 9.35l6.03-.88z"/></svg></button></li>`;
+  };
+  let html = '';
+  if (favList.length) {
+    /* [v3.71 by Pickle] 즐겨찾기 1곡 이상이면 ★ Favorites 섹션, 나머지 곡이 있으면 All charts 섹션 라벨 표시; 0곡이면 라벨 없이 전체 곡만 표시 */
+    html += '<li class="sec-hd">★ Favorites</li>' + favList.map(rowHTML).join('');
+    if (restList.length) html += '<li class="sec-hd">All charts</li>' + restList.map(rowHTML).join('');
+  } else {
+    html = restList.map(rowHTML).join('');
+  }
+  $('songList').innerHTML = all.length ? html : '<li class="empty">No songs found.</li>';
   heroStats();
 }
 $('q').addEventListener('input', renderSongs);
 $('songList').addEventListener('click', e => {
+  /* [v3.71 by Pickle] 별표(.favbtn) 클릭 시 곡 플레이어를 열지 않고 state.favs에 song.id 토글 추가/제거 → save() 후 renderSongs() 재렌더 */
+  const f = e.target.closest('[data-fav]');
+  if (f) {
+    const id = f.dataset.fav;
+    const i = state.favs.indexOf(id);
+    if (i >= 0) state.favs.splice(i, 1); else state.favs.push(id);
+    save(); renderSongs();
+    return;
+  }
   const b = e.target.closest('[data-song]'); if (!b) return;
   const s = byId[b.dataset.song];
   openPlayer({mode: 'song', items: [{songId: s.id, key: state.keys[s.id] || s.key}], idx: 0});
