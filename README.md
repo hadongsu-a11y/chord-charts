@@ -32,4 +32,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-20 03:16 UTC, app version v3.74 (by Pickle: move favorite star slightly closer to song title — (v3.74 by Pickle: 별표 아이콘 왼쪽 한 칸 당김 및 크기 16px로 축소, vertical-align:-1px 세로 중앙 정렬)), cache version `3.74-17c99fbc5b`.
+Build 2026-12-20 03:20 UTC, app version v3.75 (by Pickle: shorten Edited date format to DD/MM/YY — (v3.75 by Pickle: Edited 날짜 표기를 좁은 폰에서도 한 줄에 맞도록 DD/MM/YY로 간소화)), cache version `3.75-5a22d5ee26`.

@@ -704,8 +704,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <!-- [v3.74 by Pickle] 별표 아이콘 왼쪽 한 칸 당김 및 크기 16px로 축소: 앱 버전 표시 v3.74 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.74</span></p>
+    <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화: 앱 버전 표시 v3.75 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.75</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1184,7 +1184,8 @@ const $ = id => document.getElementById(id);
 const ACC = ['verse', 'chorus', 'bridge', 'intro', 'pre'];
 function accOf(id){ let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'var(--' + ACC[h % ACC.length] + ')'; }
 function songMeta(s){ return [s.orig ? 'Original ' + s.orig : '', /(^|\D)6\/8(\D|$)/.test(s.meta || '') ? '6/8' : ''].filter(Boolean).join(' · '); }
-function fmtDay(d){ const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]} ${m[1]}` : d; }
+// [v3.75 by Pickle] Edited 날짜 표기를 좁은 폰에서도 한 줄에 맞도록 DD/MM/YY(예: 18/12/26)로 간소화
+function fmtDay(d){ const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : d; }
 function monoOf(s){ const m = String(s.title).match(/[A-Za-z0-9]/); return m ? m[0].toUpperCase() : '•'; }
 let homeTab = 'songs';
 function heroStats(){
