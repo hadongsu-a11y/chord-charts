@@ -1,7 +1,7 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-// [v3.73 by Pickle] 별표(.favbtn)를 제목(.t) 옆 인라인 배치로 옮긴 변경에 따른 앱/캐시 버전(3.73) 갱신
-const APP_VERSION = '3.73';
-const VERSION = '3.73-47107b1565';
+// [v3.74 by Pickle] 별표 아이콘 왼쪽 한 칸 당김 및 크기 16px로 축소(margin-left:1px, width:22px, svg 16px)에 따른 앱/캐시 버전(3.74) 갱신 — (v3.74 by Pickle: 별표 아이콘 왼쪽 한 칸 당김 및 크기 16px로 축소)
+const APP_VERSION = '3.74';
+const VERSION = '3.74-9c152c09fd';
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 
