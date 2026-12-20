@@ -1,7 +1,7 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
 // [v3.71 by Pickle] 즐겨찾기(Favorites) 기능 추가에 따른 앱/캐시 버전(3.71) 갱신
-const APP_VERSION = '3.71';
-const VERSION = '3.71-f7ca2f1397';
+const APP_VERSION = '3.72';
+const VERSION = '3.72-4f23159aad';
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 

@@ -704,7 +704,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
     <!-- [v3.71 by Pickle] 즐겨찾기(Favorites): 앱 버전 표시 v3.71 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.71</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.72</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1206,10 +1206,10 @@ function renderSongs(){
   const favList = all.filter(s => favSet.has(s.id)).sort(byTitle);
   const restList = all.filter(s => !favSet.has(s.id)).sort(byTitle);
   const rowHTML = s => {
-    /* [v3.71 by Pickle] 곡 행: .card의 형제로 별표 버튼(.favbtn, data-fav) 배치(중첩 button 금지), 활성 시 .on + aria-pressed=true, .card.has-fav로 우측 여백 확보 */
+    /* [v3.71 by Pickle] 곡 행: .card의 형제로 별표 버튼(.favbtn, data-fav) 배치(중첩 button 금지), 활성 시 .on + aria-pressed=true, .card.has-fav로 우측 여백 확보 (v3.72 by Pickle: 모든 곡 행 .card.has-fav 여백 통일) */
     const on = favSet.has(s.id);
     const lab = on ? 'Remove from favorites' : 'Add to favorites';
-    return `<li class="song-item" style="position:relative"><button class="card${on ? ' has-fav' : ''}" data-song="${esc(s.id)}" style="--a:${accOf(s.id)}"><span class="mono">${esc(monoOf(s))}</span><span class="tx"><span class="t">${esc(s.title)}</span><span class="m">${ADM.edited.has(s.id) ? '<span class="ed">Edited</span>' : ''}${esc(songMeta(s) || 'Chord chart')}${s.edited ? ` · <span class="eddt">Edited ${esc(fmtDay(s.edited))}</span>` : ''}</span></span><span class="kb"><small>KEY</small>${esc(state.keys[s.id] || s.key)}</span></button><button class="favbtn${on ? ' on' : ''}" type="button" data-fav="${esc(s.id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77 6.6 19.61l1.03-6.01L3.27 9.35l6.03-.88z"/></svg></button></li>`;
+    return `<li class="song-item" style="position:relative"><button class="card has-fav" data-song="${esc(s.id)}" style="--a:${accOf(s.id)}"><span class="mono">${esc(monoOf(s))}</span><span class="tx"><span class="t">${esc(s.title)}</span><span class="m">${ADM.edited.has(s.id) ? '<span class="ed">Edited</span>' : ''}${esc(songMeta(s) || 'Chord chart')}${s.edited ? ` · <span class="eddt">Edited ${esc(fmtDay(s.edited))}</span>` : ''}</span></span><span class="kb"><small>KEY</small>${esc(state.keys[s.id] || s.key)}</span></button><button class="favbtn${on ? ' on' : ''}" type="button" data-fav="${esc(s.id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77 6.6 19.61l1.03-6.01L3.27 9.35l6.03-.88z"/></svg></button></li>`;
   };
   let html = '';
   if (favList.length) {
