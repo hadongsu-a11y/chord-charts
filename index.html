@@ -328,8 +328,11 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .amid{flex:1;min-width:0}
 .atop{display:flex;align-items:baseline;gap:8px;line-height:1.25}
 .alab{flex:none;font:800 11px/1.25 var(--hfont);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
-.aver{flex:none;font:800 11px/1 var(--hfont);letter-spacing:.04em;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:999px;padding:4px 9px;cursor:pointer}
-.arow.vers .alab{display:none}
+.arow.vers{flex-wrap:wrap}
+.avers{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:2px}
+.avers button{flex:1 1 0;min-width:0;min-height:34px;padding:6px 10px;border-radius:12px;font:800 13px/1.15 var(--hfont);color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 28%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avers button small{font-weight:700;opacity:.75;margin-left:5px}
+.avers button.on{color:#fff;background:var(--acc);border-color:var(--acc)}
 .anote{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--sub)}
 .anote b{color:var(--chord);font-weight:800}
 .atime{flex:none;font-size:12px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -691,7 +694,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.6</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.7</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -787,10 +790,11 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <button id="aPlay" class="aplay" aria-label="Play recording"><svg class="ipl" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="ipa" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
       <button id="aFw" class="ask" aria-label="Forward 5 seconds"><svg viewBox="0 0 32 32"><path d="M23.8 10.5A10 10 0 1 0 26 16.5"/><path d="M23.4 4.8l.4 5.9-5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
       <div class="amid">
-        <div class="atop"><span class="alab">Recording</span><button id="aVer" class="aver hidden" type="button"></button><span id="aNote" class="anote"></span><span id="aTime" class="atime"></span></div>
+        <div class="atop"><span class="alab">Recording</span><span id="aNote" class="anote"></span><span id="aTime" class="atime"></span></div>
         <input id="aSeek" class="aseek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the recording" disabled>
       </div>
       <button id="aKey" class="akey" aria-label="Recording key"><small>Key</small><b id="aKeyN"></b></button>
+      <div id="aVers" class="avers hidden" role="group" aria-label="Recording versions"></div>
     </div>
   </div>
   <div id="bctl" class="hidden">
@@ -2190,8 +2194,21 @@ function recsByTitle(id){
   }
   const song = byId[id]; if (!song || !song.title) return [];
   const t = titleNorm(song.title); if (t.length < 6) return [];
-  const ok = r => { const n = titleNorm(r.title); return editDist(n, t) <= 2 || (n.startsWith(t) && n.length - t.length <= 12); };
-  return CAT.list.filter(r => !r.chartId && !byId[r.id] && ok(r)).sort((a, b) => String(a.title).localeCompare(String(b.title), undefined, {numeric: true}));
+  // v3.7: a recording also matches when every word of the chart's title is in its title, in any order and with any other
+  // words around them (artist, "Acoustic", "Live", a key...). A recording that fits two charts goes to the one with the longer title.
+  const near = r => { const n = titleNorm(r.title); return editDist(n, t) <= 2 || (n.startsWith(t) && n.length - t.length <= 12); };
+  const ok = r => near(r) || titleWordsIn(song.title, r.title);
+  const mine = r => { const best = SONGS.filter(c => c.title && titleWords(c.title).length && titleWordsIn(c.title, r.title)).sort((a, b) => titleWords(b.title).length - titleWords(a.title).length)[0]; return !best || best.id === id || near(r); };
+  return CAT.list.filter(r => !r.chartId && !byId[r.id] && ok(r) && mine(r)).sort((a, b) => String(a.title).localeCompare(String(b.title), undefined, {numeric: true}));
+}
+function titleWords(t){ return String(t || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[\u2019']/g, '').split(/[^a-z0-9]+/).filter(Boolean); }
+// the chart's words in a row inside the recording's title (or one part of it between " - "); words before them (an artist) are fine,
+// words after them only if they say what kind of recording it is ("Acoustic", "Live", "Full version"...)
+function titleWordsIn(chartTitle, recTitle){
+  const REC_EXTRA = /^(full|short|live|demo|version|ver|acoustic|original|official|audio|instrumental|session|studio|radio|edit|key|[a-g][b#]?|\d+)$/;
+  const cw = titleWords(chartTitle); if (!cw.length || cw.join('').length < 6) return false;
+  const parts = [recTitle].concat(String(recTitle || '').split(/\s[-\u2013\u2014|]\s/));
+  return parts.some(p => { const rw = titleWords(p); for (let i = 0; i + cw.length <= rw.length; i++) if (cw.every((w, k) => rw[i + k] === w) && rw.slice(i + cw.length).every(w => REC_EXTRA.test(w))) return true; return false; });
 }
 function audUrl(id){ const r = chartRec(id); return r ? recUrl(r) : audPlain(id); } // the catalog file when there is one; the short id name otherwise
 function audOn(song){
@@ -2204,8 +2221,11 @@ function audOn(song){
 function recKey(song){ const r = chartRecs(song.id).length > 1 ? chartRec(song.id) : null, v = r && verInfo(song.id, r); return (v && v.key) || (r && AUDIO.keys[r.id]) || AUDIO.keys[song.id] || song.orig || song.key; } // v3.6: a version may have its own key in audio.json keys (by its catalog id)
 // v1.12: the recording has its own key (starts at the recorded key), kept per song on this device; the chart key no longer moves it
 // v2.5: the recording key is kept in semitones (state.asemis, -12..+12); an older saved key name in state.akeys still counts
+// v3.7: with more than one recording version, each version keeps its own -/+ setting and starts from its own key
+function semKey(song){ const vs = chartRecs(song.id); return vs.length > 1 ? song.id + '@' + chartRec(song.id).id : song.id; }
 function audSemis(song){
-  const m = state.asemis && state.asemis[song.id];
+  const m = state.asemis && state.asemis[semKey(song)];
+  if (chartRecs(song.id).length > 1) return typeof m === 'number' && isFinite(m) ? Math.max(-12, Math.min(12, Math.round(m))) : 0;
   if (typeof m === 'number' && isFinite(m)) return Math.max(-12, Math.min(12, Math.round(m)));
   const k = state.akeys && state.akeys[song.id];
   return k ? semisFor(song, k) : 0;
@@ -2496,9 +2516,15 @@ function audUI(){
   if (!P) return;
   const song = curSong(), c = AUD.cur && AUD.cur.id === song.id ? AUD.cur : null;
   $('aRow').classList.toggle('hidden', !audOn(song));
-  const vs = chartRecs(song.id), vb = $('aVer'); // v3.6: version chip when the song has more than one recording
+  const vs = chartRecs(song.id), vb = $('aVers'); // v3.7: every version of the recording as its own button in the row
   $('aRow').classList.toggle('vers', vs.length > 1); vb.classList.toggle('hidden', vs.length < 2);
-  if (vs.length > 1) { const i = Math.max(0, vs.indexOf(chartRec(song.id))); const vi = verInfo(song.id, vs[i]); vb.textContent = vi && vi.label ? vi.label : `Version ${i + 1} of ${vs.length}`; vb.setAttribute('aria-label', `Recording version ${i + 1} of ${vs.length}: ${vs[i].title}. Tap to choose another`); }
+  if (vs.length > 1) {
+    const cur = chartRec(song.id), sig = song.id + '|' + vs.map(r => r.id).join(',') + '|' + (cur && cur.id);
+    if (vb.dataset.sig !== sig) {
+      vb.dataset.sig = sig;
+      vb.innerHTML = vs.map((r, i) => { const v = verInfo(song.id, r) || {}; return `<button type="button" data-v="${i}"${r === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} title="${esc(r.title || '')}">${esc(v.label || r.title || `Version ${i + 1}`)}</button>`; }).join('');
+    }
+  } else if (vb.dataset.sig) { vb.dataset.sig = ''; vb.innerHTML = ''; }
   const b = $('aPlay');
   b.classList.toggle('on', !!(c && c.playing));
   b.classList.toggle('load', !!(c && c.loading));
@@ -2525,21 +2551,17 @@ function audTime(){
   const f = $('fA'); f.classList.toggle('hidden', !c); f.classList.toggle('on', !!(c && c.playing)); $('fAt').textContent = c ? fmtT(sec) : '';
 }
 $('aPlay').addEventListener('click', e => { e.stopPropagation(); audTap(); });
-// v3.6: pick which recording a song with two or more versions plays (kept on this device)
-$('aVer').addEventListener('click', e => {
+// v3.7: tap a version button to play that recording (the pick is kept on this device)
+$('aVers').addEventListener('click', e => {
   e.stopPropagation(); if (!P) return;
-  const song = curSong(), vs = chartRecs(song.id); if (vs.length < 2) return;
-  const cur = chartRec(song.id);
-  const close = openSheet(`<h2>Recording \u00b7 ${esc(song.title)}</h2><div class="mlist">${vs.map((r, i) => `<button type="button" data-v="${i}"${r === cur ? ' class="on"' : ''}>${esc((verInfo(song.id, r) || {}).label || `Version ${i + 1}`)}${(verInfo(song.id, r) || {}).key ? ` \u00b7 ${esc(verInfo(song.id, r).key)}` : ''}<small>${esc(r.title || '')}</small></button>`).join('')}</div>`);
-  $('sheetHost').querySelector('.mlist').addEventListener('click', ev => {
-    const btn = ev.target.closest('[data-v]'); if (!btn) return;
-    const r = vs[Number(btn.dataset.v)]; close();
-    if (r === chartRec(song.id)) return;
-    state.recv = state.recv || {}; state.recv[song.id] = r.id; save();
-    if (AUD.cur && AUD.cur.id === song.id) audStop();
-    delete AUD.has[song.id]; delete AUD.url[song.id];
-    audSync();
-  });
+  const btn = e.target.closest('[data-v]'); if (!btn) return;
+  const song = curSong(), vs = chartRecs(song.id), r = vs[Number(btn.dataset.v)]; if (!r) return;
+  const c = AUD.cur && AUD.cur.id === song.id ? AUD.cur : null;
+  if (r === chartRec(song.id)) { if (!c || !c.playing) audTap(); return; }
+  state.recv = state.recv || {}; state.recv[song.id] = r.id; save();
+  delete AUD.has[song.id]; delete AUD.url[song.id];
+  AUD.has[song.id] = true;
+  audLoad(song, true); // inside the tap, so the phone lets it play
 });
 // v2.74: -5s / +5s in the chart's audio row, for both the as-recorded stream and the key-changed engine
 function audSkip(d){
@@ -2587,7 +2609,8 @@ $('aKey').addEventListener('click', e => {
     v = Math.max(-12, Math.min(12, Math.round(v)));
     state.asemis = state.asemis || {};
     if (state.akeys && state.akeys[song.id] !== undefined) delete state.akeys[song.id];
-    if (v) state.asemis[song.id] = v; else delete state.asemis[song.id];
+    const sk = semKey(song);
+    if (v) state.asemis[sk] = v; else delete state.asemis[sk];
     save(); draw();
     const c = AUD.cur;
     if (c && c.id === song.id && c.loading && c.mode === 'el' && v) audLoad(song, c.want !== false); // a stream still loading restarts in the new key inside this tap
