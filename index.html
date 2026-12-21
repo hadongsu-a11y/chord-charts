@@ -772,7 +772,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.92 by Pickle] Now Playing(#np)에 곡별 총 재생수 알약(pill) 추가 — Save offline 옆에 같은 .np-tag 디자인으로 표시하고, 코드 차트가 있으면 Chord chart | Save offline | 재생수가 나란히 놓인다. 곡이 끝까지 재생되면(localStorage wtc.plays) +1 누적, 초기화·삭제·수정 UI 없음, 반복 재생 버튼 없음: 앱 버전 표시 v3.92 갱신 -->
     <!-- [v3.93 by Claude] Now Playing 배경에 시안 3종(Star Trails, Constellation Grace, Rising Prayers) 추가, 총 17종: 앱 버전 표시 v3.93 갱신 -->
     <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.94</span></p>
+    <!-- [v3.95 by Claude] Now Playing의 Chord chart 버튼으로 연 차트는 연습용: 위쪽 녹음 재생 줄 숨김, 뒤로 가면 Now Playing으로: 앱 버전 표시 v3.95 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.95</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2272,12 +2273,14 @@ function openPlayer(p){
 }
 function closePlayer(fromBack){
   if (!fromBack) histDrop('player');
+  const backToNp = !!(P && P.practice); // [v3.95 by Claude] 연습용 차트를 닫으면 Now Playing으로 돌아간다
   clearSheet(); audStop();
   document.documentElement.style.overscrollBehavior = '';
   P = null; ui.p = null; snap();
   $('player').classList.add('hidden'); $('home').classList.remove('hidden');
   renderSongs(); if (editing) renderItems();
   apUI(); if (homeTab === 'audio') recRender(); if (homeTab === 'lists') { if (plOpen) renderPl(); else renderPls(); }
+  if (backToNp && apCur()) npOpen();
 }
 $('pBack').onclick = e => { e.stopPropagation(); closePlayer(); };
 
@@ -2688,7 +2691,7 @@ function audSync(){
 function audUI(){
   if (!P) return;
   const song = curSong(), c = AUD.cur && AUD.cur.id === song.id ? AUD.cur : null;
-  $('aRow').classList.toggle('hidden', !audOn(song));
+  $('aRow').classList.toggle('hidden', !audOn(song) || !!P.practice); // [v3.95 by Claude] Now Playing에서 연 연습용 차트는 녹음 재생 줄을 숨긴다
   const vs = chartRecs(song.id), vb = $('aVers'); // v3.7: every version of the recording as its own button in the row
   $('aRow').classList.toggle('vers', vs.length > 1); vb.classList.toggle('hidden', vs.length < 2);
   if (vs.length > 1) {
@@ -3540,10 +3543,14 @@ function recMore(r){
     else if (m === 'newpl') { const pl = newPlaylist([r]); setTab('lists'); openPl(pl.id); }
   });
 }
-function openChartFor(r){
+/* [v3.95 by Claude] Now Playing(Audio 탭·Playlists)의 Chord chart 버튼으로 연 코드 차트는 녹음을 들으며 연습하는 용도(앨리스 님 요청).
+   - practice: true로 열면 차트 위쪽 녹음 재생 줄(#aRow: 재생 버튼·버전 버튼·-/+ 키)을 숨긴다. 지금 재생 중인 녹음(AE)은 그대로 계속된다.
+   - 뒤로(pBack·안드로이드 뒤로 제스처)를 누르면 홈이 아니라 Now Playing으로 돌아간다.
+   - Charts 탭·Setlists·Audio 목록 메뉴에서 연 차트는 예전과 같다(practice 없음). */
+function openChartFor(r, practice){
   const s = chartOf(r); if (!s) return;
   if (!$('np').classList.contains('hidden')) npClose();
-  openPlayer({mode: 'song', items: [{songId: s.id, key: state.keys[s.id] || s.key}], idx: 0});
+  openPlayer({mode: 'song', items: [{songId: s.id, key: state.keys[s.id] || s.key}], idx: 0, practice: !!practice});
 }
 
 /* offline storage sheet */
@@ -5101,7 +5108,7 @@ $('np').addEventListener('click', e => {
 });
 $('npTags').addEventListener('click', e => {
   const b = e.target.closest('[data-np]'), r = apCur(); if (!b || !r) return;
-  if (b.dataset.np === 'chart') openChartFor(r);
+  if (b.dataset.np === 'chart') openChartFor(r, true); // [v3.95 by Claude] 연습용: 차트의 녹음 재생 줄 없이 열고, 뒤로 가면 Now Playing으로
   else if (b.dataset.np === 'save') dlTap(r);
   else if (b.dataset.np === 'cancel') offCancel(r);
 });
