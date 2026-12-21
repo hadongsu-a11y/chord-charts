@@ -759,7 +759,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.86 by Pickle] Now Playing 상하단 여백 대칭(#np --np-v = max(safe-t,safe-b)+8px를 위·아래 패딩에 동일 적용, .np-top min-height 44px), 하단 정보 블록(.np-side) 하단 고정, .np-artwrap(flex:1, container-type:size) 안에서 .np-art가 min(100cqw,100cqh) 정사각으로 중앙 배치(고정 360px 상한 제거), 가로 2단·아이패드 미디어쿼리도 같은 원칙으로 정리: 앱 버전 표시 v3.86 갱신 -->
     <!-- [v3.87 by Pickle] Now Playing 비주얼라이저를 전체 화면 은은한 배경(.np-viz, opacity .75, 상하단/가로 페이드 마스크)으로 전환하고 정사각 .np-art와 작은 십자가(.xc)를 제거: 앱 버전 표시 v3.87 갱신 -->
     <!-- [v3.88 by Pickle] Now Playing 배경 비주얼라이저(NPV) 개편 — 전체 화면+상·하단 페이드 비율에 어울리지 않는 사물·장면·중앙 고정형 15종 삭제(Northern Lights, Falling Petals, Kaleidoscope Bloom, Orbit Garden, Mountain Dawn, Galaxy Swirl, Candle Flame, Still Waters, Breathing Rose, Incense Smoke, Floating Lanterns, Moonlit Sea, Dandelion Seeds, Tree of Life, Wheat Field), 전체 화면에 은은히 퍼지는 5종 유지(Gentle Snowfall, Liquid Light, Ocean Caustics, Fireflies, Morning Clouds), 전체 화면 배경용 5종 신설(Aurora Veil, Silk Ribbons, Starlight Drift, Water Ripples, Amber Embers)로 20→10종: 앱 버전 표시 v3.88 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.90</span></p>
+    <!-- [v3.91 by Pickle] Now Playing 전체 화면 배경 비주얼라이저(NPV)에 디자인 시안 3종 이식 추가 — 기존 11종은 그대로 두고 Divine Rays(무대 빛줄기와 성운 먼지), Velvet Nebula(벨벳 성운 파동), Radiant Halo(다층 빛 후광)를 더해 총 14종. projects/배경-디자인-시안/themes.py·vizlib.py의 레이어·팔레트·반지름·알파·빛줄기 각도·두께·입자 수치를 Canvas 2D 스프라이트/레이어로 1:1 이식하고, 숨 쉬듯 느린 애니메이션(빛줄기 스웨이·성운 표류·후광 고리 호흡·먼지 유영)을 넣음: 앱 버전 표시 v3.91 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.91</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3653,7 +3654,7 @@ const NPV = (() => {
      - 삭제한 15종(정사각 액자용 사물·고정 실루엣·치우친 도형·장면형): Northern Lights(구버전 오로라 — 새 Aurora Veil로 대체), Falling Petals(꽃잎 사물), Kaleidoscope Bloom(중앙에 갇힌 만화경 꽃), Orbit Garden(중앙 궤도·행성), Mountain Dawn(산·일출 실루엣·새, IMG_1549), Galaxy Swirl(중앙 소용돌이 은하, IMG_1550), Candle Flame(촛불·촛대가 하단 컨트롤 뒤에 잘림, IMG_1551), Still Waters(호수 물방울 — 새 Water Ripples로 대체), Breathing Rose(중앙 꽃, IMG_1552), Incense Smoke(중앙 향대·연기 기둥), Floating Lanterns(등불 사물), Moonlit Sea(달·수평선 장면), Dandelion Seeds(민들레 씨 사물), Tree of Life(나무가 왼쪽으로 치우쳐 잘림, IMG_1553), Wheat Field(밀밭 실루엣).
      - 유지한 5종(전체 화면에 은은하게 퍼지는 추상·분위기형): Gentle Snowfall, Liquid Light(보케, IMG_1554 — 드리프트 범위 확대), Ocean Caustics, Fireflies, Morning Clouds.
      - 새로 만든 5종(모두 w×h 전체 화면에 퍼지고 60fps, 저대비·은은한 빛, 곡별 팔레트 P 사용): Aurora Veil(오로라 커튼), Silk Ribbons(실크 빛 결), Starlight Drift(별빛 안개), Water Ripples(잔잔한 수면 파동), Amber Embers(피어오르는 빛가루). */
-  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Ocean Caustics', 'Morning Clouds', 'Aurora Veil', 'Starlight Drift', 'Water Ripples', 'Amber Embers', 'Heaven Rays', 'Light Threads', 'Rolling Waves']; // [v3.89 by Claude] 전체 화면용 5종 추가 / [v3.90 by Claude] 앨리스 님 요청으로 Fireflies, Silk Ribbons, Gentle Rain, Colour Wash 삭제(11종)
+  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Ocean Caustics', 'Morning Clouds', 'Aurora Veil', 'Starlight Drift', 'Water Ripples', 'Amber Embers', 'Heaven Rays', 'Light Threads', 'Rolling Waves', 'Divine Rays', 'Velvet Nebula', 'Radiant Halo']; // [v3.89 by Claude] 전체 화면용 5종 추가 / [v3.90 by Claude] 앨리스 님 요청으로 Fireflies, Silk Ribbons, Gentle Rain, Colour Wash 삭제(11종) / [v3.91 by Pickle] 사용자가 시안 카드에서 고른 신규 3종(Divine Rays, Velvet Nebula, Radiant Halo) 추가(총 14종)
   const TAU = Math.PI * 2;
   const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   function rgb(hex){ let s = String(hex || '').replace('#', ''); if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; const n = parseInt(s, 16); if (!isFinite(n)) return [107, 76, 230]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -3701,6 +3702,371 @@ const NPV = (() => {
     const g = horizontal ? ctx.createLinearGradient(0, 0, w, h) : ctx.createLinearGradient(0, 0, 0, h);
     for (const s of stops) g.addColorStop(s[0], cs(s[1]));
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+
+  /* =====================================================================
+     [v3.91 by Pickle] 시안 3종(themes.py: Divine Rays · Velvet Nebula · Radiant Halo) 이식용 프리미티브
+     - projects/배경-디자인-시안/themes.py·vizlib.py의 고정 팔레트·방사형 프로파일·빛줄기/꽃잎/고리
+       파라미터를 JS Canvas 2D로 1:1 이식했다. 좌표는 모두 600×1300 디자인 px 기준(화면 w×h로 sx=w/600, sy=h/1300 변환).
+     - 모든 글로우·빛줄기·꽃잎·고리는 오프스크린 스프라이트로 캐시(DSPR)하고, 큰 배경·성운 구름·꽃잎 층은
+       CSS 해상도(1x) 레이어 캔버스에 한 번 구워 drawImage로 그려 모바일 60fps 부담을 줄였다.
+     - 정지화면 시안의 반지름·알파·빛줄기 각도·두께·입자 수치를 그대로 유지한다.
+     ===================================================================== */
+  const DPAL = {
+    LAV: [167, 139, 250], LAV_D: [124, 96, 235], ROSE: [244, 114, 182], ROSE_P: [255, 186, 222],
+    GOLD: [251, 191, 36], GOLD_P: [255, 228, 168], VIOLET: [118, 82, 230], VIOLET_D: [80, 52, 178],
+    PALE_LAV: [208, 192, 255], COOL_W: [238, 234, 255], WARM_W: [255, 246, 235], WHITE: [255, 255, 255]
+  };
+  const DPRF = {   // vizlib.py의 방사형 프로파일(PROF_*)과 add_glow2 기본 프로파일
+    soft: { id: 's', p: [[0, 1], [0.34, 0.56], [0.68, 0.16], [1, 0]] },
+    g2: { id: 'g', p: [[0, 1], [0.2, 0.78], [0.45, 0.42], [0.72, 0.14], [1, 0]] },
+    veil: { id: 'v', p: [[0, 1], [0.2, 0.8], [0.42, 0.46], [0.66, 0.19], [0.85, 0.055], [1, 0]] },
+    petal: { id: 'p', p: [[0, 1], [0.3, 0.66], [0.58, 0.3], [0.8, 0.09], [1, 0]] },
+    bokeh: { id: 'b', p: [[0, 0.55], [0.5, 0.62], [0.78, 0.86], [0.9, 1], [0.96, 0.55], [1, 0]] },
+    bokehSoft: { id: 'bs', p: [[0, 0.62], [0.45, 0.68], [0.75, 0.84], [0.9, 0.72], [1, 0]] }
+  };
+  const DBV = { id: 'v', p: [[0, 0], [0.035, 1], [0.16, 0.84], [0.42, 0.46], [0.72, 0.2], [1, 0]] };   // BEAM_V
+  const DBU = { id: 'u', p: [[0, 1], [0.18, 0.8], [0.42, 0.44], [0.68, 0.16], [0.86, 0.035], [1, 0]] }; // BEAM_U
+  const DBP = {   // Velvet Nebula 광선 전용 세로 프로파일
+    vNeb: { id: 'vn', p: [[0, 0], [0.13, 1], [0.4, 0.7], [0.72, 0.34], [1, 0]] },
+    uNeb: { id: 'un', p: [[0, 1], [0.25, 0.72], [0.5, 0.36], [0.75, 0.1], [1, 0]] },
+    vLow: { id: 'vl', p: [[0, 0], [0.15, 1], [0.5, 0.6], [1, 0]] }
+  };
+  const DRING_U = [[-1, 0], [-0.62, 0.36], [-0.3, 0.8], [0, 1], [0.3, 0.8], [0.62, 0.36], [1, 0]];
+  const DRINGS = [   // Radiant Halo 고리 6겹: [R, delta, rgb, alpha, core, ry_ratio]
+    [78, 22, [255, 222, 168], 0.06, [255, 244, 218], 1.0],
+    [132, 52, [168, 140, 255], 0.18, [234, 222, 255], 1.0],
+    [232, 40, [250, 158, 210], 0.15, [255, 224, 240], 0.96],
+    [330, 34, [164, 136, 250], 0.09, [210, 194, 255], 0.92],
+    [422, 30, [167, 139, 250], 0.05, [198, 178, 255], 0.90],
+    [505, 34, [196, 168, 255], 0.024, [220, 206, 255], 0.88]
+  ];
+  const DSPR = new Map();
+  function dKey(c){ return (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0); }
+  let DBAKE = false, DTMP = null;   // [v3.91 by Pickle] 레이어 굽기 중에는 스프라이트를 캐시에 쌓지 않고 임시 캔버스 하나를 재사용한다(성운 구름처럼 색이 매번 다른 대량 스프라이트 메모리 방지)
+  function dSprite(key, stops){
+    let cv = DSPR.get(key); if (cv) return cv;
+    if (DBAKE) { if (!DTMP) { DTMP = document.createElement('canvas'); DTMP.width = DTMP.height = 128; } cv = DTMP; }
+    else { if (DSPR.size > 120) DSPR.clear(); cv = document.createElement('canvas'); cv.width = cv.height = 128; }
+    const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    if (DBAKE) g.clearRect(0, 0, 128, 128);
+    for (const s of stops) gr.addColorStop(cl(s[0]), cs(s[1], s[2]));
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    if (!DBAKE) DSPR.set(key, cv);
+    return cv;
+  }
+  function dGlowR(c, pr){   // add_glow: 단색 + 프로파일
+    pr = pr || DPRF.soft;
+    const key = 'g' + dKey(c) + pr.id, hit = DSPR.get(key); if (hit) return hit;
+    return dSprite(key, pr.p.map(s => [s[0], c, s[1]]));
+  }
+  function dGlow2R(core, edge, pr){   // add_glow2: 중심 core → d=0.45까지 edge로 변하는 글로우
+    pr = pr || DPRF.g2;
+    const key = 'g2' + dKey(core) + '_' + dKey(edge) + pr.id, hit = DSPR.get(key); if (hit) return hit;
+    return dSprite(key, pr.p.map(s => [s[0], mix(core, edge, Math.min(1, s[0] / 0.45)), s[1]]));
+  }
+  function dBokehR(c){ return dSprite('bk' + dKey(c), DPRF.bokeh.p.map(s => [s[0], mix(c, DPAL.WHITE, 0.25), s[1]])); }
+  function dBokehSoftR(c){ return dSprite('bks' + dKey(c), DPRF.bokehSoft.p.map(s => [s[0], c, s[1]])); }
+  function dBeamR(c, pv, pu){   // 회전 빛줄기 스프라이트(가로 96 × 세로 256): 세로 = pv, 가로 = pu
+    const key = 'bm' + dKey(c) + pv.id + pu.id, hit = DSPR.get(key); if (hit) return hit;
+    if (DSPR.size > 120) DSPR.clear();
+    const cv = document.createElement('canvas'); cv.width = 96; cv.height = 256;
+    const g = cv.getContext('2d');
+    let gr = g.createLinearGradient(0, 0, 0, 256);
+    for (const s of pv.p) gr.addColorStop(cl(s[0]), cs(c, cl(s[1])));
+    g.fillStyle = gr; g.fillRect(0, 0, 96, 256);
+    g.globalCompositeOperation = 'destination-in';
+    gr = g.createLinearGradient(0, 0, 96, 0);
+    const su = [];
+    for (const s of pu.p) { su.push([cl(0.5 - s[0] * 0.5), s[1]]); su.push([cl(0.5 + s[0] * 0.5), s[1]]); }
+    su.sort((a, b) => a[0] - b[0]);
+    for (const s of su) gr.addColorStop(s[0], cs(c, cl(s[1])));
+    g.fillStyle = gr; g.fillRect(0, 0, 96, 256);
+    DSPR.set(key, cv); return cv;
+  }
+  function dRingR(k){   // Radiant Halo 고리: RING_U 프로파일의 환형 방사형 그라데이션
+    const key = 'ring' + k, hit = DSPR.get(key); if (hit) return hit;
+    if (DSPR.size > 120) DSPR.clear();
+    const r = DRINGS[k], R = r[0], delta = r[1], rgb = r[2], core = r[4], Rmax = R + delta;
+    const stops = [[0, rgb, 0], [(R - delta) / Rmax, rgb, 0]];
+    for (const s of DRING_U) stops.push([cl((R + delta * s[0]) / Rmax), mix(core, rgb, Math.min(1, Math.abs(s[0]))), s[1]]);
+    stops.push([1, rgb, 0]);
+    stops.sort((a, b) => a[0] - b[0]);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const g = cv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    for (const s of stops) gr.addColorStop(cl(s[0]), cs(s[1], cl(s[2])));
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    DSPR.set(key, cv); return cv;
+  }
+  function dDraw(ctx, spr, x, y, rx, ry, rot, alpha){
+    if (rx <= 0 || ry <= 0 || alpha <= 0.0005) return;
+    if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = cl(alpha); ctx.drawImage(spr, -rx, -ry, rx * 2, ry * 2); ctx.restore(); }
+    else { ctx.globalAlpha = cl(alpha); ctx.drawImage(spr, x - rx, y - ry, rx * 2, ry * 2); ctx.globalAlpha = 1; }
+  }
+  function dG(ctx, spr, x, y, r, sx, sy, rr, alpha){ dDraw(ctx, spr, x * sx, y * sy, r * sx, r * (rr || 1) * sy, 0, alpha); }
+  function dBeamDraw(ctx, x, y, angDeg, len, hw, spr, alpha, swayDeg){
+    if (alpha <= 0.0005 || len <= 0 || hw <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-(angDeg + (swayDeg || 0)) * Math.PI / 180);
+    ctx.globalAlpha = cl(alpha); ctx.drawImage(spr, -hw, 0, hw * 2, len); ctx.restore();
+  }
+  function dRadial(g, cx, cy, rx, ry, stops, rot){
+    if (rx <= 0 || ry <= 0) return;
+    g.save(); g.translate(cx, cy); if (rot) g.rotate(rot); g.scale(1, ry / rx);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    for (const s of stops) gr.addColorStop(cl(s[0]), s[2] === undefined ? cs(s[1]) : cs(s[1], cl(s[2])));
+    g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+  }
+  function dLinear(g, w, h, stops){
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    for (const s of stops) gr.addColorStop(cl(s[0]), cs(s[1], s[2]));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }
+  function dCanvas(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  function dSp(g, spr, x, y, rx, ry, rot, alpha){
+    if (rx <= 0 || ry <= 0 || alpha <= 0.0005) return;
+    if (rot) { g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = cl(alpha); g.drawImage(spr, -rx, -ry, rx * 2, ry * 2); g.restore(); }
+    else { g.globalAlpha = cl(alpha); g.drawImage(spr, x - rx, y - ry, rx * 2, ry * 2); g.globalAlpha = 1; }
+  }
+  function dGauss(R){ let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); }
+  function dWeighted(R, ws){ const u = R(); let s = 0; for (let i = 0; i < ws.length; i++) { s += ws[i]; if (u < s) return i; } return ws.length - 1; }
+  function dLayerMake(w, h, M, sx, sy, fn){   // 여백 M(디자인 px)을 둔 1x 레이어 캔버스에 가산 합성으로 미리 그린다
+    const lx = (w + 2 * M * sx) / (600 + 2 * M), ly = (h + 2 * M * sy) / (1300 + 2 * M);
+    const cv = dCanvas((600 + 2 * M) * lx, (1300 + 2 * M) * ly), g = cv.getContext('2d');
+    g.setTransform(lx, 0, 0, ly, M * lx, M * ly);
+    g.globalCompositeOperation = 'lighter';
+    DBAKE = true;
+    try { fn(g); } finally { DBAKE = false; }
+    return { cv, lx, ly, M };
+  }
+  function dLayerDraw(ctx, L, sx, sy, cx, cy, dx, dy, rot, bs){
+    ctx.save();
+    ctx.translate(cx * sx + dx, cy * sy + dy);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(bs, bs);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(L.cv, -(cx + L.M) * L.lx, -(cy + L.M) * L.ly, L.cv.width, L.cv.height);
+    ctx.restore();
+  }
+
+  /* ---------- [v3.91 by Pickle] Divine Rays 설계값 (themes.py theme_divine_rays, seed=11) ---------- */
+  const DR_SRC = [[215, 66], [472, 28], [24, 34]];
+  const DR_BLOOMS = [   // [광원idx, 반지름, ry_ratio, core, edge(null=단색), alpha, 위상]
+    [0, 200, 1, [255, 250, 240], [186, 160, 255], 0.30, 0.0],
+    [0, 380, 1, [140, 112, 255], null, 0.13, 0.9],
+    [0, 640, 1, [100, 74, 215], null, 0.07, 1.7],
+    [1, 165, 1, [255, 248, 235], [255, 198, 165], 0.28, 2.4],
+    [1, 320, 1, [255, 186, 150], null, 0.10, 3.1],
+    [1, 580, 1, [244, 114, 182], null, 0.05, 3.8],
+    [2, 145, 1, [250, 244, 255], [170, 150, 255], 0.24, 4.5],
+    [2, 340, 1, [118, 82, 230], null, 0.09, 5.2]
+  ];
+  const DR_HAZE = [   // [cx, cy, r, ry_ratio, core, edge, alpha, 위상, 이동x, 이동y, 속도]
+    [215, 430, 320, 1.55, [170, 145, 255], [90, 64, 190], 0.11, 0.0, 22, 14, 0.021],
+    [430, 640, 330, 1.5, [200, 150, 235], [100, 70, 190], 0.075, 1.9, 28, 16, 0.017],
+    [120, 760, 280, 1.4, [140, 110, 235], [70, 48, 150], 0.07, 4.1, 22, 13, 0.019]
+  ];
+  const DR_LOW = [   // 아래쪽 잔광: [cx, cy, r, rgb, alpha, 위상, 이동x, 이동y, 속도]
+    [300, 1010, 370, [118, 82, 230], 0.10, 0.0, 24, 12, 0.018],
+    [150, 900, 250, [167, 139, 250], 0.05, 2.1, 20, 10, 0.021],
+    [465, 880, 240, [244, 114, 182], 0.045, 4.0, 18, 9, 0.016]
+  ];
+  function drBg(w, h, sx, sy){
+    const cv = dCanvas(w, h), g = cv.getContext('2d');
+    g.setTransform(sx, 0, 0, sy, 0, 0);
+    dLinear(g, 600, 1300, [[0, [21, 13, 50]], [0.42, [30, 19, 68]], [0.78, [21, 13, 50]], [1, [13, 9, 30]]]);
+    g.globalCompositeOperation = 'lighter';
+    dRadial(g, 300, 150, 440, 480, [[0, [122, 92, 232], 0.30], [0.4, [92, 66, 190], 0.18], [0.75, [58, 40, 128], 0.06], [1, [0, 0, 0], 0]]);
+    dSp(g, dGlowR(DPAL.ROSE), 470, 250, 260, 260, 0, 0.065);
+    dSp(g, dGlowR(DPAL.VIOLET), 105, 340, 230, 230, 0, 0.085);
+    dSp(g, dGlow2R([255, 232, 205], [170, 130, 250]), 300, 330, 300, 300 * 1.3, 0, 0.10);
+    return cv;
+  }
+
+  /* ---------- [v3.91 by Pickle] Velvet Nebula 설계값 (themes.py theme_velvet_nebula, seed=23) ---------- */
+  const VN_RAYCOLS = [[172, 142, 255], [255, 156, 208], [255, 206, 132], [204, 182, 255], [167, 139, 250], [255, 186, 224]];
+  const VN_CTRL = {
+    top: [[-50, 318], [110, 278], [270, 318], [430, 272], [650, 312]],
+    bot: [[-50, 1062], [170, 1012], [400, 1052], [650, 1014]],
+    main: [[-50, 626], [120, 556], [300, 548], [462, 592], [650, 534]],
+    low: [[-50, 872], [128, 812], [300, 842], [446, 792], [650, 844]]
+  };
+  const VN_RAMP = {
+    top: [[0, [96, 68, 218]], [0.35, [150, 120, 252]], [0.7, [167, 139, 250]], [1, [118, 90, 235]]],
+    bot: [[0, [70, 48, 148]], [0.5, [118, 82, 230]], [1, [94, 62, 170]]],
+    main: [[0, [104, 76, 228]], [0.22, [164, 134, 252]], [0.42, [232, 186, 254]], [0.58, [186, 152, 255]], [0.76, [244, 158, 216]], [0.9, [244, 114, 182]], [1, [112, 84, 228]]],
+    low: [[0, [124, 68, 164]], [0.3, [226, 120, 186]], [0.52, [252, 154, 156]], [0.68, [253, 196, 112]], [0.86, [250, 162, 172]], [1, [142, 78, 168]]]
+  };
+  const VN_STARW = [0.4, 0.3, 0.2, 0.1];
+  const VN_LOW = [58, 84, 104, 128];
+  function dCatmull(ctrl, n){   // _catmull: Catmull-Rom 곡선을 n개 등간격 샘플 [x,y,tx,ty]로
+    const pts = [], segs = ctrl.length - 1;
+    for (let i = 0; i < segs; i++) {
+      const p0 = ctrl[Math.max(i - 1, 0)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(i + 2, ctrl.length - 1)];
+      const m = Math.floor(n / segs) + (i < n % segs ? 1 : 0);
+      for (let j = 0; j < m; j++) {
+        const u = j / m, u2 = u * u, u3 = u2 * u;
+        pts.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3)
+        ]);
+      }
+    }
+    pts.push([ctrl[segs][0], ctrl[segs][1]]);
+    const out = [];
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[Math.max(k - 1, 0)], b = pts[Math.min(k + 1, pts.length - 1)];
+      const tx = b[0] - a[0], ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1;
+      out.push([pts[k][0], pts[k][1], tx / L, ty / L]);
+    }
+    return out;
+  }
+  function dRamp(stops, t){
+    if (t <= stops[0][0]) return stops[0][1];
+    for (let i = 0; i < stops.length - 1; i++) if (t <= stops[i + 1][0]) return mix(stops[i][1], stops[i + 1][1], (t - stops[i][0]) / (stops[i + 1][0] - stops[i][0] + 1e-9));
+    return stops[stops.length - 1][1];
+  }
+  function dNebulaWave(g, ctrl, ramp, rBase, peak, R, n, rEll, cross){   // _nebula_wave 1:1 이식
+    const samples = dCatmull(ctrl, n);
+    for (let idx = 0; idx < samples.length; idx++) {
+      const x = samples[idx][0], y = samples[idx][1], tx = samples[idx][2], ty = samples[idx][3];
+      const t = idx / (samples.length - 1);
+      const env = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.62);
+      if (env <= 0.03) continue;
+      const col = dRamp(ramp, t);
+      const rr = rBase * (1 + 0.26 * Math.sin(t * Math.PI * 2.3 + 0.7) + (R() - 0.5) * 0.32);
+      const ang = Math.atan2(ty, tx) + (R() - 0.5) * 0.60;
+      const jo = (R() - 0.5) * 0.48 * rr * 0.6;
+      const ox = -ty * jo, oy = tx * jo;
+      const a = peak * env * (0.72 + R() * 0.46);
+      dSp(g, dGlow2R(mix(col, [255, 250, 255], 0.30), mix(col, [22, 14, 48], 0.46), DPRF.veil), x + ox, y + oy, rr * rEll, rr * rEll * cross, ang, a);
+      if (idx % 3 === 0) dSp(g, dGlow2R(mix(col, [255, 252, 250], 0.5), col, DPRF.veil), x - ox * 0.6, y - oy * 0.6, rr * 0.5, rr * 0.5 * cross * 1.05, ang, a * 0.9);
+      if (idx % 3 === 2) {
+        const sgn = ((idx / 3) | 0) % 2 === 0 ? 1 : -1;
+        dSp(g, dGlowR(mix(col, [190, 170, 255], 0.20), DPRF.veil), x + (-ty) * sgn * rr * cross * 1.05, y + tx * sgn * rr * cross * 1.05, rr * 1.30, rr * 1.30, 0, a * 0.30);
+      }
+    }
+  }
+  function vnBg(w, h, sx, sy){
+    const cv = dCanvas(w, h), g = cv.getContext('2d');
+    g.setTransform(sx, 0, 0, sy, 0, 0);
+    dLinear(g, 600, 1300, [[0, [21, 13, 49]], [0.46, [28, 18, 62]], [1, [12, 8, 29]]]);
+    g.globalCompositeOperation = 'lighter';
+    dRadial(g, 300, 560, 540, 520, [[0, [82, 54, 152], 0.52], [0.32, [60, 38, 116], 0.38], [0.66, [38, 24, 80], 0.24], [1, [0, 0, 0], 0]]);
+    return cv;
+  }
+  function vnBuild(st, w, h, sx, sy){
+    const R = rng(23), M = 60;
+    // 1) 뒤쪽 성운 파동 2겹(위 쿨 바이올렛 / 아래 깊은 보라)
+    const LTop = dLayerMake(w, h, M, sx, sy, g => {
+      dNebulaWave(g, VN_CTRL.top, VN_RAMP.top, 160, 0.030, R, 42, 1.3, 0.8);
+      dNebulaWave(g, VN_CTRL.bot, VN_RAMP.bot, 164, 0.026, R, 36, 1.3, 0.8);
+    });
+    // 2) 주 성운 파동(화면 중앙을 가로지르는 메인 구름)
+    const LMain = dLayerMake(w, h, M, sx, sy, g => {
+      dNebulaWave(g, VN_CTRL.main, VN_RAMP.main, 186, 0.038, R, 48, 1.28, 0.82);
+    });
+    // 3) 중심에서 가장자리로 번지는 방사형 광선 18개
+    const rays = [];
+    for (let i = 0; i < 18; i++) {
+      const th = i * 20 + 6 + (R() * 8 - 4), ar = th * Math.PI / 180;
+      rays.push({ x: 300 + Math.cos(ar) * 54, y: 560 + Math.sin(ar) * 54, ang: 90 - th, len: 480 + R() * 150, hw: 18 + (i % 3) * 13 + (R() * 4 - 2), a: 0.062 + R() * 0.053, c: VN_RAYCOLS[i % 6], ph: i * 0.61 });
+    }
+    // 4) 주 파동 실크 하이라이트(윗능선을 따라 흐르는 밝은 실)
+    const silk1 = [];
+    {
+      const sm = dCatmull(VN_CTRL.main, 120);
+      for (let i = 0; i < sm.length; i++) {
+        const x = sm[i][0], y = sm[i][1], tx = sm[i][2], ty = sm[i][3];
+        const tt = i / (sm.length - 1), env = Math.pow(Math.sin(Math.PI * tt), 0.6);
+        if (env <= 0.06) continue;
+        silk1.push({ x: x + (-ty) * (-0.36) * 158 + (R() * 6 - 3), y: y + tx * (-0.36) * 158 + (R() * 6 - 3), r: 18 + 14 * env, env, tt });
+      }
+    }
+    // 5) 아래쪽 로즈→골드 파동 + 금빛 글로우(레이어에 함께 굽는다)
+    const LLow = dLayerMake(w, h, M, sx, sy, g => {
+      dNebulaWave(g, VN_CTRL.low, VN_RAMP.low, 160, 0.034, R, 44, 1.3, 0.8);
+      dSp(g, dGlow2R([255, 236, 190], [251, 170, 40]), 432, 790, 140, 140, 0, 0.10);
+      dSp(g, dGlowR([255, 242, 210]), 432, 790, 52, 52, 0, 0.12);
+    });
+    // 6) 아래 파동 실크 하이라이트(따뜻한 금빛 실)
+    const silk2 = [];
+    {
+      const sm = dCatmull(VN_CTRL.low, 110);
+      for (let i = 0; i < sm.length; i++) {
+        const x = sm[i][0], y = sm[i][1], tx = sm[i][2], ty = sm[i][3];
+        const tt = i / (sm.length - 1), env = Math.pow(Math.sin(Math.PI * tt), 0.6);
+        if (env <= 0.06) continue;
+        silk2.push({ x: x + (-ty) * (-0.34) * 148 + (R() * 6 - 3), y: y + tx * (-0.34) * 148 + (R() * 6 - 3), r: 17 + 13 * env, env, tt });
+      }
+    }
+    // 7) 별빛 먼지 150 + 작은 보케 20
+    const stars = Array.from({ length: 150 }, () => {
+      const x = 4 + R() * 592, y = 40 + R() * 1220, r = 0.55 + R() * 1.2, a = 0.10 + R() * 0.40;
+      const c = [DPAL.COOL_W, DPAL.PALE_LAV, DPAL.WHITE, DPAL.GOLD_P][dWeighted(R, VN_STARW)];
+      return { x, y, r, a, c, ax: 3 + R() * 7, ay: 2.5 + R() * 5, sp: 0.04 + R() * 0.08, ph: R() * TAU, tw: 0.4 + R() * 1.2 };
+    });
+    const bokes = Array.from({ length: 20 }, () => {
+      const x = 20 + R() * 560, y = 180 + R() * 900, r = 3.5 + R() * 7, a = 0.04 + R() * 0.06;
+      const c = [DPAL.PALE_LAV, DPAL.ROSE_P, DPAL.GOLD_P, DPAL.COOL_W][(R() * 4) | 0];
+      return { x, y, r, a, c, ax: 6 + R() * 10, ay: 5 + R() * 8, sp: 0.03 + R() * 0.05, ph: R() * TAU, tw: 0.3 + R() * 0.6 };
+    });
+    st.bgV = vnBg(w, h, sx, sy); st.LTop = LTop; st.LMain = LMain; st.LLow = LLow;
+    st.rays = rays; st.silk1 = silk1; st.silk2 = silk2; st.stars = stars; st.bokes = bokes;
+    st.cw = w; st.ch = h;
+  }
+
+  /* ---------- [v3.91 by Pickle] Radiant Halo 설계값 (themes.py theme_radiant_halo, seed=37) ---------- */
+  const RH_PET_COLS = [[[220, 198, 255], [108, 76, 240]], [[255, 192, 228], [228, 88, 178]], [[232, 216, 255], [146, 116, 254]], [[255, 224, 178], [244, 150, 86]], [[206, 186, 255], [120, 90, 238]], [[255, 200, 226], [232, 100, 186]]];
+  const RH_IN_COLS = [[[255, 214, 236], [242, 120, 190]], [[236, 222, 255], [150, 120, 252]], [[255, 236, 206], [251, 186, 70]], [[214, 196, 255], [120, 90, 236]]];
+  function dPetal(g, cx, cy, angDeg, dist, rx, ry, core, edge, alpha){   // add_petal: 방사형으로 놓인 길쭉한 타원 글로우
+    const a = angDeg * Math.PI / 180;
+    dSp(g, dGlow2R(core, edge, DPRF.petal), cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, rx, ry, a, alpha);
+  }
+  function rhBg(w, h, sx, sy){
+    const cv = dCanvas(w, h), g = cv.getContext('2d');
+    g.setTransform(sx, 0, 0, sy, 0, 0);
+    dLinear(g, 600, 1300, [[0, [19, 12, 46]], [0.48, [27, 16, 60]], [1, [12, 8, 29]]]);
+    g.globalCompositeOperation = 'lighter';
+    dRadial(g, 300, 560, 680, 680, [[0, [92, 58, 170], 0.48], [0.26, [68, 42, 134], 0.38], [0.58, [40, 25, 90], 0.24], [1, [0, 0, 0], 0]]);
+    dSp(g, dGlowR(DPAL.VIOLET, DPRF.veil), 300, 560, 420, 420, 0, 0.10);
+    dSp(g, dGlowR(DPAL.VIOLET), 300, 1030, 360, 360, 0, 0.10);
+    dSp(g, dGlowR(DPAL.LAV), 110, 800, 260, 260, 0, 0.04);
+    dSp(g, dGlowR(DPAL.ROSE), 505, 860, 240, 240, 0, 0.04);
+    return cv;
+  }
+  function rhBuild(st, w, h, sx, sy){
+    const M = 90, C = [300, 560];
+    // 꽃잎형 빛무리 32장(바깥 12 + 하이라이트 12 + 보석 같은 안쪽 8)을 한 겹의 레이어로 굽는다
+    const pet = dLayerMake(w, h, M, sx, sy, g => {
+      const rot = 9;
+      for (let k = 0; k < 12; k++) {
+        const ce = RH_PET_COLS[k % 6];
+        dPetal(g, C[0], C[1], rot + k * 30, 152 + 8 * Math.sin(k * 2.1), 196 + 8 * Math.cos(k * 1.7), 38 + 6 * Math.sin(k * 1.3), ce[0], ce[1], 0.27);
+      }
+      for (let k = 0; k < 12; k++) dPetal(g, C[0], C[1], rot + 15 + k * 30, 238, 86, 20, [250, 242, 255], [176, 150, 255], 0.10);
+      for (let k = 0; k < 8; k++) {
+        const ce = RH_IN_COLS[k % 4];
+        dPetal(g, C[0], C[1], rot + 22 + k * 45, 54, 62, 24, ce[0], ce[1], 0.10);
+      }
+    });
+    const bg = rhBg(w, h, sx, sy);
+    // 후광 주변의 반짝이는 미세 광점 78개 (고리 위 분포)
+    const R = rng(37), starCols = [DPAL.COOL_W, DPAL.PALE_LAV, DPAL.WHITE, DPAL.GOLD_P], sw = [0.36, 0.30, 0.22, 0.12];
+    const rr0 = [132, 232, 330, 422], rw = [0.30, 0.30, 0.25, 0.15], spark = [];
+    for (let i = 0; i < 78; i++) {
+      const ang = R() * TAU, rr = rr0[dWeighted(R, rw)] + dGauss(R) * 18;
+      const x = C[0] + Math.cos(ang) * rr, y = C[1] + Math.sin(ang) * rr;
+      if (!(y > 30 && y < 1250)) continue;
+      const r = 0.7 + R() * 1.3, a = 0.22 + R() * 0.50, c = starCols[dWeighted(R, sw)];
+      spark.push({ x, y, r, a, c, ax: 1.5 + R() * 2.5, ay: 1.5 + R() * 2.5, sp: 0.07 + R() * 0.12, ph: R() * TAU, tw: 0.5 + R() * 1.1 });
+    }
+    const bokeh = [];
+    for (let i = 0; i < 12; i++) {
+      const ang = R() * TAU, rr = 200 + R() * 240, x = C[0] + Math.cos(ang) * rr, y = C[1] + Math.sin(ang) * rr;
+      const r = 5 + R() * 8, a = 0.035 + R() * 0.045, c = [DPAL.PALE_LAV, DPAL.ROSE_P, DPAL.GOLD_P][(R() * 3) | 0];
+      bokeh.push({ x, y, r, a, c, ax: 6 + R() * 9, ay: 5 + R() * 8, sp: 0.03 + R() * 0.05, ph: R() * TAU, tw: 0.3 + R() * 0.5 });
+    }
+    st.pet = pet; st.bg = bg; st.spark = spark; st.bokeh = bokeh; st.cw = w; st.ch = h;
   }
 
   const TH = [
@@ -3980,6 +4346,248 @@ const NPV = (() => {
           ctx.beginPath(); ctx.moveTo(0, y(0)); for (let i = 1; i <= seg; i++) ctx.lineTo(i / seg * w, y(i)); ctx.stroke();
         }
         ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    ,
+    /* [v3.91 by Pickle] NEW 12. Divine Rays (쏟아지는 무대 빛줄기와 성운 먼지) — 시안 themes.py theme_divine_rays(seed=11)를 1:1 이식한 전체 화면 배경.
+       딥 인디고 배경 위 3개 광원(좌상단 215,66 · 우상단 472,28 · 왼쪽 끝 24,34)에서 45줄기 빛줄기(베일 11·중간 20·핵심 14)가 부채꼴로 쏟아지고,
+       부채꼴 안쪽에 작은 모트 58·작은 글로우 38·보케 24·큰 보케 6과 화면 전체 미세 먼지 150개가 분포한다.
+       움직임: 광원별 빛줄기 미세 스웨이(±0.8°)와 은은한 밝기 호흡, 광원 블룸·안개 헤이즈·아래쪽 잔광의 느린 표류와 호흡, 먼지·보케의 부드러운 유영과 반짝임. */
+    {
+      init(){
+        const K = DPAL, S1 = [215, 66], S2 = [472, 28], S3 = [24, 34], B = [];
+        const push = (src, arr, mul) => { for (const b of arr) B.push({ sx: src[0], sy: src[1], ang: b[0], len: b[1], hw: b[2], c: b[3], a: b[4] * mul, ph: b[0] * 0.14 + src[0] * 0.013 + src[1] * 0.02 }); };
+        // 3a) 넓고 은은한 베일 빔 (가장 뒤 층)
+        push(S1, [
+          [2.0, 1420, 88, [120, 100, 255], 0.052], [11.0, 1400, 74, [132, 112, 255], 0.060], [20.5, 1400, 92, [142, 108, 255], 0.055],
+          [30.5, 1340, 68, [170, 124, 255], 0.056], [40.5, 1280, 78, [160, 104, 240], 0.046]
+        ], 1);
+        push(S2, [
+          [-31.0, 1360, 86, [140, 116, 255], 0.050], [-19.0, 1400, 78, [162, 126, 255], 0.055], [-7.0, 1420, 92, [128, 108, 255], 0.046],
+          [3.0, 1300, 70, [150, 110, 250], 0.040]
+        ], 1);
+        push(S3, [
+          [5.0, 1360, 72, [126, 106, 255], 0.048], [17.0, 1340, 82, [158, 126, 255], 0.045]
+        ], 1);
+        // 3b) 중간 두께 빛줄기 (색이 있는 광선, 알파 ×1.12)
+        push(S1, [
+          [-2.5, 1160, 26, K.PALE_LAV, 0.095], [5.5, 1270, 20, K.COOL_W, 0.115], [9.6, 1120, 30, K.PALE_LAV, 0.080],
+          [14.2, 1320, 18, K.GOLD_P, 0.110], [17.5, 1020, 32, [196, 176, 255], 0.085], [22.6, 1280, 16, K.COOL_W, 0.120],
+          [27.2, 1060, 28, K.ROSE_P, 0.080], [33.0, 1210, 18, K.PALE_LAV, 0.095], [38.6, 1000, 30, [186, 166, 255], 0.075],
+          [44.2, 1160, 14, K.COOL_W, 0.095]
+        ], 1.12);
+        push(S2, [
+          [-32.5, 1120, 28, K.PALE_LAV, 0.075], [-25.0, 1260, 18, K.COOL_W, 0.095], [-19.0, 1060, 30, K.ROSE_P, 0.080],
+          [-12.6, 1300, 16, K.GOLD_P, 0.105], [-7.0, 1120, 28, K.PALE_LAV, 0.075], [-1.2, 1220, 18, K.COOL_W, 0.090]
+        ], 1.12);
+        push(S3, [
+          [1.8, 1120, 24, K.PALE_LAV, 0.080], [10.0, 1260, 16, K.COOL_W, 0.092], [19.6, 1060, 28, K.GOLD_P, 0.070],
+          [27.5, 1160, 15, K.PALE_LAV, 0.075]
+        ], 1.12);
+        // 3c) 가늘고 밝은 핵심 광선 (영롱한 하이라이트, 알파 ×1.05)
+        push(S1, [
+          [7.0, 1160, 6.0, [250, 246, 255], 0.24], [12.6, 920, 5.0, [255, 240, 210], 0.22], [16.2, 1240, 7.0, [238, 230, 255], 0.20],
+          [20.6, 840, 5.0, [230, 220, 255], 0.18], [26.0, 1120, 6.0, [255, 236, 200], 0.20], [30.6, 780, 4.5, [240, 234, 255], 0.16],
+          [35.0, 1040, 5.5, [226, 214, 255], 0.15]
+        ], 1.05);
+        push(S2, [
+          [-27.0, 1000, 6.0, [250, 246, 255], 0.20], [-21.0, 820, 4.5, [255, 238, 205], 0.18], [-15.2, 1140, 6.5, [236, 228, 255], 0.18],
+          [-9.6, 900, 5.0, [228, 218, 255], 0.15]
+        ], 1.05);
+        push(S3, [
+          [5.2, 1000, 5.5, [250, 244, 255], 0.18], [13.2, 860, 4.5, [240, 230, 255], 0.15], [23.0, 950, 5.0, [255, 236, 205], 0.14]
+        ], 1.05);
+
+        // 5) 빛줄기 속 보케 입자 & 성운 먼지 — 시안의 place(n) 분포(부채꼴 3개 가중 0.54/0.31/0.15, 반경 1150까지, 가우시안 옆오프셋 34)를 그대로 사용
+        const R = rng(11), W = [255, 255, 255];
+        const fans = [[215, 66, 3, 42, 460], [472, 28, -31, -1, 500], [24, 34, 2, 27, 170]], fw = [0.54, 0.31, 0.15];
+        const cols = [K.WARM_W, K.COOL_W, K.PALE_LAV, K.GOLD_P, K.ROSE_P, [176, 152, 255], W], colw = [0.26, 0.20, 0.16, 0.13, 0.09, 0.08, 0.08];
+        const place = n => {
+          const out = []; let tr = 0;
+          while (out.length < n && tr < n * 20) {
+            tr++;
+            const f = fans[dWeighted(R, fw)], ang = f[2] + (f[3] - f[2]) * R();
+            const dist = f[4] + Math.pow(R(), 0.85) * (1150 - f[4]), off = dGauss(R) * 34, ar = ang * Math.PI / 180;
+            const x = f[0] + Math.sin(ar) * dist + Math.cos(ar) * off, y = f[1] + Math.cos(ar) * dist - Math.sin(ar) * off;
+            if (y > 120 && y < 1190 && x > -20 && x < 620) out.push([x, y]);
+          }
+          return out;
+        };
+        const pc = () => cols[dWeighted(R, colw)];
+        // 5a) 아주 작은 모트 58 (반짝이는 먼지)
+        const motes = place(58).map(p => { const r = 0.7 + R() * 1.3, a = 0.32 + R() * 0.53, c = pc(); return { x: p[0], y: p[1], r, a, c, c2: mix(c, W, 0.35), ax: 5 + R() * 9, ay: 4 + R() * 8, sp: 0.05 + R() * 0.09, ph: R() * TAU, tw: 0.5 + R() * 1.1 }; });
+        // 5b) 부드러운 작은 글로우 38
+        const softs = place(38).map(p => ({ x: p[0], y: p[1], r: 2.8 + R() * 3.4, a: 0.14 + R() * 0.22, c: pc(), ax: 7 + R() * 11, ay: 6 + R() * 10, sp: 0.04 + R() * 0.07, ph: R() * TAU, tw: 0.4 + R() * 0.8 }));
+        // 5c) 아웃포커스 보케 디스크 24
+        const bokes = place(24).map(p => ({ x: p[0], y: p[1], r: 6 + R() * 8.5, a: 0.055 + R() * 0.085, c: pc(), ax: 9 + R() * 13, ay: 8 + R() * 12, sp: 0.03 + R() * 0.05, ph: R() * TAU, tw: 0.3 + R() * 0.6 }));
+        // 5d) 큰 보케 6 (깊이감)
+        const bigs = place(6).map(p => ({ x: p[0], y: p[1], r: 15 + R() * 10, a: 0.024 + R() * 0.026, c: pc(), ax: 12 + R() * 16, ay: 10 + R() * 14, sp: 0.025 + R() * 0.04, ph: R() * TAU, tw: 0.25 + R() * 0.5 }));
+        // 5e) 화면 전체에 흩뿌린 미세 먼지 150
+        const dust = Array.from({ length: 150 }, () => ({ x: 8 + R() * 584, y: 90 + R() * 1130, r: 0.55 + R() * 0.7, a: 0.07 + R() * 0.15, c: [K.COOL_W, K.PALE_LAV, K.WARM_W][(R() * 3) | 0], ax: 4 + R() * 8, ay: 3 + R() * 7, sp: 0.04 + R() * 0.08, ph: R() * TAU, tw: 0.5 + R() * 1.2 }));
+        return { beams: B, motes, softs, bokes, bigs, dust, bg: null, cw: 0, ch: 0 };
+      },
+      draw(ctx, w, h, t, dt, P, st){
+        const sx = w / 600, sy = h / 1300;
+        if (!st.bg || st.cw !== w || st.ch !== h) { st.bg = drBg(w, h, sx, sy); st.cw = w; st.ch = h; }
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        ctx.drawImage(st.bg, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        // 2) 빛줄기 뒤의 먼 안개 층 3겹 — 아주 느리게 표류
+        for (const z of DR_HAZE) {
+          const dx = z[8] * Math.sin(t * z[10] + z[7]), dy = z[9] * Math.cos(t * z[10] * 0.83 + z[7] * 1.3);
+          dG(ctx, dGlow2R(z[4], z[5]), z[0] + dx, z[1] + dy, z[2] * (1 + 0.025 * Math.sin(t * 0.11 + z[7])), sx, sy, z[3], z[6] * (1 + 0.10 * Math.sin(t * 0.16 + z[7])));
+        }
+        // 4) 광원 블룸 3곳 — 숨 쉬듯 크기·밝기 호흡
+        for (const b of DR_BLOOMS) {
+          const s = DR_SRC[b[0]], pr = b[4] ? dGlow2R(b[3], b[4]) : dGlowR(b[3]);
+          dG(ctx, pr, s[0], s[1], b[1] * (1 + 0.03 * Math.sin(t * 0.29 + b[6])), sx, sy, b[2], b[5] * (1 + 0.09 * Math.sin(t * 0.37 + b[6] * 1.7)));
+        }
+        // 3) 빛줄기 45줄기 — 광원을 축으로 미세 스웨이 + 은은한 밝기 파동
+        for (let i = 0; i < st.beams.length; i++) {
+          const b = st.beams[i];
+          const sway = 0.8 * Math.sin(t * 0.12 + b.ph) + 0.22 * Math.sin(t * 0.29 + b.ph * 2.1);
+          const pulse = 1 + 0.10 * Math.sin(t * (0.16 + (i % 5) * 0.021) + b.ph * 1.9);
+          dBeamDraw(ctx, b.sx * sx, b.sy * sy, b.ang, b.len * sx, b.hw * sx, dBeamR(b.c, DBV, DBU), b.a * pulse, sway);
+        }
+        // 5) 입자들 — 느린 유영 + 반짝임
+        for (const m of st.motes) {
+          const x = m.x + m.ax * Math.sin(t * m.sp + m.ph), y = m.y + m.ay * Math.cos(t * m.sp * 0.87 + m.ph * 1.6);
+          const tw = 0.84 + 0.16 * Math.sin(t * m.tw + m.ph * 2.3);
+          dG(ctx, dGlowR(m.c), x, y, Math.max(3, m.r * 3.2), sx, sy, 1, m.a * 0.32 * tw);
+          dG(ctx, dGlowR(m.c2), x, y, m.r, sx, sy, 1, m.a * tw);
+        }
+        for (const m of st.softs) {
+          const x = m.x + m.ax * Math.sin(t * m.sp + m.ph), y = m.y + m.ay * Math.cos(t * m.sp * 0.85 + m.ph * 1.5);
+          dG(ctx, dGlowR(m.c), x, y, m.r, sx, sy, 1, m.a * (0.80 + 0.20 * Math.sin(t * m.tw + m.ph * 2.1)));
+        }
+        for (const m of st.bokes) {
+          const x = m.x + m.ax * Math.sin(t * m.sp + m.ph), y = m.y + m.ay * Math.cos(t * m.sp * 0.88 + m.ph * 1.4);
+          dG(ctx, dBokehR(m.c), x, y, m.r, sx, sy, 1, m.a * (0.88 + 0.12 * Math.sin(t * m.tw + m.ph * 1.8)));
+        }
+        for (const m of st.bigs) {
+          const x = m.x + m.ax * Math.sin(t * m.sp + m.ph), y = m.y + m.ay * Math.cos(t * m.sp * 0.9 + m.ph * 1.3);
+          dG(ctx, dBokehSoftR(m.c), x, y, m.r, sx, sy, 1, m.a * (0.90 + 0.10 * Math.sin(t * m.tw + m.ph)));
+        }
+        for (const d of st.dust) {
+          const x = d.x + d.ax * Math.sin(t * d.sp + d.ph), y = d.y + d.ay * Math.cos(t * d.sp * 0.8 + d.ph * 1.7);
+          dG(ctx, dGlowR(d.c), x, y, d.r, sx, sy, 1, d.a * (0.75 + 0.25 * Math.sin(t * d.tw + d.ph * 2.5)));
+        }
+        // 6) 아래쪽 잔광 3겹
+        for (const z of DR_LOW) {
+          const x = z[0] + z[6] * Math.sin(t * z[8] + z[5]), y = z[1] + z[7] * Math.cos(t * z[8] * 0.85 + z[5] * 1.4);
+          dG(ctx, dGlowR(z[3]), x, y, z[2] * (1 + 0.03 * Math.sin(t * 0.13 + z[5])), sx, sy, 1, z[4] * (1 + 0.12 * Math.sin(t * 0.19 + z[5] * 1.5)));
+        }
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    ,
+    /* [v3.91 by Pickle] NEW 13. Velvet Nebula (벨벳 성운 파동) — 시안 themes.py theme_velvet_nebula(seed=23)를 1:1 이식한 전체 화면 배경.
+       딥 인디고/퍼플 중심 발광 위로 Catmull-Rom 파동을 따라 큰 성운 구름 4겹(위 바이올렛·아래 보라·중앙 메인·아래 로즈→골드)이 흐르고,
+       중심에서 방사형 빛의 결 18개, 두 파동의 실크 하이라이트(120·110 샘플), 별빛 먼지 150·보케 20이 겹친다.
+       움직임: 성운 구름 레이어가 서로 다른 위상으로 아주 느리게 표류·호흡(±1~2%), 방사형 광선 스웨이, 실크 하이라이트 마디가 물결을 따라 흐름, 별빛 반짝임. */
+    {
+      init(){ return { bgV: null, cw: 0, ch: 0 }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const sx = w / 600, sy = h / 1300;
+        if (!st.bgV || st.cw !== w || st.ch !== h) vnBuild(st, w, h, sx, sy);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        ctx.drawImage(st.bgV, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        // 2) 뒤쪽 성운 파동 2겹 — 느린 표류와 호흡
+        dLayerDraw(ctx, st.LTop, sx, sy, 300, 650, 10 * Math.sin(t * 0.021 + 0.4), 5 * Math.sin(t * 0.017 + 1.2), 0, 1 + 0.012 * Math.sin(t * 0.04 + 0.8));
+        // 3a) 방사형 빛의 결 18개
+        for (let i = 0; i < st.rays.length; i++) {
+          const r = st.rays[i];
+          const sway = 0.9 * Math.sin(t * 0.085 + r.ph) + 0.25 * Math.sin(t * 0.21 + r.ph * 2.3);
+          const pulse = 1 + 0.12 * Math.sin(t * (0.11 + (i % 4) * 0.017) + r.ph * 1.6);
+          dBeamDraw(ctx, r.x * sx, r.y * sy, r.ang, r.len * sx, r.hw * sx, dBeamR(r.c, DBP.vNeb, DBP.uNeb), r.a * pulse, sway);
+        }
+        // 3) 주 성운 파동 — 천천히 흐르며 호흡
+        dLayerDraw(ctx, st.LMain, sx, sy, 300, 650, 14 * Math.sin(t * 0.024 + 1.3), 6 * Math.sin(t * 0.019 + 0.2), 0, 1 + 0.018 * Math.sin(t * 0.05 + 1.8));
+        // 3b) 실크 하이라이트 — 빛의 마디가 윗능선을 따라 천천히 흐름
+        for (const s of st.silk1) {
+          const sheen = 0.40 + 0.60 * Math.pow(Math.sin(s.tt * 8.2 + 0.6 + t * 0.45), 2);
+          dG(ctx, dGlowR([248, 240, 255], DPRF.veil), s.x, s.y, s.r, sx, sy, 1, 0.011 + 0.020 * sheen * s.env);
+        }
+        // 4) 중심 발광 블룸 (빛이 번지는 심장)
+        const bdx = 3 * Math.sin(t * 0.11);
+        const bloom = [
+          [dGlow2R([206, 182, 255], [104, 74, 220]), 320, 0.016, 0.0],
+          [dGlow2R([255, 224, 208], [246, 146, 196]), 158, 0.024, 1.1],
+          [dGlowR([255, 244, 234]), 78, 0.034, 2.2],
+          [dGlowR([255, 250, 246]), 28, 0.050, 3.3]
+        ];
+        for (const b of bloom) dG(ctx, b[0], 300 + bdx, 560, b[1] * (1 + 0.035 * Math.sin(t * 0.26 + b[3])), sx, sy, 1, b[2] * (1 + 0.08 * Math.sin(t * 0.31 + b[3] * 1.4)));
+        dG(ctx, dGlowR([244, 114, 182], DPRF.veil), 468 + 6 * Math.sin(t * 0.09), 588 + 4 * Math.cos(t * 0.07), 200 * (1 + 0.07 * Math.sin(t * 0.22 + 0.9)), sx, sy, 1, 0.07 * (1 + 0.12 * Math.sin(t * 0.18 + 2.2)));
+        // 5) 아래쪽 로즈→골드 파동 + 금빛 글로우
+        dLayerDraw(ctx, st.LLow, sx, sy, 300, 650, 12 * Math.sin(t * 0.022 + 2.6), 5 * Math.cos(t * 0.018 + 1.5), 0, 1 + 0.016 * Math.sin(t * 0.045 + 0.3));
+        // 아래 파동 실크 하이라이트(따뜻한 금빛 실)
+        for (const s of st.silk2) {
+          const sheen = 0.40 + 0.60 * Math.pow(Math.sin(s.tt * 7.0 + 2.1 + t * 0.40), 2);
+          dG(ctx, dGlowR([255, 242, 214], DPRF.veil), s.x, s.y, s.r, sx, sy, 1, 0.010 + 0.018 * sheen * s.env);
+        }
+        // 아래쪽에서 위로 번지는 빛의 결 4가닥
+        for (let i = 0; i < VN_LOW.length; i++) {
+          const th = VN_LOW[i], ar = th * Math.PI / 180;
+          const sway = 0.8 * Math.sin(t * 0.1 + i * 1.7);
+          dBeamDraw(ctx, (300 + Math.cos(ar) * 60) * sx, (760 + Math.sin(ar) * 40) * sy, 90 - th, 320 * sx, 30 * sx, dBeamR(VN_RAYCOLS[(i + 2) % 6], DBP.vLow, DBU), 0.06 * (1 + 0.12 * Math.sin(t * 0.16 + i)), sway);
+        }
+        // 6) 별빛 먼지 & 작은 보케
+        for (const s of st.stars) {
+          const x = s.x + s.ax * Math.sin(t * s.sp + s.ph), y = s.y + s.ay * Math.cos(t * s.sp * 0.86 + s.ph * 1.5);
+          const tw = 0.80 + 0.20 * Math.sin(t * s.tw + s.ph * 2.2);
+          dG(ctx, dGlowR(s.c), x, y, Math.max(2.4, s.r * 3.0), sx, sy, 1, s.a * 0.28 * tw);
+          dG(ctx, dGlowR(s.c), x, y, s.r, sx, sy, 1, s.a * tw);
+        }
+        for (const m of st.bokes) {
+          const x = m.x + m.ax * Math.sin(t * m.sp + m.ph), y = m.y + m.ay * Math.cos(t * m.sp * 0.85 + m.ph * 1.3);
+          dG(ctx, dBokehSoftR(m.c), x, y, m.r, sx, sy, 1, m.a * (0.88 + 0.12 * Math.sin(t * m.tw + m.ph)));
+        }
+        // 아래쪽 잔광
+        dG(ctx, dGlowR([118, 82, 230]), 300 + 16 * Math.sin(t * 0.03), 1030 + 8 * Math.cos(t * 0.025), 360 * (1 + 0.03 * Math.sin(t * 0.14)), sx, sy, 1, 0.10 * (1 + 0.12 * Math.sin(t * 0.21)));
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    ,
+    /* [v3.91 by Pickle] NEW 14. Radiant Halo (영롱한 빛의 후광) — 시안 themes.py theme_radiant_halo(seed=37)를 1:1 이식한 전체 화면 배경.
+       중심 (300,560) 위에 꽃잎형 빛무리 32장(바깥 12·하이라이트 12·안쪽 8)과 반투명 후광 고리 6겹(78~505), 작은 영롱한 중심 블룸,
+       고리 위의 반짝이는 광점 78개와 보케 12개가 겹친다.
+       움직임: 꽃잎 층이 중심을 축으로 아주 천천히 숨 쉬듯 흔들림(±1.4°), 후광 고리 6겹이 각자 느린 주기로 호흡(반지름 ±2%·밝기 ±12%), 중심 블룸 호흡, 광점 반짝임. */
+    {
+      init(){ return { pet: null, cw: 0, ch: 0 }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const sx = w / 600, sy = h / 1300;
+        if (!st.pet || st.cw !== w || st.ch !== h) rhBuild(st, w, h, sx, sy);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        ctx.drawImage(st.bg, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        // 2) 꽃잎형 빛무리 32장
+        dLayerDraw(ctx, st.pet, sx, sy, 300, 560, 3 * Math.sin(t * 0.037), 3 * Math.cos(t * 0.031), 0.024 * Math.sin(t * 0.052), 1 + 0.020 * Math.sin(t * 0.071 + 0.7));
+        // 3) 여러 겹의 후광 고리 6겹 — 숨 쉬듯 호흡
+        for (let k = 0; k < DRINGS.length; k++) {
+          const r = DRINGS[k], Rmax = (r[0] + r[1]) * (1 + 0.020 * Math.sin(t * (0.21 + k * 0.028) + k * 1.37));
+          dDraw(ctx, dRingR(k), 300 * sx, 560 * sy, Rmax * sx, Rmax * r[5] * sy, 0, r[3] * (1 + 0.12 * Math.sin(t * (0.26 + k * 0.023) + k * 2.11 + 0.6)));
+        }
+        // 4) 중심 발광 블룸
+        const bl = [
+          [dGlow2R([255, 228, 212], [244, 150, 198]), 200, 0.07, 0.0],
+          [dGlowR([255, 238, 224]), 95, 0.10, 1.3],
+          [dGlowR([255, 246, 236]), 42, 0.14, 2.6],
+          [dGlowR([255, 255, 255]), 14, 0.16, 3.9]
+        ];
+        for (const b of bl) dG(ctx, b[0], 300, 560, b[1] * (1 + 0.04 * Math.sin(t * 0.33 + b[3])), sx, sy, 1, b[2] * (1 + 0.07 * Math.sin(t * 0.41 + b[3] * 1.5)));
+        // 5) 후광 주변의 반짝이는 미세 광점 78 + 보케 12
+        for (const s of st.spark) {
+          const x = s.x + s.ax * Math.sin(t * s.sp + s.ph), y = s.y + s.ay * Math.cos(t * s.sp * 0.88 + s.ph * 1.6);
+          const tw = 0.72 + 0.28 * Math.sin(t * s.tw + s.ph * 2.4);
+          dG(ctx, dGlowR(s.c), x, y, Math.max(3, s.r * 3.4), sx, sy, 1, s.a * 0.30 * tw);
+          dG(ctx, dGlowR(s.c), x, y, s.r, sx, sy, 1, s.a * tw);
+        }
+        for (const m of st.bokeh) {
+          const x = m.x + m.ax * Math.sin(t * m.sp + m.ph), y = m.y + m.ay * Math.cos(t * m.sp * 0.85 + m.ph * 1.4);
+          dG(ctx, dBokehSoftR(m.c), x, y, m.r, sx, sy, 1, m.a * (0.88 + 0.12 * Math.sin(t * m.tw + m.ph)));
+        }
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       }
     }
   ];

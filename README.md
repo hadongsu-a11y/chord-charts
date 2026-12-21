@@ -8,7 +8,7 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `VERSION` - the app version string shown at the top of this list (v3.90) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 -->
+- `VERSION` - the app version string shown at the top of this list (v3.91) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 -->
 - `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (WSOLA; stereo)
 - `icons/` - app icons (192, 512, maskable 512, Apple 180)
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
@@ -33,4 +33,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-21 14:05 UTC, app version v3.90 (Now Playing backgrounds Fireflies, Silk Ribbons, Gentle Rain, Colour Wash removed; 11 in all), cache version `3.90-2ddd9f6f5e`.
+Build 2026-12-21 14:23 UTC, app version v3.91 (3 new full-screen Now Playing backgrounds: Divine Rays, Velvet Nebula, Radiant Halo; 14 in all; by Pickle), cache version `3.91-81cda26223`. <!-- [v3.91 by Pickle] 캐시 버전 = index.html sha256 앞 10자 -->

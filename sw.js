@@ -1,6 +1,6 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '3.90';
-const VERSION = '3.90-2ddd9f6f5e';
+const APP_VERSION = '3.91'; // [v3.91 by Pickle] Divine Rays·Velvet Nebula·Radiant Halo 시안 3종 추가(총 14종)
+const VERSION = '3.91-81cda26223'; // [v3.91 by Pickle] index.html sha256 앞 10자
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 
