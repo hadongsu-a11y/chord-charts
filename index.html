@@ -771,7 +771,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.91 by Pickle] Now Playing 전체 화면 배경 비주얼라이저(NPV)에 디자인 시안 3종 이식 추가 — 기존 11종은 그대로 두고 Divine Rays(무대 빛줄기와 성운 먼지), Velvet Nebula(벨벳 성운 파동), Radiant Halo(다층 빛 후광)를 더해 총 14종. projects/배경-디자인-시안/themes.py·vizlib.py의 레이어·팔레트·반지름·알파·빛줄기 각도·두께·입자 수치를 Canvas 2D 스프라이트/레이어로 1:1 이식하고, 숨 쉬듯 느린 애니메이션(빛줄기 스웨이·성운 표류·후광 고리 호흡·먼지 유영)을 넣음: 앱 버전 표시 v3.91 갱신 -->
     <!-- [v3.92 by Pickle] Now Playing(#np)에 곡별 총 재생수 알약(pill) 추가 — Save offline 옆에 같은 .np-tag 디자인으로 표시하고, 코드 차트가 있으면 Chord chart | Save offline | 재생수가 나란히 놓인다. 곡이 끝까지 재생되면(localStorage wtc.plays) +1 누적, 초기화·삭제·수정 UI 없음, 반복 재생 버튼 없음: 앱 버전 표시 v3.92 갱신 -->
     <!-- [v3.93 by Claude] Now Playing 배경에 시안 3종(Star Trails, Constellation Grace, Rising Prayers) 추가, 총 17종: 앱 버전 표시 v3.93 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.93</span></p>
+    <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.94</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1248,6 +1249,22 @@ const PLAYK = 'wtc.plays';
 const PLAYS = (() => { try { const o = JSON.parse(localStorage.getItem(PLAYK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
 function playCount(id){ const n = Number(PLAYS[id]); return isFinite(n) && n > 0 ? Math.floor(n) : 0; }
 function playLabel(n){ return `${n} ${n === 1 ? 'play' : 'plays'}`; }
+/* [v3.94 by Claude] 긴 곡은 뒤 아웃트로가 길어 끝까지 듣기 어려우므로, 앨리스 님 요청으로 모든 곡이 재생 위치 정확히 7:00(420초)에 닿는 순간 1회 센다.
+   - 7분보다 짧은 곡은 7:00에 닿을 수 없으므로 피클의 규칙 그대로 끝까지 재생 완료(ended) 때 +1.
+   - 재생기별(ae: Audio·Playlists 탭, ce: 코드 차트 플레이어·키 변경 엔진) 세션 표시 PLAYSES[src] = {id, done}로 같은 재생에서 두 번 세지 않는다.
+     7:00에서 이미 센 곡은 ended 때 다시 세지 않고, 곡이 바뀌거나 처음(5초 이내)부터 다시 재생하면 새 재생으로 본다. */
+const PLAY_AT = 420, PLAYSES = { ae: {}, ce: {} };
+function playMark(src, id, sec){
+  if (!id || !isFinite(sec)) return;
+  const S = PLAYSES[src];
+  if (S.id !== id || sec < 5) { S.id = id; S.done = false; }
+  if (!S.done && sec >= PLAY_AT) { S.done = true; playInc(id); }
+}
+function playEnd(src, id){
+  const S = PLAYSES[src];
+  if (!(S.id === id && S.done)) playInc(id);
+  PLAYSES[src] = {};
+}
 function playRecKey(id){ const r = chartRec(id); return r && r.id ? r.id : id; } // 차트(chart engine)의 song id → catalog recording id와 같은 키로 센다
 function playInc(id){
   if (!id) return;
@@ -2607,8 +2624,8 @@ CE.addEventListener('loadedmetadata', () => { const c = ceOn(); if (!c) return; 
 CE.addEventListener('durationchange', () => { const c = ceOn(); if (c && isFinite(CE.duration)) { c.dur = CE.duration; audTime(); } });
 CE.addEventListener('playing', () => { const c = ceOn(); if (!c) return; AUD.has[c.id] = true; c.loading = false; c.ready = true; c.playing = true; audUI(); });
 CE.addEventListener('pause', () => { const c = ceOn(); if (c && c.ready) { c.playing = false; audUI(); } });
-CE.addEventListener('timeupdate', () => { const c = ceOn(); if (c && !c.seekTo) { c.sec = CE.currentTime; audTime(); } });
-CE.addEventListener('ended', () => { const c = ceOn(); if (c) { playInc(playRecKey(c.id)); c.playing = false; c.sec = c.dur; audUI(); } }); // [v3.92 by Pickle] 코드 차트 플레이어에서 녹음이 끝까지 재생 완료되면 총 재생수 +1 (SILENT 로딩용 src는 ceOn()이 걸러 중복 집계 없음)
+CE.addEventListener('timeupdate', () => { const c = ceOn(); if (c && !c.seekTo) { c.sec = CE.currentTime; audTime(); playMark('ce', playRecKey(c.id), c.sec); } }); // [v3.94 by Claude] 7:00에 1회 카운트
+CE.addEventListener('ended', () => { const c = ceOn(); if (c) { playEnd('ce', playRecKey(c.id)); /* [v3.94 by Claude] 7:00에 이미 셌으면 다시 세지 않음 */ c.playing = false; c.sec = c.dur; audUI(); } }); // [v3.92 by Pickle] 코드 차트 플레이어에서 녹음이 끝까지 재생 완료되면 총 재생수 +1 (SILENT 로딩용 src는 ceOn()이 걸러 중복 집계 없음)
 CE.addEventListener('error', () => { const c = ceOn(); if (c) audElFail(c); });
 function audPlay(){
   const c = AUD.cur; if (!c || !c.ready) return;
@@ -2644,8 +2661,8 @@ function audRatio(){
 }
 function audMsg(d){
   const c = AUD.cur; if (!c || c.mode !== 'wk' || !d) return;
-  if (d.type === 'time') { if (c.playing) { c.sec = d.sec; audTime(); } }
-  else if (d.type === 'ended') { playInc(playRecKey(c.id)); c.playing = false; c.sec = c.dur; audUI(); } // [v3.92 by Pickle] 키 변경 엔진(pitch-worklet)도 곡 끝에서 ended를 한 번만 보내므로 여기서 총 재생수 +1 (CE와 동시에 울리지 않음: wk 모드에서는 CE가 비어 있음)
+  if (d.type === 'time') { if (c.playing) { c.sec = d.sec; audTime(); playMark('ce', playRecKey(c.id), c.sec); } } // [v3.94 by Claude] 키 변경 엔진도 7:00 카운트
+  else if (d.type === 'ended') { playEnd('ce', playRecKey(c.id)); /* [v3.94 by Claude] 7:00에 이미 셌으면 다시 세지 않음 */ c.playing = false; c.sec = c.dur; audUI(); } // [v3.92 by Pickle] 키 변경 엔진(pitch-worklet)도 곡 끝에서 ended를 한 번만 보내므로 여기서 총 재생수 +1 (CE와 동시에 울리지 않음: wk 모드에서는 CE가 비어 있음)
 }
 function audProbe(id){
   AUD.probing[id] = 1;
@@ -4846,10 +4863,10 @@ async function apFail(){
 AE.addEventListener('playing', () => { AP.loading = false; apUI(); });
 AE.addEventListener('waiting', () => { if (!AE.paused) { AP.loading = true; apUI(); } });
 ['play', 'pause', 'loadedmetadata', 'durationchange'].forEach(ev => AE.addEventListener(ev, () => { if (AE.src === SILENT) return; apUI(); }));
-AE.addEventListener('timeupdate', () => { if (AE.src !== SILENT) apTime(); });
+AE.addEventListener('timeupdate', () => { if (AE.src !== SILENT) { apTime(); const r = apCur(); if (r) playMark('ae', r.id, AE.currentTime); } }); // [v3.94 by Claude] 7:00에 1회 카운트
 AE.addEventListener('ended', () => {
   if (AE.src === SILENT) return;
-  const done = apCur(); if (done) playInc(done.id); // [v3.92 by Pickle] Audio 탭·Playlists 탭 재생이 끝까지 완료되면 그 곡의 총 재생수 +1 (다음 곡으로 넘어가기 전에 현재 곡 기준으로 1회)
+  const done = apCur(); if (done) playEnd('ae', done.id); /* [v3.94 by Claude] 7:00에 이미 셌으면 다시 세지 않음 */ // [v3.92 by Pickle] Audio 탭·Playlists 탭 재생이 끝까지 완료되면 그 곡의 총 재생수 +1 (다음 곡으로 넘어가기 전에 현재 곡 기준으로 1회)
   if (AP.auto && AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); else apUI();
 });
 AE.addEventListener('error', () => { if (AE.src && AE.src !== SILENT) apFail(); });
