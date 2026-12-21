@@ -600,6 +600,8 @@ background:linear-gradient(120deg,rgba(36,30,96,.9),rgba(66,34,120,.9));-webkit-
 .mi-bar{position:absolute;left:18px;right:18px;bottom:3px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;pointer-events:none}
 .mi-bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#ffb385,#d6c6ff)}
 /* now playing: full screen, dark purple with glass */
+/* v3.77: while Now Playing is open the page behind it is dark too, so no light strip shows at the bottom (iPhone Safari's see-through bottom bar and home indicator area, Android nav bar) */
+html.npon,html.npon body{background:#1a1240}
 #np{position:fixed;inset:0;z-index:45;color:#fff;background:#120d2e;overflow:hidden;--npa:#6b4ce6;--npb:#2a1a66}
 #np .np-bg{position:absolute;inset:-25%;background:radial-gradient(55% 45% at 22% 18%,color-mix(in srgb,var(--npa) 62%,transparent),transparent 70%),radial-gradient(50% 40% at 88% 30%,rgba(194,84,31,.42),transparent 70%),radial-gradient(70% 55% at 50% 100%,color-mix(in srgb,var(--npb) 90%,transparent),transparent 72%),linear-gradient(165deg,#1d1850 0%,#130e33 55%,#0c0920 100%);filter:blur(12px);transition:background .6s}
 #np .np-in{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
@@ -704,8 +706,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <header class="hero">
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
-    <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화: 앱 버전 표시 v3.75 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.75</span></p>
+    <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화 (version shown from the VERSION file) -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.77</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -4286,12 +4288,19 @@ function npTags(){
 function npOpen(){
   if (!apCur()) return;
   const np = $('np'); if (!np.classList.contains('hidden')) return apUI();
-  np.classList.remove('hidden'); NPV.resize(); histPush('np'); apUI();
+  np.classList.remove('hidden'); npBack(true); NPV.resize(); histPush('np'); apUI();
 }
 function npClose(fromBack){
   const np = $('np'); if (np.classList.contains('hidden')) return;
   if (!fromBack) histDrop('np');
-  clearSheet(); np.classList.add('hidden'); NPV.stop(); apUI();
+  clearSheet(); np.classList.add('hidden'); npBack(false); NPV.stop(); apUI();
+}
+// v3.77: dark page and browser bar colour behind Now Playing; the home colour comes back when it closes
+function npBack(on){
+  document.documentElement.classList.toggle('npon', on);
+  let m = document.querySelector('meta[name="theme-color"]');
+  if (on) { if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; m.dataset.np = '1'; document.head.appendChild(m); } if (!m.dataset.home) m.dataset.home = m.content || ''; m.content = '#1a1240'; }
+  else if (m) { if (m.dataset.np) m.remove(); else m.content = m.dataset.home || m.content; }
 }
 $('miOpen').onclick = () => npOpen();
 $('miPP').onclick = () => apToggle();
