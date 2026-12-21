@@ -615,7 +615,12 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .np-from{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:3px}
 /* v3.80: the song title sits at the top, on one line; a long title gets a smaller font until it fits (no "Playing from" label, no second title lower down) */
 .np-from small[hidden],.np-from b[hidden]{display:none}
-.np-tt{display:block;white-space:nowrap;overflow:hidden;font:800 20px/1.25 var(--hfont);letter-spacing:-.01em}
+/* v3.81: two lines; song name (with any brackets) on top, the rest after the first dash (singer, church) below, smaller and lighter; each line shrinks to fit */
+.np-tt{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0}
+.np-tt .t1,.np-tt .t2{display:block;white-space:nowrap;overflow:hidden}
+.np-tt .t1{font:800 18px/1.2 var(--hfont);letter-spacing:-.01em}
+.np-tt .t2{font:600 13px/1.2 var(--hfont);opacity:.66}
+.np-tt .t2[hidden]{display:none}
 #npT{display:none}
 .np-from small{font:800 10.5px/1 var(--hfont);letter-spacing:.14em;text-transform:uppercase;opacity:.62}
 .np-from b{font:700 14px/1.2 var(--hfont);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -714,7 +719,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
     <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화 (version shown from the VERSION file) -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.80</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.82</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -858,7 +863,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <div class="np-in">
     <div class="np-top">
       <button class="np-ib" id="npClose" aria-label="Close the player"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
-      <div class="np-from"><small id="npFromL" hidden>Playing from</small><b id="npFrom" hidden></b><span class="np-tt" id="npTT"></span></div>
+      <div class="np-from"><small id="npFromL" hidden>Playing from</small><b id="npFrom" hidden></b><span class="np-tt" id="npTT"><span class="t1" id="npT1"></span><span class="t2" id="npT2" hidden></span></span></div>
       <button class="np-ib" id="npMore" aria-label="More"><svg viewBox="0 0 24 24"><circle class="fillc" cx="5.5" cy="12" r="1.8"/><circle class="fillc" cx="12" cy="12" r="1.8"/><circle class="fillc" cx="18.5" cy="12" r="1.8"/></svg></button>
     </div>
     <div class="np-main">
@@ -4278,7 +4283,7 @@ function npUI(r, playing){
   $('npFromL').textContent = AP.plId ? 'Playing from playlist' : 'Playing from';
   $('npFrom').textContent = AP.from === 'Audio' ? 'All recordings' : AP.from;
   $('npL').textContent = recMono(r); $('npT').textContent = r.title;
-  const tt = $('npTT'); if (tt.dataset.t !== r.title) { tt.dataset.t = r.title; tt.textContent = r.title; } npFit();
+  const tt = $('npTT'); if (tt.dataset.t !== r.title) { tt.dataset.t = r.title; const sp = npSplit(r.title, r); $('npT1').textContent = sp[0]; $('npT2').textContent = sp[1]; $('npT2').hidden = !sp[1]; } npFit();
   const art = $('npArt'); art.classList.toggle('play', playing); art.classList.toggle('paused', !playing && !AP.loading);
   const pp = $('npPP'); pp.classList.toggle('on', playing || AP.loading); pp.classList.toggle('ld', !!AP.loading); pp.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('npPrev').disabled = AP.i <= 0 && !(AE.currentTime > 3);
@@ -4287,12 +4292,53 @@ function npUI(r, playing){
   // v3.78: no Up next list on Now Playing (user: "다음 곡 표시 안되도 된다"); a playlist looks like the Audio tab. Next/previous buttons and lock-screen controls still follow the playlist.
   const box = $('npNextBox'); box.classList.add('hidden'); if (box.innerHTML) box.innerHTML = '';
 }
-// v3.80: shrink the top title until it fits on one line (20px down to 11px)
+// v3.82: split a recording title at the first dash between words. The song name always goes on line 1, whichever side of the dash it is on
+// (user: "니가 이름을 판단해서 곡이름은 무조건 위로 올려"); brackets such as (Live) go with the song name.
+const NP_ARTIST = /\b(worship|church|music|band|choir|collective|ministries|ministry|live at|hillsong|bethel|elevation|maverick|passion|vertical|upperroom|housefires|planetshakers|jesus culture|feat|ft|chris tomlin|brandon lake|phil wickham|matt redman|cody carnes|kari jobe|lauren daigle|darlene zschech|don moen|michael w smith|lincoln brewster|tasha cobbs|cece winans|leeland|rend collective|casting crowns|kim walker|steffany gretzinger|jenn johnson|brian johnson|pat barrett|anne wilson|zach williams|we the kingdom|shane and shane|charity gayle|josh baldwin|chandler moore|tauren wells|david crowder|sinach|matt maher|mercyme|for king and country|crowder|tim hughes|israel houghton|hillsong united)\b|&/i;
+const NP_CHURCH = /\b(bethel|hillsong|elevation|maverick city|gateway|passion|jesus culture|vineyard|planetshakers|upperroom|housefires|red rocks|north point|lakewood|church|worship|music|ministries|ministry|collective|choir|cityalight|sovereign grace|integrity|calvary|saddleback|life\.church|c3)\b/i;
+function npIsChart(part, only){
+  const n = titleNorm(part); if (!n) return false;
+  const list = only ? [only] : SONGS;
+  return list.some(c => { const t = titleNorm(c.title); return t && (n === t || editDist(n, t) <= 2 || titleWordsIn(c.title, part)); });
+}
+function npSplit(t, rec){
+  t = String(t || '').trim();
+  const m = t.match(/^(.*?\S)\s*(?:\s-\s|\s?[\u2013\u2014]\s?)\s*(\S.*)$/);
+  if (!m) return [t, ''];
+  let a = m[1].trim(), b = m[2].trim();
+  const BR = /\s*[(\[][^)\]]*[)\]]/g, br = s => s.match(/[(\[][^)\]]*[)\]]/g) || [], strip = s => s.replace(BR, '').replace(/\s{2,}/g, ' ').replace(/^[\s,\-]+|[\s,\-]+$/g, '');
+  // which side is the song? 1) the chart this recording is linked to, 2) any chart title, 3) artist words, 4) the first part
+  let swap = false;
+  const linked = rec && SONGS.find(c => chartRecs(c.id).some(x => x === rec || (x && rec && x.id === rec.id)));
+  const ia = s => npIsChart(strip(s), linked), ib = ia;
+  if (linked && ib(b) && !ia(a)) swap = true;
+  else if (!(linked && ia(a))) {
+    const ca = npIsChart(strip(a)), cb = npIsChart(strip(b));
+    if (cb && !ca) swap = true;
+    else if (!ca && !cb && NP_ARTIST.test(strip(a).replace(/\./g, '')) && !NP_ARTIST.test(strip(b).replace(/\./g, ''))) swap = true;
+  }
+  let song = swap ? b : a, rest = swap ? a : b;
+  const moved = br(rest);
+  rest = strip(rest);
+  if (moved.length) song = song + ' ' + moved.join(' ');
+  // v3.82: a church / ministry name together with a singer: show the singer only; a church name alone stays
+  // (user: "Bethel church 와 싱어 이름이 함게 있는경우는 싱어 이름만 표시해", then "Hillsong 등 모든 교회 이름에 적용된다")
+  if (NP_CHURCH.test(rest)) {
+    const parts = rest.split(/\s*(?:\s-\s|[\u2013\u2014|,&\/;+]|\bfeat\.?|\bft\.?|\bwith\b|\band\b)\s*/i).map(x => x.trim()).filter(Boolean);
+    const keep = parts.filter(x => !NP_CHURCH.test(x));
+    if (keep.length && keep.length < parts.length) rest = keep.join(', ');
+  }
+  return rest ? [song, rest] : [song, ''];
+}
+// v3.80/v3.81: shrink each top line until it fits on one line (song name 18px down to 10px, second line 13px down to 9px)
 function npFit(){
   const el = $('npTT'); if (!el || $('np').classList.contains('hidden') || !el.clientWidth) return;
   const key = el.dataset.t + '|' + el.clientWidth; if (el.dataset.fit === key) return; el.dataset.fit = key;
-  let f = 20; el.style.fontSize = f + 'px';
-  while (f > 11 && el.scrollWidth > el.clientWidth + 0.5) { f -= 0.5; el.style.fontSize = f + 'px'; }
+  [['npT1', 18, 10], ['npT2', 13, 9]].forEach(([id, max, min]) => {
+    const ln = $(id); if (!ln || ln.hidden) return;
+    let f = max; ln.style.fontSize = f + 'px';
+    while (f > min && ln.scrollWidth > ln.clientWidth + 0.5) { f -= 0.5; ln.style.fontSize = f + 'px'; }
+  });
 }
 window.addEventListener('resize', () => requestAnimationFrame(npFit));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const el = $('npTT'); if (el) delete el.dataset.fit; npFit(); });
