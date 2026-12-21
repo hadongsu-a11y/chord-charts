@@ -759,7 +759,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.85 by Pickle] 모든 메뉴 검색창 상단 고정(Charts #q·Audio #recQ sticky + 100lvh 여백, Setlists·Playlists Add songs 시트 #aq/#prQ 높이 고정+sticky, visualViewport --vvh/--vvtop 키보드 대응): 앱 버전 표시 v3.85 갱신 -->
     <!-- [v3.86 by Pickle] Now Playing 상하단 여백 대칭(#np --np-v = max(safe-t,safe-b)+8px를 위·아래 패딩에 동일 적용, .np-top min-height 44px), 하단 정보 블록(.np-side) 하단 고정, .np-artwrap(flex:1, container-type:size) 안에서 .np-art가 min(100cqw,100cqh) 정사각으로 중앙 배치(고정 360px 상한 제거), 가로 2단·아이패드 미디어쿼리도 같은 원칙으로 정리: 앱 버전 표시 v3.86 갱신 -->
     <!-- [v3.87 by Pickle] Now Playing 비주얼라이저를 전체 화면 은은한 배경(.np-viz, opacity .75, 상하단/가로 페이드 마스크)으로 전환하고 정사각 .np-art와 작은 십자가(.xc)를 제거: 앱 버전 표시 v3.87 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.87</span></p>
+    <!-- [v3.88 by Pickle] Now Playing 배경 비주얼라이저(NPV) 개편 — 전체 화면+상·하단 페이드 비율에 어울리지 않는 사물·장면·중앙 고정형 15종 삭제(Northern Lights, Falling Petals, Kaleidoscope Bloom, Orbit Garden, Mountain Dawn, Galaxy Swirl, Candle Flame, Still Waters, Breathing Rose, Incense Smoke, Floating Lanterns, Moonlit Sea, Dandelion Seeds, Tree of Life, Wheat Field), 전체 화면에 은은히 퍼지는 5종 유지(Gentle Snowfall, Liquid Light, Ocean Caustics, Fireflies, Morning Clouds), 전체 화면 배경용 5종 신설(Aurora Veil, Silk Ribbons, Starlight Drift, Water Ripples, Amber Embers)로 20→10종: 앱 버전 표시 v3.88 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.88</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3649,7 +3650,11 @@ $('addRecs').onclick = () => {
 
 /* ---------- Now Playing cover visualizer (v2.74) ---------- */
 const NPV = (() => {
-  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Northern Lights', 'Falling Petals', 'Kaleidoscope Bloom', 'Ocean Caustics', 'Orbit Garden', 'Fireflies', 'Mountain Dawn', 'Galaxy Swirl', 'Candle Flame', 'Still Waters', 'Breathing Rose', 'Incense Smoke', 'Morning Clouds', 'Floating Lanterns', 'Moonlit Sea', 'Dandelion Seeds', 'Tree of Life', 'Wheat Field'];
+  /* [v3.88 by Pickle] Now Playing 전체 화면 배경(100lvh + 상·하단 페이드, v3.87) 비율에 맞춰 비주얼라이저 테마를 20종 → 10종으로 개편.
+     - 삭제한 15종(정사각 액자용 사물·고정 실루엣·치우친 도형·장면형): Northern Lights(구버전 오로라 — 새 Aurora Veil로 대체), Falling Petals(꽃잎 사물), Kaleidoscope Bloom(중앙에 갇힌 만화경 꽃), Orbit Garden(중앙 궤도·행성), Mountain Dawn(산·일출 실루엣·새, IMG_1549), Galaxy Swirl(중앙 소용돌이 은하, IMG_1550), Candle Flame(촛불·촛대가 하단 컨트롤 뒤에 잘림, IMG_1551), Still Waters(호수 물방울 — 새 Water Ripples로 대체), Breathing Rose(중앙 꽃, IMG_1552), Incense Smoke(중앙 향대·연기 기둥), Floating Lanterns(등불 사물), Moonlit Sea(달·수평선 장면), Dandelion Seeds(민들레 씨 사물), Tree of Life(나무가 왼쪽으로 치우쳐 잘림, IMG_1553), Wheat Field(밀밭 실루엣).
+     - 유지한 5종(전체 화면에 은은하게 퍼지는 추상·분위기형): Gentle Snowfall, Liquid Light(보케, IMG_1554 — 드리프트 범위 확대), Ocean Caustics, Fireflies, Morning Clouds.
+     - 새로 만든 5종(모두 w×h 전체 화면에 퍼지고 60fps, 저대비·은은한 빛, 곡별 팔레트 P 사용): Aurora Veil(오로라 커튼), Silk Ribbons(실크 빛 결), Starlight Drift(별빛 안개), Water Ripples(잔잔한 수면 파동), Amber Embers(피어오르는 빛가루). */
+  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Ocean Caustics', 'Fireflies', 'Morning Clouds', 'Aurora Veil', 'Silk Ribbons', 'Starlight Drift', 'Water Ripples', 'Amber Embers'];
   const TAU = Math.PI * 2;
   const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   function rgb(hex){ let s = String(hex || '').replace('#', ''); if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; const n = parseInt(s, 16); if (!isFinite(n)) return [107, 76, 230]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -3700,7 +3705,7 @@ const NPV = (() => {
   }
 
   const TH = [
-    /* 1. Gentle Snowfall (v2.79) */
+    /* 1. Gentle Snowfall — [v3.88 by Pickle] 유지: 화면 전체에 은은하게 흩날리는 눈빛 입자 */
     {
       init(P, R){ return { f: Array.from({ length: 110 }, () => ({ x: R(), y: R(), z: 0.25 + R() * 0.75, ph: R() * TAU, sw: 0.4 + R() * 0.8 })) }; },
       draw(ctx, w, h, t, dt, P, st){
@@ -3721,9 +3726,9 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 2. Liquid Light (v2.79) */
+    /* 2. Liquid Light (v2.79) — [v3.88 by Pickle] 유지(보케, IMG_1554): 전체 화면 배경 비율에 맞춰 보케가 화면 가장자리까지 넓게 떠다니도록 드리프트 범위(ax/ay 0.18~0.38 → 0.28~0.52·0.26~0.50)와 개수(6→8)를 늘림 */
     {
-      init(P, R){ return { b: [P.p1, P.light, P.warm, P.gold, P.p1, P.light].map(c => ({ ax: 0.18 + R() * 0.2, ay: 0.18 + R() * 0.2, fx: 0.05 + R() * 0.08, fy: 0.05 + R() * 0.08, px: R() * TAU, py: R() * TAU, r: 110 + R() * 70, c })) }; },
+      init(P, R){ return { b: [P.p1, P.light, P.warm, P.gold, P.p1, P.light, P.pale, P.warm].map(c => ({ ax: 0.28 + R() * 0.24, ay: 0.26 + R() * 0.24, fx: 0.05 + R() * 0.08, fy: 0.05 + R() * 0.08, px: R() * TAU, py: R() * TAU, r: 110 + R() * 70, c })) }; },
       draw(ctx, w, h, t, dt, P, st){
         const s = Math.min(w, h) / 360;
         bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.45), P.deep, P.dark, 0.5, 0.5, Math.max(w, h) * 0.8);
@@ -3737,75 +3742,7 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 3. Northern Lights (v2.85: replaced Harmonograph; soft curtains of light that sway and shimmer) */
-    {
-      init(P, R){ return { c: [0, 1, 2].map(k => ({ base: 0.5 + k * 0.1, f1: 1 + R() * 1.4, f2: 2.6 + R() * 2, p1: R() * TAU, p2: R() * TAU, sp: 0.12 + R() * 0.1, len: 0.3 - k * 0.05, col: k })), stars: Array.from({ length: 50 }, () => ({ x: R(), y: R() * 0.6, ph: R() * TAU, z: 0.4 + R() * 0.6 })) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, step = 6 * s, bw = 16 * s, cols = [mix(P.light, [120, 255, 210], 0.35), P.light, mix(P.p1, P.pale, 0.3)];
-        bgLinear(ctx, w, h, [[0, P.dark], [0.55, mix(P.dark, P.deep, 0.6)], [1, mix(P.deep, P.p2, 0.3)]]);
-        for (const sr of st.stars) { ctx.fillStyle = cs(P.pale, (0.25 + 0.35 * Math.sin(t * 1.3 + sr.ph)) * sr.z); ctx.beginPath(); ctx.arc(sr.x * w, sr.y * h, 0.9 * s * sr.z, 0, TAU); ctx.fill(); }
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.p1, w * 0.5, h * 0.62, 230 * s, 0.1 + 0.04 * Math.sin(t * 0.25));
-        for (const C of st.c) {
-          const spr = beamSprite(cols[C.col]);
-          for (let x = -bw; x <= w + bw; x += step) {
-            const u = x / w;
-            const yb = h * (C.base + 0.07 * Math.sin(u * C.f1 * TAU + t * C.sp + C.p1) + 0.035 * Math.sin(u * C.f2 * TAU - t * C.sp * 1.7 + C.p2));
-            const len = h * C.len * (0.75 + 0.25 * Math.sin(u * 7 + t * 0.6 + C.p2));
-            const a = 0.1 + 0.09 * Math.sin(u * 23 + t * 1.1 + C.p1) + 0.05 * Math.sin(u * 9 - t * 0.7);
-            if (a <= 0) continue;
-            ctx.globalAlpha = cl(a);
-            ctx.save(); ctx.translate(x, yb); ctx.scale(1, -1); ctx.drawImage(spr, -bw / 2, 0, bw, len); ctx.restore();
-          }
-        }
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 4. Falling Petals (v2.79) */
-    {
-      init(P, R){ return { p: Array.from({ length: 34 }, () => ({ x: R(), y: R(), z: 0.35 + R() * 0.65, rot: R() * TAU, rs: (R() - 0.5) * 1.2, ph: R() * TAU, c: R() < 0.5 ? P.light : R() < 0.5 ? P.warm : P.pale })) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360;
-        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.35)], [1, P.dark]]);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.warm, w * 0.24, h * 0.18, 200 * s, 0.14);
-        ctx.globalCompositeOperation = 'source-over';
-        for (const p of st.p) {
-          p.y += dt * 0.03 * (0.4 + p.z);
-          p.x += dt * (0.008 + 0.025 * Math.sin(t * 0.55 + p.ph));
-          p.rot += dt * p.rs;
-          if (p.y > 1.08) { p.y -= 1.16; p.x = (p.x + 0.41) % 1; }
-          if (p.x > 1.08) p.x -= 1.16; else if (p.x < -0.08) p.x += 1.16;
-          const L = (5 + 9 * p.z) * s;
-          ctx.save(); ctx.translate(p.x * w, p.y * h); ctx.rotate(p.rot); ctx.scale(1, 0.5 + 0.4 * Math.abs(Math.sin(t * 1.1 + p.ph)));
-          ctx.fillStyle = cs(p.c, 0.35 + 0.45 * p.z); ctx.beginPath(); ctx.ellipse(0, 0, L, L * 0.46, 0, 0, TAU); ctx.fill();
-          ctx.fillStyle = cs([255, 255, 255], 0.18 * p.z); ctx.beginPath(); ctx.ellipse(-L * 0.25, -L * 0.08, L * 0.45, L * 0.16, 0, 0, TAU); ctx.fill();
-          ctx.restore();
-        }
-      }
-    },
-    /* 5. Kaleidoscope Bloom (v2.79) */
-    {
-      init(){ return {}; },
-      draw(ctx, w, h, t, dt, P){
-        const s = Math.min(w, h) / 360, cx = w / 2, cy = h / 2, R0 = Math.min(w, h) * 0.5;
-        bgRadial(ctx, w, h, mix(P.p2, P.p1, 0.3), P.deep, P.dark, 0.5, 0.5, Math.max(w, h) * 0.75);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.light, cx, cy, 70 * s * (1 + 0.1 * Math.sin(t * 0.6)), 0.3);
-        for (let j = 1; j <= 4; j++) {
-          const n = 6 + j * 2, dir = j % 2 ? 1 : -1, rr = R0 * (0.14 + 0.19 * j + 0.025 * Math.sin(t * 0.4 + j));
-          const c = [P.light, P.warm, P.p1, P.gold][j - 1];
-          for (let k = 0; k < n; k++) {
-            const an = k / n * TAU + dir * t * (0.06 - j * 0.008);
-            const b = 0.6 + 0.4 * Math.sin(t * 0.7 + k * TAU / n * 2 + j);
-            glow(ctx, c, cx + Math.cos(an) * rr, cy + Math.sin(an) * rr, (34 - j * 4) * s * (0.9 + 0.2 * b), 0.16 + 0.2 * b);
-          }
-        }
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 6. Ocean Caustics (v2.79) */
+    /* 6. Ocean Caustics — [v3.88 by Pickle] 유지: 화면 전체를 11×11 격자로 덮는 은은한 물빛 무늬와 위에서 내려오는 빛줄기 */
     {
       init(){ return {}; },
       draw(ctx, w, h, t, dt, P){
@@ -3827,27 +3764,7 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 7. Orbit Garden (v2.79) */
-    {
-      init(P, R){ return { tilt: -0.35 + R() * 0.7, o: Array.from({ length: 7 }, (_, k) => ({ a: 0.12 + k * 0.052, e: 0.55 + R() * 0.25, sp: (0.34 - k * 0.035) * (0.8 + R() * 0.4), ph: R() * TAU, sz: 2 + R() * 3, c: [P.light, P.warm, P.pale, P.gold, P.p1, P.light, P.warm][k] })) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, cx = w / 2, cy = h / 2, R0 = Math.min(w, h), ct = Math.cos(st.tilt), sn = Math.sin(st.tilt);
-        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.45), P.deep, P.dark, 0.5, 0.5, Math.max(w, h) * 0.78);
-        ctx.globalCompositeOperation = 'lighter';
-        const br = 0.5 + 0.5 * Math.sin(t * 0.6);
-        glow(ctx, P.gold, cx, cy, 80 * s * (0.9 + 0.15 * br), 0.4);
-        const pos = (o, th) => { const px = Math.cos(th) * o.a * R0, py = Math.sin(th) * o.a * o.e * R0; return [cx + px * ct - py * sn, cy + px * sn + py * ct]; };
-        for (const o of st.o) {
-          const th = o.ph + t * o.sp;
-          for (let k = 14; k >= 1; k--) { const q = pos(o, th - k * 0.05); glow(ctx, o.c, q[0], q[1], o.sz * 2.2 * s, 0.05 * (1 - k / 15)); }
-          const q = pos(o, th);
-          glow(ctx, o.c, q[0], q[1], o.sz * 5 * s, 0.35);
-          ctx.fillStyle = cs(mix(o.c, [255, 255, 255], 0.4), 0.9); ctx.beginPath(); ctx.arc(q[0], q[1], o.sz * 0.6 * s, 0, TAU); ctx.fill();
-        }
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 8. Fireflies (v2.79) */
+    /* 8. Fireflies — [v3.88 by Pickle] 유지: 화면 전체를 천천히 떠도는 작은 반딧불 빛점 */
     {
       init(P, R){ return { f: Array.from({ length: 46 }, () => ({ x: R(), y: 0.15 + R() * 0.85, ph: R() * TAU, sp: 0.6 + R() * 0.8, bs: 0.5 + R() * 0.9, c: R() < 0.6 ? P.gold : P.light })) }; },
       draw(ctx, w, h, t, dt, P, st){
@@ -3867,164 +3784,7 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 9. Mountain Dawn (v2.85: ridges drift at different speeds, mist flows between them, the sun slowly rises and sinks, light rays turn, birds glide by) */
-    {
-      init(P, R){ return { l: [0, 1, 2, 3].map(k => ({ base: 0.6 + k * 0.1, amp: 0.09 - k * 0.012, f1: 1.4 + R() * 1.2, f2: 3.5 + R() * 2.5, p1: R() * TAU, p2: R() * TAU, sp: 0.008 + k * 0.009 })), mist: Array.from({ length: 9 }, (_, i) => ({ k: i % 3, x: R(), sp: 0.006 + R() * 0.012, sc: 2.6 + R() * 1.6, ph: R() * TAU })), birds: Array.from({ length: 4 }, () => ({ x: R(), y: 0.22 + R() * 0.22, sp: 0.018 + R() * 0.016, ph: R() * TAU, z: 0.6 + R() * 0.5 })) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, rise = 0.5 - 0.5 * Math.cos(t * 0.06), sunY = h * (0.66 - 0.11 * rise), br = 0.8 + 0.2 * Math.sin(t * 0.45);
-        bgLinear(ctx, w, h, [[0, P.deep], [0.5, mix(P.deep, P.p1, 0.35 + 0.15 * rise)], [0.75, mix(P.p1, P.warm, 0.5)], [1, P.dark]]);
-        ctx.globalCompositeOperation = 'lighter';
-        const ray = beamSprite(P.gold);
-        for (let i = 0; i < 9; i++) {
-          const an = Math.PI + (i - 4) * 0.3 + 0.12 * Math.sin(t * 0.08 + i), a = (0.05 + 0.04 * Math.sin(t * 0.5 + i * 1.7)) * br;
-          if (a <= 0) continue;
-          ctx.globalAlpha = cl(a); ctx.save(); ctx.translate(w * 0.5, sunY); ctx.rotate(an); ctx.drawImage(ray, -26 * s, 0, 52 * s, h * 0.75); ctx.restore();
-        }
-        ctx.globalAlpha = 1;
-        glow(ctx, P.warm, w * 0.5, sunY, 220 * s, (0.3 + 0.1 * rise) * br);
-        glow(ctx, P.gold, w * 0.5, sunY, (44 + 6 * Math.sin(t * 0.45)) * s, 0.8);
-        ctx.globalCompositeOperation = 'source-over';
-        for (const b of st.birds) {
-          b.x += dt * b.sp; if (b.x > 1.1) { b.x = -0.1; b.y = 0.2 + ((b.y * 7.3 + 0.37) % 1) * 0.25; }
-          const x = b.x * w, y = h * b.y + 6 * s * Math.sin(t * 0.7 + b.ph), sw = 7 * s * b.z, fl = Math.sin(t * 5 + b.ph) * 3.2 * s * b.z;
-          ctx.strokeStyle = cs(P.dark, 0.55 * b.z); ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(x - sw, y - fl); ctx.quadraticCurveTo(x - sw * 0.4, y - fl * 0.2 - 2 * s, x, y); ctx.quadraticCurveTo(x + sw * 0.4, y - fl * 0.2 - 2 * s, x + sw, y - fl); ctx.stroke();
-        }
-        const step = 8 * s;
-        st.l.forEach((L, k) => {
-          ctx.beginPath(); ctx.moveTo(0, h);
-          for (let x = 0; x <= w + step; x += step) {
-            const u = x / w + t * L.sp;
-            ctx.lineTo(x, h * (L.base - L.amp * (0.6 * Math.sin(u * L.f1 * TAU / 2 + L.p1) + 0.4 * Math.sin(u * L.f2 * TAU / 2 + L.p2))));
-          }
-          ctx.lineTo(w, h); ctx.closePath();
-          ctx.fillStyle = cs(mix(mix(P.deep, P.p1, 0.25), P.dark, 0.35 + k * 0.2)); ctx.fill();
-          if (k < 3) {
-            ctx.globalCompositeOperation = 'lighter';
-            for (const m of st.mist) {
-              if (m.k !== k) continue;
-              m.x += dt * m.sp; if (m.x > 1.3) m.x -= 1.6;
-              const my = h * (L.base + 0.035 + 0.01 * Math.sin(t * 0.3 + m.ph)), a = 0.1 + 0.05 * Math.sin(t * 0.35 + m.ph);
-              ctx.save(); ctx.translate(m.x * w, my); ctx.scale(m.sc, 0.45); glow(ctx, P.pale, 0, 0, 70 * s, a); ctx.restore();
-            }
-            ctx.globalCompositeOperation = 'source-over';
-          }
-        });
-      }
-    },
-    /* 10. Galaxy Swirl (v2.79) */
-    {
-      init(P, R){ return { s: Array.from({ length: 240 }, () => { const d = Math.sqrt(R()); return { arm: Math.floor(R() * 3), d, off: (R() - 0.5) * (0.55 - 0.3 * d), z: R(), c: R() < 0.25 ? P.warm : R() < 0.6 ? P.light : P.pale }; }) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, cx = w / 2, cy = h / 2, R0 = Math.min(w, h) * 0.48;
-        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.5), P.deep, P.dark, 0.5, 0.5, Math.max(w, h) * 0.8);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.light, cx, cy, 120 * s, 0.28);
-        glow(ctx, P.gold, cx, cy, 34 * s, 0.6 + 0.1 * Math.sin(t * 0.5));
-        for (const p of st.s) {
-          const an = p.arm * TAU / 3 + p.d * 4.2 + p.off + t * 0.05 * (1.25 - p.d * 0.6), r = p.d * R0;
-          const x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r * 0.62;
-          const a = (0.35 + 0.55 * (1 - p.d)) * (0.6 + 0.4 * Math.sin(t * (0.8 + p.z) + p.z * 9));
-          ctx.fillStyle = cs(p.c, a); ctx.beginPath(); ctx.arc(x, y, (0.7 + 1.3 * p.z) * s, 0, TAU); ctx.fill();
-        }
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 11. Candle Flame (v2.82) */
-    {
-      init(){ return {}; },
-      draw(ctx, w, h, t, dt, P){
-        const s = Math.min(w, h) / 360, cx = w / 2, base = h * 0.6, fl = 0.9 + 0.06 * Math.sin(t * 3.1) + 0.04 * Math.sin(t * 5.3);
-        bgRadial(ctx, w, h, mix(P.deep, P.warm, 0.22), P.deep, P.dark, 0.5, 0.55, Math.max(w, h) * 0.8);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.warm, cx, base - 30 * s, 230 * s * fl, 0.22);
-        glow(ctx, P.gold, cx, base - 34 * s, 70 * s * fl, 0.35);
-        ctx.globalCompositeOperation = 'source-over';
-        const bw = 34 * s, bh = h * 0.3;
-        let g = ctx.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
-        g.addColorStop(0, cs(mix(P.pale, P.warm, 0.3), 0.5)); g.addColorStop(0.45, cs(P.pale, 0.85)); g.addColorStop(1, cs(mix(P.pale, P.deep, 0.5), 0.6));
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, base + 4 * s, bw / 2, 5 * s, 0, 0, TAU); ctx.fill(); ctx.fillRect(cx - bw / 2, base + 4 * s, bw, bh);
-        const sway = 3 * s * Math.sin(t * 1.3) + 1.5 * s * Math.sin(t * 2.7), H = 58 * s * fl, tipX = cx + sway, tipY = base - H;
-        ctx.globalCompositeOperation = 'lighter';
-        g = ctx.createRadialGradient(cx, base - H * 0.28, 1, cx, base - H * 0.35, H * 0.7);
-        g.addColorStop(0, cs([255, 255, 255], 0.95)); g.addColorStop(0.3, cs(P.gold, 0.85)); g.addColorStop(0.75, cs(P.warm, 0.45)); g.addColorStop(1, cs(P.warm, 0));
-        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, base);
-        ctx.bezierCurveTo(cx - 13 * s, base - H * 0.25, cx - 7 * s + sway * 0.5, base - H * 0.7, tipX, tipY);
-        ctx.bezierCurveTo(cx + 7 * s + sway * 0.5, base - H * 0.7, cx + 13 * s, base - H * 0.25, cx, base); ctx.fill();
-        glow(ctx, P.light, cx, base - 6 * s, 10 * s, 0.5);
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 12. Still Waters (v2.85: replaced Stained Glass; soft raindrop rings spread across a calm pond) */
-    {
-      init(P, R){ return { R, rings: [], next: 0, glints: Array.from({ length: 14 }, () => ({ x: R(), y: 0.35 + R() * 0.6, ph: R() * TAU })) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360;
-        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.3)], [0.45, P.deep], [1, mix(P.dark, P.deep, 0.4)]]);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.p1, w * (0.5 + 0.18 * Math.sin(t * 0.07)), h * (0.45 + 0.06 * Math.cos(t * 0.05)), 220 * s, 0.16 + 0.04 * Math.sin(t * 0.3));
-        glow(ctx, P.warm, w * (0.3 + 0.1 * Math.cos(t * 0.06)), h * 0.75, 150 * s, 0.08);
-        for (const g of st.glints) glow(ctx, P.pale, g.x * w + 8 * s * Math.sin(t * 0.4 + g.ph), g.y * h, 9 * s, 0.12 + 0.1 * Math.sin(t * 1.2 + g.ph));
-        if (t >= st.next) {
-          const R = st.R;
-          st.rings.push({ x: 0.08 + R() * 0.84, y: 0.2 + R() * 0.72, t0: t, life: 3.2 + R() * 1.6, max: 60 + R() * 70 });
-          st.next = t + 0.35 + R() * 0.75;
-          if (st.rings.length > 24) st.rings.shift();
-        }
-        ctx.lineWidth = 1.1 * s;
-        st.rings = st.rings.filter(r => t - r.t0 < r.life && t >= r.t0);
-        for (const r of st.rings) {
-          const p = (t - r.t0) / r.life, ease = 1 - (1 - p) * (1 - p), sy = 0.36 + 0.3 * r.y, x = r.x * w, y = r.y * h;
-          if (p < 0.12) glow(ctx, P.pale, x, y, 10 * s, 0.4 * (1 - p / 0.12));
-          for (let q = 0; q < 3; q++) {
-            const rr = (ease * r.max - q * 12) * s * (0.6 + 0.6 * r.y);
-            if (rr <= 0) continue;
-            const a = 0.42 * (1 - p) * (1 - q * 0.3);
-            ctx.strokeStyle = cs(q ? P.light : P.pale, a);
-            ctx.beginPath(); ctx.ellipse(x, y, rr, rr * sy, 0, 0, TAU); ctx.stroke();
-          }
-        }
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 13. Breathing Rose (v2.82) */
-    {
-      init(){ return {}; },
-      draw(ctx, w, h, t, dt, P){
-        const s = Math.min(w, h) / 360, cx = w / 2, cy = h / 2, R0 = Math.min(w, h) * 0.42, br = 0.86 + 0.14 * Math.sin(t * 0.5);
-        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.45), P.deep, P.dark, 0.5, 0.5, Math.max(w, h) * 0.75);
-        ctx.globalCompositeOperation = 'lighter';
-        [[5, 1, P.p1, 0.22, 0.04], [6, 0.78, P.warm, 0.24, -0.06], [5, 0.55, P.light, 0.3, 0.08], [4, 0.32, P.gold, 0.4, -0.1]].forEach(([n, sc, c, a, rs], j) => {
-          const rot = t * rs + j * 0.4, RR = R0 * sc * (j % 2 ? 2 - br : br);
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, RR);
-          g.addColorStop(0, cs(c, a)); g.addColorStop(0.7, cs(c, a * 0.6)); g.addColorStop(1, cs(c, 0));
-          ctx.fillStyle = g; ctx.beginPath();
-          for (let i = 0; i <= 240; i++) { const th = i / 240 * TAU, rr = RR * Math.pow(Math.abs(Math.cos(n * th / 2)), 0.7); const x = cx + Math.cos(th + rot) * rr, y = cy + Math.sin(th + rot) * rr; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-          ctx.closePath(); ctx.fill();
-        });
-        glow(ctx, P.pale, cx, cy, 30 * s * br, 0.5);
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 14. Incense Smoke (v2.82) */
-    {
-      init(P, R){ return { w: Array.from({ length: 6 }, () => ({ off: (R() - 0.5) * 0.06, f: 7 + R() * 6, sp: 0.5 + R() * 0.5, ph: R() * TAU, a: 0.25 + R() * 0.25 })) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, cx = w / 2, y0 = h * 0.88;
-        bgLinear(ctx, w, h, [[0, P.dark], [0.6, P.deep], [1, mix(P.deep, P.p2, 0.35)]]);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.warm, cx, y0, 22 * s, 0.6 + 0.1 * Math.sin(t * 1.7));
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        for (const q of st.w) {
-          const path = () => { ctx.beginPath(); for (let i = 0; i <= 60; i++) { const u = i / 60, y = y0 - u * h * 0.82, A = (0.004 + 0.16 * u * u) * w; const x = cx + q.off * w * u + A * Math.sin(u * q.f - t * q.sp + q.ph) + A * 0.4 * Math.sin(u * q.f * 1.9 + t * 0.3); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } };
-          path(); ctx.strokeStyle = cs(P.light, q.a * 0.25); ctx.lineWidth = 12 * s; ctx.stroke();
-          path(); ctx.strokeStyle = cs(P.pale, q.a); ctx.lineWidth = 1.4 * s; ctx.stroke();
-        }
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = cs(P.pale, 0.5); ctx.fillRect(cx - 1 * s, y0, 2 * s, h - y0);
-      }
-    },
-    /* 15. Morning Clouds (v2.82) */
+    /* 15. Morning Clouds — [v3.88 by Pickle] 유지: 아침 안개 구름이 화면 전체를 가로질러 흐르는 부드러운 빛 */
     {
       init(P, R){ return { c: Array.from({ length: 6 }, (_, k) => ({ x: R(), y: 0.15 + k * 0.13 + R() * 0.04, sp: 0.004 + R() * 0.006, sz: 0.7 + R() * 0.6, p: Array.from({ length: 7 }, () => [(R() - 0.5) * 1.6, (R() - 0.5) * 0.5, 0.6 + R() * 0.6]) })) }; },
       draw(ctx, w, h, t, dt, P, st){
@@ -4039,119 +3799,181 @@ const NPV = (() => {
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 16. Floating Lanterns (v2.82) */
+    /* [v3.88 by Pickle] NEW 6. Aurora Veil (오로라 커튼) — 화면 전체를 가로지르는 다층 오로라 빛줄기(4겹)가 천천히 숨 쉬듯 일렁이며 퍼지는 배경. 위층은 하늘색·청록, 아래층은 곡 팔레트(p1·warm·gold)로 이어지고, 기둥 하나하나의 밝기가 물결치며 반짝인다. */
     {
-      init(P, R){ return { l: Array.from({ length: 22 }, () => ({ x: R(), y: R() * 1.1, z: 0.35 + R() * 0.65, ph: R() * TAU })).sort((a, b) => a.z - b.z) }; },
+      init(P, R){
+        return {
+          l: [0, 1, 2, 3].map(k => ({
+            base: 0.3 + k * 0.155,             // 커튼 아랫변(화면 높이 비) — 4겹이 화면 위(0.13)에서 아래(0.82)까지 겹친다
+            len: 0.5 - k * 0.045,              // 커튼 높이(화면 높이 비)
+            amp: 0.04 + R() * 0.028,           // 커튼이 물결치는 진폭
+            f1: 0.7 + R() * 0.9, f2: 1.8 + R() * 1.4,
+            p1: R() * TAU, p2: R() * TAU,
+            sp: 0.06 + R() * 0.06,             // 빛줄기가 흐르는 속도(느리게)
+            sh: 0.5 + R() * 0.5,               // 빛가닥 반짝임 속도
+            col: k
+          })),
+          puffs: Array.from({ length: 5 }, () => ({ x: 0.5 + (R() - 0.5) * 0.7, y: 0.24 + R() * 0.5, r: 0.34 + R() * 0.28, ph: R() * TAU, sp: 0.03 + R() * 0.04 }))
+        };
+      },
       draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360;
-        bgLinear(ctx, w, h, [[0, P.dark], [0.7, P.deep], [1, mix(P.deep, P.warm, 0.25)]]);
-        for (const L of st.l) {
-          L.y -= dt * 0.016 * (0.4 + L.z); L.x += dt * 0.006 * Math.sin(t * 0.4 + L.ph);
-          if (L.y < -0.08) { L.y += 1.2; L.x = (L.x + 0.37) % 1; }
-          const x = L.x * w, y = L.y * h, lw = 8 * L.z * s, lh = 11 * L.z * s, fl = 0.85 + 0.15 * Math.sin(t * 2.1 + L.ph);
-          ctx.globalCompositeOperation = 'lighter';
-          glow(ctx, P.warm, x, y, 26 * L.z * s, 0.22 * fl);
-          ctx.globalCompositeOperation = 'source-over';
-          const g = ctx.createLinearGradient(0, y - lh, 0, y + lh);
-          g.addColorStop(0, cs(P.warm, 0.55 * L.z + 0.2)); g.addColorStop(1, cs(mix(P.gold, [255, 255, 255], 0.4), (0.6 * L.z + 0.3) * fl));
-          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, lw, lh, 0, 0, TAU); ctx.fill();
-        }
-      }
-    },
-    /* 17. Moonlit Sea (v2.83: the sea fades softly from the sky; the moon's path is soft light, not dashes) */
-    {
-      init(P, R){ return { st: Array.from({ length: 40 }, () => [R(), R() * 0.5, R() * TAU]), sp: Array.from({ length: 16 }, () => [R(), R(), R() * TAU, 0.6 + R() * 0.8]) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360, hz = h * 0.58, cx = w / 2, my = h * 0.26;
-        bgLinear(ctx, w, h, [[0, P.dark], [0.42, mix(P.deep, P.p2, 0.42)], [0.62, mix(P.deep, P.p2, 0.32)], [1, mix(P.dark, P.deep, 0.4)]]);
+        const s = Math.min(w, h) / 360, step = 10 * s, bw = 30 * s;
+        const cols = [mix(P.light, [96, 255, 200], 0.42), mix(P.light, [120, 220, 255], 0.28), mix(P.p1, P.pale, 0.45), mix(P.warm, P.gold, 0.5)];
+        bgLinear(ctx, w, h, [[0, P.dark], [0.5, mix(P.dark, P.deep, 0.7)], [1, mix(P.deep, P.p2, 0.35)]]);
         ctx.globalCompositeOperation = 'lighter';
-        for (const q of st.st) { ctx.fillStyle = cs(P.pale, 0.2 + 0.25 * Math.sin(t * 0.7 + q[2])); ctx.beginPath(); ctx.arc(q[0] * w, q[1] * hz, 0.8 * s, 0, TAU); ctx.fill(); }
-        glow(ctx, P.light, cx, my, 140 * s, 0.22);
-        const lb = blob(P.light), pb = blob(P.pale);
-        ctx.globalAlpha = 0.1; ctx.drawImage(lb, -w * 0.25, hz - h * 0.07, w * 1.5, h * 0.14);
-        for (let j = 0; j < 20; j++) {
-          const u = j / 19, y = hz + u * h * 0.4, rw = (16 + 58 * u) * s * (0.85 + 0.15 * Math.sin(t * 0.6 + j * 0.8)), rh = (6 + 7 * u) * s;
-          const x = cx + 5 * s * Math.sin(t * 0.5 + j * 1.3);
-          ctx.globalAlpha = 0.2 * (1 - u * 0.75) * (0.6 + 0.4 * Math.sin(t * 0.8 + j * 1.1));
-          ctx.drawImage(pb, x - rw, y - rh, rw * 2, rh * 2);
+        for (const pf of st.puffs) {
+          const x = w * (pf.x + 0.16 * Math.sin(t * pf.sp + pf.ph)), y = h * (pf.y + 0.05 * Math.cos(t * pf.sp * 0.8 + pf.ph));
+          glow(ctx, cols[1], x, y, w * pf.r, 0.07 + 0.03 * Math.sin(t * 0.21 + pf.ph));
         }
-        for (const q of st.sp) {
-          const u = (q[0] + t * 0.01 * q[3]) % 1, y = hz + u * h * 0.38, x = cx + (q[1] - 0.5) * (30 + 110 * u) * s;
-          glow(ctx, P.pale, x, y, 5 * s, 0.35 * (0.5 + 0.5 * Math.sin(t * q[3] + q[2])) * (1 - u * 0.6));
+        for (const L of st.l) {
+          const spr = beamSprite(cols[L.col]);
+          for (let x = -bw; x <= w + bw; x += step) {
+            const u = x / w;
+            const yb = h * (L.base + L.amp * Math.sin(u * L.f1 * TAU + t * L.sp + L.p1) + L.amp * 0.45 * Math.sin(u * L.f2 * TAU - t * L.sp * 1.6 + L.p2));
+            const len = h * L.len * (0.82 + 0.18 * Math.sin(u * 5.2 + t * 0.45 + L.p2));
+            const breathe = 0.5 + 0.5 * Math.sin(u * 3.1 - t * 0.32 + L.p1);
+            const a = (0.055 + 0.06 * breathe) * (0.7 + 0.3 * Math.sin(u * 21 + t * L.sh * 2.1 + L.p1)) * (0.75 + 0.25 * Math.sin(t * 0.17 + L.col));
+            if (a <= 0.004) continue;
+            ctx.globalAlpha = cl(a);
+            ctx.save(); ctx.translate(x, yb); ctx.scale(1, -1); ctx.drawImage(spr, -bw / 2, 0, bw, len); ctx.restore();
+          }
         }
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = cs(mix(P.pale, [255, 255, 255], 0.5), 0.92); ctx.beginPath(); ctx.arc(cx, my, 22 * s, 0, TAU); ctx.fill();
       }
     },
-    /* 18. Dandelion Seeds (v2.84) */
+    /* [v3.88 by Pickle] NEW 7. Silk Ribbons (실크 빛 결) — 대각선과 유기적 곡선으로 화면을 가로지르는 반투명 실크 리본 6겹이 서로 교차하며 느리게 빛나는 배경. 넓고 흐린 결 + 중간 결 + 가로 방향으로 출렁이는 광택선(그라디언트)으로 비단의 광을 낸다. */
     {
-      init(P, R){ return { d: Array.from({ length: 30 }, () => ({ x: R(), y: R(), z: 0.35 + R() * 0.65, rot: R() * TAU, rs: (R() - 0.5) * 0.4, ph: R() * TAU })).sort((a, b) => a.z - b.z) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360;
-        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.35)], [0.7, P.deep], [1, mix(P.deep, P.warm, 0.3)]]);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.gold, w * 0.25, h * 0.85, 190 * s, 0.22 + 0.04 * Math.sin(t * 0.3));
-        ctx.lineCap = 'round';
-        for (const d of st.d) {
-          d.y -= dt * 0.014 * (0.4 + d.z); d.x += dt * (0.01 + 0.012 * Math.sin(t * 0.35 + d.ph)) * d.z; d.rot += dt * d.rs;
-          if (d.y < -0.08) { d.y += 1.16; d.x = (d.x + 0.53) % 1; }
-          if (d.x > 1.08) d.x -= 1.16;
-          const x = d.x * w, y = d.y * h, L = 13 * d.z * s, a = 0.35 + 0.5 * d.z, rot = d.rot + 0.25 * Math.sin(t * 0.6 + d.ph);
-          glow(ctx, P.pale, x, y, L * 1.6, 0.08 * d.z);
-          ctx.strokeStyle = cs(P.pale, a * 0.55); ctx.lineWidth = 0.7 * s;
-          ctx.beginPath();
-          for (let k = 0; k < 12; k++) { const an = rot - Math.PI / 2 + (k - 5.5) * 0.24; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(an) * L, y + Math.sin(an) * L); }
-          ctx.stroke();
-          ctx.strokeStyle = cs(P.light, a * 0.6); ctx.lineWidth = 0.9 * s;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(rot + Math.PI / 2) * L * 0.9, y + Math.sin(rot + Math.PI / 2) * L * 0.9); ctx.stroke();
-          ctx.fillStyle = cs(P.gold, a); ctx.beginPath(); ctx.arc(x + Math.cos(rot + Math.PI / 2) * L * 0.9, y + Math.sin(rot + Math.PI / 2) * L * 0.9, 1.3 * s * d.z, 0, TAU); ctx.fill();
-        }
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    },
-    /* 19. Tree of Life (v2.82) */
-    {
-      init(P, R){ return { r: Array.from({ length: 512 }, () => R()) }; },
-      draw(ctx, w, h, t, dt, P, st){
-        const s = Math.min(w, h) / 360;
-        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.4), P.deep, P.dark, 0.5, 0.35, Math.max(w, h) * 0.8);
-        ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.light, w * 0.5, h * 0.4, 200 * s, 0.12);
-        ctx.lineCap = 'round';
-        const leaves = [];
-        const br = (x, y, len, an, d, id) => {
-          const sway = 0.035 * (9 - d) * Math.sin(t * 0.6 + d * 0.5 + id * 0.01);
-          const a2 = an + sway, x2 = x + Math.cos(a2) * len, y2 = y + Math.sin(a2) * len;
-          ctx.strokeStyle = cs(P.light, 0.22 + 0.06 * d); ctx.lineWidth = Math.max(0.6, (8 - d) * 1.1) * s;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-          if (d >= 7) { leaves.push([x2, y2, id]); return; }
-          const q = st.r[id % 512];
-          br(x2, y2, len * (0.68 + 0.1 * q), a2 - 0.36 - 0.12 * q, d + 1, id * 2 + 1);
-          br(x2, y2, len * (0.72 - 0.1 * q), a2 + 0.34 + 0.12 * st.r[(id + 7) % 512], d + 1, id * 2 + 2);
+      init(P, R){
+        return {
+          r: Array.from({ length: 6 }, (_, k) => ({
+            y0: 0.12 + k * 0.152,                          // 화면 위·아래를 고르게 덮는 시작 높이
+            slope: (k % 2 ? 1 : -1) * (0.09 + R() * 0.15), // +, - 대각선이 서로 교차
+            a1: 0.045 + R() * 0.04, a2: 0.018 + R() * 0.02,
+            f1: 0.8 + R() * 0.6, f2: 1.7 + R() * 1.1,
+            p1: R() * TAU, p2: R() * TAU,
+            sp: (0.1 + R() * 0.08) * (R() < 0.5 ? 1 : -1),
+            ph: R() * TAU,
+            c: [P.light, P.pale, P.warm, P.p1, P.gold, P.light][k]
+          }))
         };
-        br(w / 2, h * 0.96, h * 0.21, -Math.PI / 2, 0, 0);
-        for (const L of leaves) { const q = st.r[L[2] % 512]; glow(ctx, q < 0.5 ? P.gold : P.warm, L[0], L[1], 9 * s, 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.8 + q * 20))); }
+      },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360, seg = 22;
+        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.32)], [0.5, P.deep], [1, P.dark]]);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, P.p1, w * (0.5 + 0.25 * Math.sin(t * 0.05)), h * (0.44 + 0.1 * Math.cos(t * 0.04)), Math.max(w, h) * 0.55, 0.12);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const b of st.r) {
+          const path = () => {
+            ctx.beginPath();
+            for (let i = 0; i <= seg; i++) {
+              const u = i / seg, x = -0.08 * w + u * 1.16 * w;
+              const y = h * (b.y0 + b.slope * (u - 0.5)) + h * (b.a1 * Math.sin(u * b.f1 * TAU + t * b.sp + b.p1) + b.a2 * Math.sin(u * b.f2 * TAU - t * b.sp * 0.7 + b.p2));
+              if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+            }
+          };
+          const sheen = ctx.createLinearGradient(0, 0, w, 0);
+          for (let j = 0; j <= 6; j++) {
+            const u = j / 6, g = 0.5 + 0.5 * Math.sin(u * 7.5 - t * 0.5 + b.ph);
+            sheen.addColorStop(u, cs(b.c, 0.05 + 0.3 * g * g));
+          }
+          path(); ctx.strokeStyle = cs(b.c, 0.032); ctx.lineWidth = 44 * s; ctx.stroke();
+          path(); ctx.strokeStyle = cs(b.c, 0.07); ctx.lineWidth = 17 * s; ctx.stroke();
+          path(); ctx.strokeStyle = sheen; ctx.lineWidth = 3.2 * s; ctx.stroke();
+          path(); ctx.strokeStyle = cs(mix(b.c, [255, 255, 255], 0.5), 0.07); ctx.lineWidth = 1.1 * s; ctx.stroke();
+        }
         ctx.globalCompositeOperation = 'source-over';
       }
     },
-    /* 20. Wheat Field (v2.82) */
+    /* [v3.88 by Pickle] NEW 8. Starlight Drift (별빛 안개) — 화면 전체에 미세한 별빛 170개와 큰 성운 안개 4겹이 깊이를 두고 천천히 유영하는 딥 스페이스 배경. 가까운 별은 느리게 위로 흐르며 반짝이고, 먼 성운은 아주 느린 주기로 떠다닌다. */
     {
-      init(P, R){ return { k: Array.from({ length: 70 }, () => ({ x: R(), hh: 0.22 + R() * 0.28, z: 0.4 + R() * 0.6 })).sort((a, b) => a.z - b.z) }; },
+      init(P, R){
+        return {
+          s: Array.from({ length: 170 }, () => ({ x: R(), y: R(), z: 0.2 + R() * 0.8, ph: R() * TAU, tw: 0.5 + R() * 1.5, c: R() < 0.18 ? P.warm : R() < 0.55 ? P.pale : [255, 255, 255] })),
+          n: Array.from({ length: 4 }, (_, k) => ({ cx: 0.28 + R() * 0.44, cy: 0.26 + R() * 0.46, mx: 0.22 + R() * 0.16, my: 0.14 + R() * 0.14, fx: 0.035 + R() * 0.03, fy: 0.03 + R() * 0.025, px: R() * TAU, py: R() * TAU, r: 0.42 + R() * 0.3, c: [P.p1, P.light, mix(P.p1, P.warm, 0.35), P.p2][k] }))
+        };
+      },
       draw(ctx, w, h, t, dt, P, st){
         const s = Math.min(w, h) / 360;
-        bgLinear(ctx, w, h, [[0, P.deep], [0.55, mix(P.p1, P.warm, 0.5)], [0.8, mix(P.warm, P.gold, 0.5)], [1, mix(P.deep, P.dark, 0.5)]]);
+        bgRadial(ctx, w, h, mix(P.deep, P.p2, 0.42), mix(P.deep, P.dark, 0.55), P.dark, 0.5, 0.45, Math.max(w, h) * 0.85);
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, P.gold, w * 0.35, h * 0.62, 150 * s, 0.4);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.lineCap = 'round';
-        for (const k of st.k) {
-          const bx = k.x * w, by = h + 4 * s, H = k.hh * h * k.z, wind = (10 * Math.sin(t * 0.8 - k.x * 4) + 4 * Math.sin(t * 1.7 + k.x * 9)) * s * k.z;
-          const tx = bx + wind, ty = by - H, c = mix(P.dark, P.gold, 0.35 + 0.55 * k.z);
-          ctx.strokeStyle = cs(c, 0.75); ctx.lineWidth = 1.3 * s * k.z;
-          ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + wind * 0.2, by - H * 0.55, tx, ty); ctx.stroke();
-          ctx.fillStyle = cs(c, 0.9); ctx.beginPath(); ctx.ellipse(tx, ty - 5 * s * k.z, 2.2 * s * k.z, 7 * s * k.z, Math.atan2(wind, H) * 0.8, 0, TAU); ctx.fill();
+        for (const n of st.n) {
+          const x = w * (n.cx + n.mx * Math.sin(t * n.fx + n.px)), y = h * (n.cy + n.my * Math.cos(t * n.fy + n.py));
+          glow(ctx, n.c, x, y, w * n.r, 0.12 + 0.04 * Math.sin(t * 0.18 + n.px));
         }
+        for (const p of st.s) {
+          p.x += dt * 0.0035 * p.z * (0.6 + 0.4 * Math.sin(t * 0.07 + p.ph));
+          p.y -= dt * 0.0045 * p.z;
+          if (p.y < -0.03) { p.y += 1.06; p.x = (p.x + 0.37) % 1; }
+          if (p.x > 1.03) p.x -= 1.06; else if (p.x < -0.03) p.x += 1.06;
+          const x = p.x * w, y = p.y * h, r = (0.45 + 1.15 * p.z) * s;
+          const a = (0.22 + 0.72 * p.z) * (0.55 + 0.45 * Math.sin(t * p.tw + p.ph));
+          if (p.z > 0.72) glow(ctx, p.c, x, y, r * 4.2, a * 0.22);
+          ctx.fillStyle = cs(p.c, cl(a)); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+    /* [v3.88 by Pickle] NEW 9. Water Ripples (잔잔한 수면 파동) — 화면 여러 지점(위·아래·좌·우)에서 잔잔한 물결 동심원이 은은하게 번졌다가 사라지는 명상적 배경. (구버전 Still Waters를 대체) */
+    {
+      init(P, R){ return { R, rings: [], next: 0 }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360;
+        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.34)], [0.5, P.deep], [1, mix(P.dark, P.deep, 0.45)]]);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, P.p1, w * (0.5 + 0.3 * Math.sin(t * 0.05)), h * (0.46 + 0.14 * Math.cos(t * 0.04)), 260 * s, 0.15 + 0.03 * Math.sin(t * 0.3));
+        glow(ctx, P.warm, w * (0.3 + 0.2 * Math.cos(t * 0.045 + 1)), h * 0.72, 170 * s, 0.07);
+        glow(ctx, P.light, w * (0.72 + 0.18 * Math.sin(t * 0.04 + 2)), h * 0.24, 150 * s, 0.06);
+        const R = st.R;
+        if (t >= st.next) {
+          st.rings.push({ x: 0.06 + R() * 0.88, y: 0.12 + R() * 0.8, t0: t, life: 3.4 + R() * 1.8, max: 70 + R() * 90, sy: 0.5 + R() * 0.35, c: R() < 0.3 ? P.warm : R() < 0.65 ? P.pale : P.light });
+          st.next = t + 0.28 + R() * 0.62;
+          if (st.rings.length > 14) st.rings.shift();
+        }
+        st.rings = st.rings.filter(r => t - r.t0 < r.life && t >= r.t0);
+        for (const r of st.rings) {
+          const p = (t - r.t0) / r.life, ease = 1 - Math.pow(1 - p, 1.8), x = r.x * w, y = r.y * h;
+          if (p < 0.14) glow(ctx, P.pale, x, y, 12 * s, 0.5 * (1 - p / 0.14));
+          for (let q = 0; q < 3; q++) {
+            const rr = (ease * r.max - q * 11) * s;
+            if (rr <= 0) continue;
+            ctx.strokeStyle = cs(q ? r.c : P.pale, 0.4 * (1 - p) * (1 - q * 0.3));
+            ctx.lineWidth = (q ? 1.1 : 1.5) * s * (0.7 + 0.3 * (1 - p));
+            ctx.beginPath(); ctx.ellipse(x, y, rr, rr * r.sy, 0, 0, TAU); ctx.stroke();
+          }
+          if (p < 0.6) {
+            const rr2 = ease * r.max * 0.55 * s;
+            ctx.strokeStyle = cs(P.light, 0.16 * (1 - p / 0.6)); ctx.lineWidth = 1 * s;
+            ctx.beginPath(); ctx.ellipse(x, y, rr2, rr2 * r.sy, 0, 0, TAU); ctx.stroke();
+          }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+    /* [v3.88 by Pickle] NEW 10. Amber Embers (피어오르는 빛가루) — 아래쪽에서 따뜻한 미세 빛가루 90개가 아지랑이처럼 천천히 흩어지며 위로 피어오르다 사라지는 배경. 아래 1/3에서 가장 밝고 위로 갈수록 흐려진다. */
+    {
+      init(P, R){ return { e: Array.from({ length: 90 }, () => ({ x: R(), y: R(), z: 0.2 + R() * 0.8, ph: R() * TAU, sw: 0.5 + R() * 1.2, sp: 0.55 + R() * 0.9, w: 0.6 + R() * 0.8, c: R() < 0.4 ? P.gold : R() < 0.72 ? P.warm : P.pale })) }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360;
+        bgLinear(ctx, w, h, [[0, P.dark], [0.55, P.deep], [1, mix(P.deep, P.warm, 0.22)]]);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, P.warm, w * 0.5, h * 1.08, w * 0.85, 0.16 + 0.03 * Math.sin(t * 0.35));
+        glow(ctx, P.gold, w * 0.32, h * 1.02, w * 0.34, 0.1 + 0.03 * Math.sin(t * 0.5 + 1));
+        glow(ctx, P.p1, w * 0.7, h * 0.12, w * 0.4, 0.06);
+        for (const e of st.e) {
+          e.y -= dt * 0.02 * e.sp * (0.35 + e.z);
+          e.x += dt * (0.006 * Math.sin(t * 0.4 + e.ph) + 0.012 * Math.sin(t * 0.23 + e.ph * 2)) * e.z;
+          if (e.y < -0.05) { e.y += 1.1; e.x = (e.x + 0.41) % 1; }
+          if (e.x > 1.05) e.x -= 1.1; else if (e.x < -0.05) e.x += 1.1;
+          const prog = cl((1.05 - e.y) / 1.1), env = Math.sin(Math.PI * Math.pow(prog, 0.72)), fl = 0.65 + 0.35 * Math.sin(t * (1.2 + e.w) + e.ph);
+          const a = env * (0.25 + 0.6 * e.z) * fl;
+          if (a <= 0.01) continue;
+          const x = e.x * w + 10 * s * e.z * Math.sin(t * e.sw + e.ph), y = e.y * h, r = (0.7 + 1.9 * e.z) * s;
+          if (e.z > 0.5) glow(ctx, e.c, x, y, r * 6.5, a * 0.34);
+          ctx.fillStyle = cs(mix(e.c, [255, 255, 255], 0.35 * e.z), cl(a)); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
       }
     }
   ];
@@ -4205,6 +4027,8 @@ const NPV = (() => {
   function start(){ if (V.raf) return; if (!should()) return; V.prev = performance.now(); V.raf = requestAnimationFrame(frame); }
   function stop(){ if (V.raf) cancelAnimationFrame(V.raf); V.raf = 0; }
   function choose(i, smooth){
+    /* [v3.88 by Pickle] 테마가 20종 → 10종으로 줄어도 안전하도록: 인덱스가 범위를 벗어나면 모듈로로 감싸 TH/NAMES 밖을 가리키지 않게 한다. (앱은 테마 인덱스를 localStorage에 저장하지 않고 track()에서 TH.length 기준 무작위, next()에서 `% TH.length`로만 고르지만, 어떤 호출 경로로도 깨지지 않게 방어.) */
+    i = ((Math.round(i) || 0) % TH.length + TH.length) % TH.length;
     resize();
     if (smooth && V.w && snapshot()) V.mix = 1; else V.mix = 0;
     V.theme = i; V.last = i; initTheme(i);
