@@ -601,13 +601,23 @@ background:linear-gradient(120deg,rgba(36,30,96,.9),rgba(66,34,120,.9));-webkit-
 .mi-bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#ffb385,#d6c6ff)}
 /* now playing: full screen, dark purple with glass */
 /* v3.77: while Now Playing is open the page behind it is dark too, so no light strip shows at the bottom (iPhone Safari's see-through bottom bar and home indicator area, Android nav bar) */
-html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--npb,#2a1a66) 45%,#0c0920)}
-#np{position:fixed;inset:0;z-index:45;color:#fff;background:#120d2e;overflow:hidden;--npa:#6b4ce6;--npb:#2a1a66}
-#np .np-bg{position:absolute;inset:-25%;background:radial-gradient(55% 45% at 22% 18%,color-mix(in srgb,var(--npa) 62%,transparent),transparent 70%),radial-gradient(50% 40% at 88% 30%,rgba(194,84,31,.42),transparent 70%),radial-gradient(70% 55% at 50% 100%,color-mix(in srgb,var(--npb) 90%,transparent),transparent 72%),linear-gradient(165deg,#1d1850 0%,#130e33 55%,#0c0920 100%);transition:background .6s}
+/* [v3.83 by Pickle] Now Playing 화면 하단 단색 보라 띠 잘림 완전 수정 (brief는 v3.76이었으나 업스트림이 v3.77~v3.82까지 진행돼 v3.83으로 번호를 이어감).
+   원인: 화면 맨 아래 약 60pt는 웹 뷰포트 밖(또는 root 캔버스)이라 #np/.np-bg 그라데이션이 닿지 못하고, 그 영역은 iOS/Android가 root 배경색(html.npon = color-mix(in srgb, var(--npb) 45%, #0c0920) 단색)으로 채운다.
+   (IMG_1543 픽셀 확인: 띠 색 (38,25,78) = 이 곡 --npb #4b2a8c의 mix (40,24,81)과 일치 → 그라데이션이 잘린 게 아니라 root 단색이 보인 것)
+   해결: 그라데이션(.np-bg)의 아래쪽을 root 배경색과 똑같은 단색으로 끝나게 한다. 그러면 화면 밖 단색 띠가 그라데이션의 자연스러운 아래 끝과 이어져 이음매가 사라진다. 아이폰·아이패드(세로/가로)·안드로이드 Chrome/PWA 공통.
+   - html.npon(, body): root 배경색을 그라데이션 하단 색과 같은 color-mix(--npb 45%, #0c0920)으로 맞추고 overscroll-behavior:none으로 당겨 스크롤 차단
+   - #np: 배경색도 같은 값으로 두어 #np 박스와 .np-bg 사이에 틈이 나도 같은 색만 보이게 함
+   - .np-bg: position:absolute;inset:-25% → position:fixed;inset:0 (fixed는 #np의 overflow:hidden에 잘리지 않고 뷰포트 전체를 기준으로 그려지므로 100dvh/100lvh 전환에도 안전). 그라데이션은 180deg 세로 방향으로 바꿔 좌우 색 차이를 없앴고, 하단 110px(약 60pt 띠 + 여유)는 color-mix(--npb 45%, #0c0920) 단색으로 채웠다. 아래쪽 보라 글로우(radial)는 50% 100% → 50% 58%, 75% 36%로 올려 100%에 닿기 전에 transparent로 끝나게 함
+   - .np-in은 min(100%,100dvh) 유지: 실제 보이는 화면 안에서 스크롤·하단 safe-area 패딩이 동작하고, iPad 미디어쿼리의 #np .np-in(max-width만 지정)도 그대로 유지됨 */
+html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--npb,#2a1a66) 45%,#0c0920);overscroll-behavior:none}
+#np{position:fixed;inset:0;z-index:45;color:#fff;background:#120d2e;background:color-mix(in srgb,var(--npb,#2a1a66) 45%,#0c0920);overflow:hidden;--npa:#6b4ce6;--npb:#2a1a66}
+#np .np-bg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 45% at 22% 18%,color-mix(in srgb,var(--npa) 62%,transparent),transparent 70%),radial-gradient(50% 40% at 88% 30%,rgba(194,84,31,.42),transparent 70%),radial-gradient(75% 36% at 50% 58%,color-mix(in srgb,var(--npb) 88%,transparent),transparent 72%),linear-gradient(180deg,#1d1850 0%,#130e33 42%,color-mix(in srgb,var(--npb,#2a1a66) 45%,#0c0920) calc(100% - 110px),color-mix(in srgb,var(--npb,#2a1a66) 45%,#0c0920) 100%);background-color:#0c0920;transition:background .6s}
 /* v3.80: the real cause of the band at the bottom. On iPhone (Safari and the home-screen app) a fixed layer with inset:0 is sized to the layout viewport, which can stop above the real bottom of the screen (the strip by the home indicator / Safari's see-through bottom bar). The page behind then shows there as a flat band. Now Playing is now as tall as the whole screen (100lvh), so its own gradient reaches the very bottom; its content stays in the visible area (100dvh). */
-#np{bottom:auto;height:100%;height:max(100%,100lvh)}
+/* [v3.83 by Pickle] #np 높이 폴백 순서 보강: 100vh → 100dvh → 100% → max(100%,100lvh). 어느 브라우저든 결국 가장 큰 뷰포트(lvh)까지 덮고, dvh/lvh를 모르는 구형에서도 100vh/100%로 동작 (아이패드 가로·안드로이드 주소창 전환 포함) */
+#np{bottom:auto;height:100vh;height:100dvh;height:100%;height:max(100%,100lvh)}
 /* v3.79: no blur filter on the Now Playing background. On iPhone a blur on this oversized layer was drawn in tiles, so with bright cover colours the area behind the controls showed as a separate box. The gradients are soft already, so the look stays the same and every song blends from top to bottom. */
-#np .np-in{position:relative;height:100%;height:min(100%,100dvh);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+/* [v3.83 by Pickle] .np-in 높이 폴백 순서: 100% → 100vh → min(100%,100dvh) + max-height:100%. 내부 스크롤과 하단 safe-area 패딩은 실제 보이는 화면(dvh) 안에서 유지되고, #np(100lvh)보다 커지지 않는다 */
+#np .np-in{position:relative;height:100%;height:100vh;height:min(100%,100dvh);max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .np-top{flex:none;display:flex;align-items:center;gap:10px;min-height:54px}
 .np-ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .np-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -684,7 +694,7 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .np-next .pof{color:#7fe0a6}
 .np-next .n{flex:none;width:18px;font:800 12px/1 var(--hfont);opacity:.5;text-align:right}
 @media (min-width:760px) and (min-height:560px) and (orientation:landscape){
-  #np .np-in{max-width:1040px}
+  #np .np-in{max-width:1040px} /* [v3.83 by Pickle] iPad 가로: max-width만 지정하고 높이(min(100%,100dvh))·max-height:100%·스크롤·하단 safe-area 패딩은 기본 #np .np-in 규칙을 그대로 유지 */
   .np-main{flex-direction:row;align-items:center;gap:56px}
   .np-art{flex:none;width:min(40vw,62vh,460px);margin:0}
   .np-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px}
@@ -693,6 +703,7 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .np-side{display:flex;flex-direction:column;gap:clamp(12px,2.6vh,22px)}
 </style>
 <meta name="robots" content="noindex, nofollow">
+<!-- [v3.83 by Pickle] theme-color: 평소 #20367e(홈 상단 색)이고, Now Playing(#np)이 열리면 npBack()/npMeta()가 그 곡의 그라데이션 하단 색(npBase: color-mix(--npb 45%, #0c0920)과 같은 공식)으로 바꿨다가 닫을 때 되돌린다. iOS Safari/PWA·아이패드·안드로이드 Chrome/PWA의 상·하단 크롬 색이 Now Playing 그라데이션과 이어지게 하기 위함 -->
 <meta name="theme-color" content="#20367e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -719,7 +730,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
     <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화 (version shown from the VERSION file) -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.82</span></p>
+    <!-- [v3.83 by Pickle] Now Playing 하단 단색 띠 잘림 수정(그라데이션 하단=root 배경색 단색으로 마감, .np-bg fixed inset:0, #np 100vh→100dvh→100%→max(100%,100lvh), .np-in min(100%,100dvh)+max-height:100%, html.npon overscroll-behavior:none, theme-color 곡별 npBase): 앱 버전 표시 v3.83 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.83</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -4279,6 +4291,7 @@ function npUI(r, playing){
   const a = artOf(r.id);
   np.style.setProperty('--npa', a[0]); np.style.setProperty('--npb', a[1]);
   document.documentElement.style.setProperty('--npb', a[1]); // v3.79: the page colour below Now Playing follows the song's colour
+  npMeta(a[1]); /* [v3.83 by Pickle] 곡이 바뀌면 theme-color도 그 곡의 그라데이션 하단 색(npBase(a[1]))으로 갱신 — Now Playing이 열려 있을 때만(npMeta 안에서 npon 확인) */
   NPV.track(r.id, a[0], a[1]);
   $('npFromL').textContent = AP.plId ? 'Playing from playlist' : 'Playing from';
   $('npFrom').textContent = AP.from === 'Audio' ? 'All recordings' : AP.from;
@@ -4359,10 +4372,29 @@ function npClose(fromBack){
   clearSheet(); np.classList.add('hidden'); npBack(false); NPV.stop(); apUI();
 }
 // v3.77: dark page and browser bar colour behind Now Playing; the home colour comes back when it closes
+/* [v3.83 by Pickle] Now Playing 종료/곡 변경 때 theme-color를 그 곡의 그라데이션 하단 색으로 맞춤 (아이폰·아이패드 Safari/PWA, 안드로이드 Chrome/PWA 공통).
+   - npBase(hex): CSS의 color-mix(in srgb, var(--npb) 45%, #0c0920)과 똑같은 공식(0.45*npb + 0.55*(12,9,32))을 JS로 계산해 #rrggbb로 반환. color-mix를 지원하지 않는 구형에서도 같은 색을 명시적으로 준다.
+   - npMeta(hex): Now Playing이 열려(html.npon) 있을 때만 theme-color meta 값을 npBase(hex)로 바꾼다. 곡마다 --npb가 달라서 npUI()에서 곡이 바뀔 때도 호출한다.
+   - npBack(true)는 npUI()보다 먼저 불리므로 현재 곡(apCur)의 팔레트 artOf(id)[1]로 색을 정하고, 이어 부르는 npUI()가 같은 색으로 한 번 더 맞춘다. */
+function npBase(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return '#1a1040';
+  const n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  const M = (x, y) => Math.round(.45 * x + .55 * y);
+  return '#' + [M(r, 12), M(g, 9), M(b, 32)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function npMeta(hex){
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m && document.documentElement.classList.contains('npon')) m.content = npBase(hex);
+}
 function npBack(on){
   document.documentElement.classList.toggle('npon', on);
   let m = document.querySelector('meta[name="theme-color"]');
-  if (on) { if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; m.dataset.np = '1'; document.head.appendChild(m); } if (!m.dataset.home) m.dataset.home = m.content || ''; m.content = '#1a1240'; }
+  if (on) {
+    if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; m.dataset.np = '1'; document.head.appendChild(m); }
+    if (!m.dataset.home) m.dataset.home = m.content || '';
+    const cur = apCur();
+    m.content = npBase(cur ? artOf(cur.id)[1] : document.documentElement.style.getPropertyValue('--npb'));
+  }
   else if (m) { if (m.dataset.np) m.remove(); else m.content = m.dataset.home || m.content; }
 }
 $('miOpen').onclick = () => npOpen();

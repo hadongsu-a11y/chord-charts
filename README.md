@@ -32,4 +32,4 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-21 09:03 UTC, app version v3.82, cache version `3.82-7999a29825`.
+Build 2026-12-21 10:10 UTC, app version v3.83 (by Pickle: seamless Now Playing bottom band — [v3.83 by Pickle] Now Playing 하단 단색 띠 잘림 수정: 그라데이션 하단을 root 배경색(color-mix(--npb 45%, #0c0920))과 같은 단색으로 마감, .np-bg fixed inset:0·180deg·하단 110px 단색, #np 100vh→100dvh→100%→max(100%,100lvh), .np-in min(100%,100dvh)+max-height:100%, html.npon overscroll-behavior:none, theme-color 곡별 npBase — 아이폰·아이패드·안드로이드 공통), cache version `3.83-e7ee7079aa`.
