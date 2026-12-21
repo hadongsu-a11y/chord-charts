@@ -683,6 +683,15 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .np-tag svg .fillc{fill:currentColor;stroke:none}
 .np-tag.on{background:rgba(127,224,166,.16);border-color:rgba(127,224,166,.42);color:#c9f6da}
 .np-tag.ld{border-color:rgba(255,179,133,.5);color:#ffd9bd}
+/* [v3.92 by Pickle] 총 재생수 알약(pill) — Now Playing의 Chord chart·Save offline와 같은 .np-tag 디자인을 그대로 쓰고, 표시 전용이라 클릭되지 않는다(.pc). 숫자는 tabular-nums로 자리 흔들림 없이, 글자는 알약 안에서 줄바꿈되지 않게 한다. */
+.np-tag{white-space:nowrap}
+.np-tag.pc{pointer-events:none;-webkit-user-select:none;user-select:none;font-variant-numeric:tabular-nums}
+/* [v3.92 by Pickle] 좁은 아이폰 폭(375~430px)에서 Chord chart / Save offline / 재생수 알약 3개가 한 줄에 들어가도록 간격·패딩·글자를 조금 줄인다. 더 좁으면 .np-tags의 flex-wrap으로 알약 단위로 깔끔하게 줄바꿈된다. */
+@media (max-width:430px){
+  .np-tags{gap:5px}
+  .np-tag{padding:0 10px 0 8px;gap:5px;min-height:34px;font-size:12px}
+  .np-tag svg{width:14px;height:14px}
+}
 .np-seek{margin-top:2px}
 .npr{--v:0%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;padding:0;background:transparent;touch-action:none}
 .npr:focus{outline:none}
@@ -760,7 +769,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.87 by Pickle] Now Playing 비주얼라이저를 전체 화면 은은한 배경(.np-viz, opacity .75, 상하단/가로 페이드 마스크)으로 전환하고 정사각 .np-art와 작은 십자가(.xc)를 제거: 앱 버전 표시 v3.87 갱신 -->
     <!-- [v3.88 by Pickle] Now Playing 배경 비주얼라이저(NPV) 개편 — 전체 화면+상·하단 페이드 비율에 어울리지 않는 사물·장면·중앙 고정형 15종 삭제(Northern Lights, Falling Petals, Kaleidoscope Bloom, Orbit Garden, Mountain Dawn, Galaxy Swirl, Candle Flame, Still Waters, Breathing Rose, Incense Smoke, Floating Lanterns, Moonlit Sea, Dandelion Seeds, Tree of Life, Wheat Field), 전체 화면에 은은히 퍼지는 5종 유지(Gentle Snowfall, Liquid Light, Ocean Caustics, Fireflies, Morning Clouds), 전체 화면 배경용 5종 신설(Aurora Veil, Silk Ribbons, Starlight Drift, Water Ripples, Amber Embers)로 20→10종: 앱 버전 표시 v3.88 갱신 -->
     <!-- [v3.91 by Pickle] Now Playing 전체 화면 배경 비주얼라이저(NPV)에 디자인 시안 3종 이식 추가 — 기존 11종은 그대로 두고 Divine Rays(무대 빛줄기와 성운 먼지), Velvet Nebula(벨벳 성운 파동), Radiant Halo(다층 빛 후광)를 더해 총 14종. projects/배경-디자인-시안/themes.py·vizlib.py의 레이어·팔레트·반지름·알파·빛줄기 각도·두께·입자 수치를 Canvas 2D 스프라이트/레이어로 1:1 이식하고, 숨 쉬듯 느린 애니메이션(빛줄기 스웨이·성운 표류·후광 고리 호흡·먼지 유영)을 넣음: 앱 버전 표시 v3.91 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.91</span></p>
+    <!-- [v3.92 by Pickle] Now Playing(#np)에 곡별 총 재생수 알약(pill) 추가 — Save offline 옆에 같은 .np-tag 디자인으로 표시하고, 코드 차트가 있으면 Chord chart | Save offline | 재생수가 나란히 놓인다. 곡이 끝까지 재생되면(localStorage wtc.plays) +1 누적, 초기화·삭제·수정 UI 없음, 반복 재생 버튼 없음: 앱 버전 표시 v3.92 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.92</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1229,6 +1239,24 @@ try {
 } catch (e) { storeOK = false; }
 if (!Array.isArray(state.favs)) state.favs = []; /* [v3.71 by Pickle] 기존 저장 데이터 호환: favs가 없거나 배열이 아니면 빈 배열로 초기화 */
 function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { storeOK = false; showStoreNote(); } }
+/* [v3.92 by Pickle] 곡별 총 재생수 — localStorage 전용 키(wtc.plays)에 {"[recording id]": count}로 영구 저장한다.
+   - setlists·offline 등 다른 저장 키(state)와 분리되어 있어 setlists 저장/복원으로 덮어써지지 않는다.
+   - 앱 안에 초기화·삭제·수정 UI는 두지 않는다. 곡이 끝까지 재생 완료(ended)될 때만 playInc()가 +1 한다(반복 재생 버튼 없음).
+   - Audio 탭·Playlists 탭은 AE(<audio id=aEl>), 코드 차트 플레이어는 CE(<audio>) 또는 키 변경 엔진(AudioWorklet)이 끝까지 재생했을 때 각각 1회만 호출한다. */
+const PLAYK = 'wtc.plays';
+const PLAYS = (() => { try { const o = JSON.parse(localStorage.getItem(PLAYK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
+function playCount(id){ const n = Number(PLAYS[id]); return isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+function playLabel(n){ return `${n} ${n === 1 ? 'play' : 'plays'}`; }
+function playRecKey(id){ const r = chartRec(id); return r && r.id ? r.id : id; } // 차트(chart engine)의 song id → catalog recording id와 같은 키로 센다
+function playInc(id){
+  if (!id) return;
+  const n = playCount(id) + 1;
+  PLAYS[id] = n;
+  try { localStorage.setItem(PLAYK, JSON.stringify(PLAYS)); } catch (e) {}
+  const el = document.getElementById('npPlays'); // #np가 열려 있고 같은 곡을 보고 있으면 알약 숫자를 즉시 갱신
+  const r = apCur();
+  if (el && r && r.id === id && !$('np').classList.contains('hidden')) el.innerHTML = I.play + playLabel(n);
+}
 function showStoreNote(){
   document.getElementById('storeNote').textContent = storeOK
     ? 'Your setlists are saved on this phone only.'
@@ -2579,7 +2607,7 @@ CE.addEventListener('durationchange', () => { const c = ceOn(); if (c && isFinit
 CE.addEventListener('playing', () => { const c = ceOn(); if (!c) return; AUD.has[c.id] = true; c.loading = false; c.ready = true; c.playing = true; audUI(); });
 CE.addEventListener('pause', () => { const c = ceOn(); if (c && c.ready) { c.playing = false; audUI(); } });
 CE.addEventListener('timeupdate', () => { const c = ceOn(); if (c && !c.seekTo) { c.sec = CE.currentTime; audTime(); } });
-CE.addEventListener('ended', () => { const c = ceOn(); if (c) { c.playing = false; c.sec = c.dur; audUI(); } });
+CE.addEventListener('ended', () => { const c = ceOn(); if (c) { playInc(playRecKey(c.id)); c.playing = false; c.sec = c.dur; audUI(); } }); // [v3.92 by Pickle] 코드 차트 플레이어에서 녹음이 끝까지 재생 완료되면 총 재생수 +1 (SILENT 로딩용 src는 ceOn()이 걸러 중복 집계 없음)
 CE.addEventListener('error', () => { const c = ceOn(); if (c) audElFail(c); });
 function audPlay(){
   const c = AUD.cur; if (!c || !c.ready) return;
@@ -2616,7 +2644,7 @@ function audRatio(){
 function audMsg(d){
   const c = AUD.cur; if (!c || c.mode !== 'wk' || !d) return;
   if (d.type === 'time') { if (c.playing) { c.sec = d.sec; audTime(); } }
-  else if (d.type === 'ended') { c.playing = false; c.sec = c.dur; audUI(); }
+  else if (d.type === 'ended') { playInc(playRecKey(c.id)); c.playing = false; c.sec = c.dur; audUI(); } // [v3.92 by Pickle] 키 변경 엔진(pitch-worklet)도 곡 끝에서 ended를 한 번만 보내므로 여기서 총 재생수 +1 (CE와 동시에 울리지 않음: wk 모드에서는 CE가 비어 있음)
 }
 function audProbe(id){
   AUD.probing[id] = 1;
@@ -4740,6 +4768,7 @@ AE.addEventListener('waiting', () => { if (!AE.paused) { AP.loading = true; apUI
 AE.addEventListener('timeupdate', () => { if (AE.src !== SILENT) apTime(); });
 AE.addEventListener('ended', () => {
   if (AE.src === SILENT) return;
+  const done = apCur(); if (done) playInc(done.id); // [v3.92 by Pickle] Audio 탭·Playlists 탭 재생이 끝까지 완료되면 그 곡의 총 재생수 +1 (다음 곡으로 넘어가기 전에 현재 곡 기준으로 1회)
   if (AP.auto && AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); else apUI();
 });
 AE.addEventListener('error', () => { if (AE.src && AE.src !== SILENT) apFail(); });
@@ -4915,8 +4944,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { co
 function npTags(){
   const r = apCur(); if (!r || $('np').classList.contains('hidden')) return;
   const u = recUrl(r), on = OFF.idx[u], p = OFF.prog[u], ch = chartOf(r);
+  /* [v3.92 by Pickle] Chord chart | Save offline | 총 재생수 — 마지막 알약은 Save offline와 같은 .np-tag 디자인을 쓰는 클릭 불가 표시 전용(span, .pc, data-np 없음). Audio 탭에서 열든 Playlists 탭에서 열든 같은 #np·apCur()를 쓰므로 동일하게 보이고, 재생 완료 시 playInc()가 이 알약을 바로 갱신한다. */
   $('npTags').innerHTML = (ch ? `<button class="np-tag" data-np="chart">${I.chart}Chord chart</button>` : '')
-    + (on ? `<span class="np-tag on">${I.check}Offline \u00B7 ${fmtMB(on.b)}</span>` : p !== undefined ? `<button class="np-tag ld" data-np="cancel">${I.dl}Saving ${p < 0 ? '' : Math.round(p * 100) + '%'}</button>` : (r.file || r.u) ? `<button class="np-tag" data-np="save">${I.dl}Save offline</button>` : '');
+    + (on ? `<span class="np-tag on">${I.check}Offline \u00B7 ${fmtMB(on.b)}</span>` : p !== undefined ? `<button class="np-tag ld" data-np="cancel">${I.dl}Saving ${p < 0 ? '' : Math.round(p * 100) + '%'}</button>` : (r.file || r.u) ? `<button class="np-tag" data-np="save">${I.dl}Save offline</button>` : '')
+    + `<span class="np-tag pc" id="npPlays">${I.play}${playLabel(playCount(r.id))}</span>`;
 }
 function npOpen(){
   if (!apCur()) return;
