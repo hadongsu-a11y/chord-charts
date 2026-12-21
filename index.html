@@ -487,9 +487,9 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .req i:nth-child(2){transform:scaleY(.85)}.req i:nth-child(3){transform:scaleY(.6)}
 .rrow.now .rl,.mi-art.now .rl{display:none}
 .rrow.now .req,.mi-art.now .req{display:flex}
-.rrow.play .req i,.mi-art.play .req i,.np-art.play .req i{animation:aeq .95s ease-in-out infinite}
-.rrow.play .req i:nth-child(2),.mi-art.play .req i:nth-child(2),.np-art.play .req i:nth-child(2){animation-delay:-.32s}
-.rrow.play .req i:nth-child(3),.mi-art.play .req i:nth-child(3),.np-art.play .req i:nth-child(3){animation-delay:-.64s}
+.rrow.play .req i,.mi-art.play .req i{animation:aeq .95s ease-in-out infinite}
+.rrow.play .req i:nth-child(2),.mi-art.play .req i:nth-child(2){animation-delay:-.32s}
+.rrow.play .req i:nth-child(3),.mi-art.play .req i:nth-child(3){animation-delay:-.64s}
 @media (prefers-reduced-motion:reduce){.req i{animation:none!important}}
 .rtx{flex:1;display:flex;flex-direction:column;gap:4px}
 .rtx .t{font:700 16px/1.25 var(--hfont);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--ink)}
@@ -728,7 +728,6 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 @media (min-width:700px) and (orientation:portrait){#np .np-in{max-width:min(760px,86vw)}}
 </style>
 <meta name="robots" content="noindex, nofollow">
-<!-- [v3.83 by Pickle] theme-color: 평소 #20367e(홈 상단 색)이고, Now Playing(#np)이 열리면 npBack()/npMeta()가 그 곡의 그라데이션 하단 색(npBase: color-mix(--npb 45%, #0c0920)과 같은 공식)으로 바꿨다가 닫을 때 되돌린다. iOS Safari/PWA·아이패드·안드로이드 Chrome/PWA의 상·하단 크롬 색이 Now Playing 그라데이션과 이어지게 하기 위함 -->
 <meta name="theme-color" content="#20367e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -760,7 +759,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.86 by Pickle] Now Playing 상하단 여백 대칭(#np --np-v = max(safe-t,safe-b)+8px를 위·아래 패딩에 동일 적용, .np-top min-height 44px), 하단 정보 블록(.np-side) 하단 고정, .np-artwrap(flex:1, container-type:size) 안에서 .np-art가 min(100cqw,100cqh) 정사각으로 중앙 배치(고정 360px 상한 제거), 가로 2단·아이패드 미디어쿼리도 같은 원칙으로 정리: 앱 버전 표시 v3.86 갱신 -->
     <!-- [v3.87 by Pickle] Now Playing 비주얼라이저를 전체 화면 은은한 배경(.np-viz, opacity .75, 상하단/가로 페이드 마스크)으로 전환하고 정사각 .np-art와 작은 십자가(.xc)를 제거: 앱 버전 표시 v3.87 갱신 -->
     <!-- [v3.88 by Pickle] Now Playing 배경 비주얼라이저(NPV) 개편 — 전체 화면+상·하단 페이드 비율에 어울리지 않는 사물·장면·중앙 고정형 15종 삭제(Northern Lights, Falling Petals, Kaleidoscope Bloom, Orbit Garden, Mountain Dawn, Galaxy Swirl, Candle Flame, Still Waters, Breathing Rose, Incense Smoke, Floating Lanterns, Moonlit Sea, Dandelion Seeds, Tree of Life, Wheat Field), 전체 화면에 은은히 퍼지는 5종 유지(Gentle Snowfall, Liquid Light, Ocean Caustics, Fireflies, Morning Clouds), 전체 화면 배경용 5종 신설(Aurora Veil, Silk Ribbons, Starlight Drift, Water Ripples, Amber Embers)로 20→10종: 앱 버전 표시 v3.88 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.88</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.89</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3654,7 +3653,7 @@ const NPV = (() => {
      - 삭제한 15종(정사각 액자용 사물·고정 실루엣·치우친 도형·장면형): Northern Lights(구버전 오로라 — 새 Aurora Veil로 대체), Falling Petals(꽃잎 사물), Kaleidoscope Bloom(중앙에 갇힌 만화경 꽃), Orbit Garden(중앙 궤도·행성), Mountain Dawn(산·일출 실루엣·새, IMG_1549), Galaxy Swirl(중앙 소용돌이 은하, IMG_1550), Candle Flame(촛불·촛대가 하단 컨트롤 뒤에 잘림, IMG_1551), Still Waters(호수 물방울 — 새 Water Ripples로 대체), Breathing Rose(중앙 꽃, IMG_1552), Incense Smoke(중앙 향대·연기 기둥), Floating Lanterns(등불 사물), Moonlit Sea(달·수평선 장면), Dandelion Seeds(민들레 씨 사물), Tree of Life(나무가 왼쪽으로 치우쳐 잘림, IMG_1553), Wheat Field(밀밭 실루엣).
      - 유지한 5종(전체 화면에 은은하게 퍼지는 추상·분위기형): Gentle Snowfall, Liquid Light(보케, IMG_1554 — 드리프트 범위 확대), Ocean Caustics, Fireflies, Morning Clouds.
      - 새로 만든 5종(모두 w×h 전체 화면에 퍼지고 60fps, 저대비·은은한 빛, 곡별 팔레트 P 사용): Aurora Veil(오로라 커튼), Silk Ribbons(실크 빛 결), Starlight Drift(별빛 안개), Water Ripples(잔잔한 수면 파동), Amber Embers(피어오르는 빛가루). */
-  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Ocean Caustics', 'Fireflies', 'Morning Clouds', 'Aurora Veil', 'Silk Ribbons', 'Starlight Drift', 'Water Ripples', 'Amber Embers'];
+  const NAMES = ['Gentle Snowfall', 'Liquid Light', 'Ocean Caustics', 'Fireflies', 'Morning Clouds', 'Aurora Veil', 'Silk Ribbons', 'Starlight Drift', 'Water Ripples', 'Amber Embers', 'Heaven Rays', 'Gentle Rain', 'Colour Wash', 'Light Threads', 'Rolling Waves']; // [v3.89 by Claude] 전체 화면용 5종 추가(15종)
   const TAU = Math.PI * 2;
   const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   function rgb(hex){ let s = String(hex || '').replace('#', ''); if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2]; const n = parseInt(s, 16); if (!isFinite(n)) return [107, 76, 230]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -3975,7 +3974,115 @@ const NPV = (() => {
         }
         ctx.globalCompositeOperation = 'source-over';
       }
+    },
+    /* [v3.89 by Claude] NEW 11. Heaven Rays (하늘에서 내리는 빛줄기) — 화면 위쪽 전체 폭에서 비스듬한 빛줄기 7개가 천천히 흔들리며 내려오고, 빛 사이로 미세한 먼지가 떠다닌다. 중앙 고정 사물 없음. */
+    {
+      init(P, R){ return { r: Array.from({ length: 7 }, (_, k) => ({ x: -0.1 + k * 0.2 + R() * 0.08, w: 0.55 + R() * 0.75, ph: R() * TAU, sp: 0.12 + R() * 0.16, c: [P.pale, P.light, P.gold, P.pale, P.warm, P.light, P.pale][k] })), d: Array.from({ length: 70 }, () => ({ x: R(), y: R(), z: 0.2 + R() * 0.8, ph: R() * TAU })) }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360;
+        bgLinear(ctx, w, h, [[0, mix(P.deep, P.p1, 0.25)], [0.45, P.deep], [1, P.dark]]);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, P.light, w * 0.5, -h * 0.05, w * 0.9, 0.16);
+        for (const r of st.r) {
+          const sway = 0.16 + 0.05 * Math.sin(t * r.sp + r.ph), a = 0.07 + 0.06 * (0.5 + 0.5 * Math.sin(t * r.sp * 1.7 + r.ph * 2));
+          const bw = (70 + 80 * r.w) * s, bh = h * 1.25;
+          ctx.save(); ctx.translate(r.x * w, -h * 0.04); ctx.rotate(-sway);
+          ctx.globalAlpha = a; ctx.drawImage(beamSprite(r.c), -bw / 2, 0, bw, bh); ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        for (const d of st.d) {
+          d.y += dt * 0.006 * (0.4 + d.z); d.x += dt * 0.004 * Math.sin(t * 0.3 + d.ph);
+          if (d.y > 1.03) { d.y -= 1.06; d.x = (d.x + 0.37) % 1; }
+          const a = (0.12 + 0.3 * d.z) * (0.6 + 0.4 * Math.sin(t * 1.1 + d.ph)) * (1 - d.y * 0.6);
+          ctx.fillStyle = cs(P.pale, a); ctx.beginPath(); ctx.arc(d.x * w, d.y * h, (0.5 + 1.1 * d.z) * s, 0, TAU); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+    /* [v3.89 by Claude] NEW 12. Gentle Rain (잔잔한 빗줄기) — 화면 전체에 가늘고 옅은 빗줄기가 살짝 비스듬히 내리고, 깊이마다 속도·밝기가 다르다. */
+    {
+      init(P, R){ return { d: Array.from({ length: 150 }, () => ({ x: R(), y: R(), z: 0.2 + R() * 0.8, l: 0.6 + R() * 0.8 })) }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360, slant = 0.12;
+        bgLinear(ctx, w, h, [[0, P.dark], [0.6, P.deep], [1, mix(P.deep, P.p1, 0.3)]]);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, P.p1, w * 0.25, h * 0.85, w * 0.6, 0.12 + 0.03 * Math.sin(t * 0.3));
+        glow(ctx, P.light, w * 0.8, h * 0.3, w * 0.45, 0.07);
+        ctx.lineCap = 'round';
+        for (const d of st.d) {
+          const v = 0.22 + 0.4 * d.z;
+          d.y += dt * v; d.x += dt * v * slant * h / w;
+          if (d.y > 1.05) { d.y -= 1.1; d.x = (d.x + 0.53) % 1; }
+          if (d.x > 1.02) d.x -= 1.04;
+          const x = d.x * w, y = d.y * h, L = (10 + 22 * d.z) * s * d.l;
+          ctx.strokeStyle = cs(mix(P.pale, [255, 255, 255], 0.3), 0.08 + 0.26 * d.z); ctx.lineWidth = (0.5 + 0.9 * d.z) * s;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - L * slant, y - L); ctx.stroke();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+    /* [v3.89 by Claude] NEW 13. Colour Wash (번지는 빛 물감) — 곡 색으로 된 아주 큰 빛 5개가 화면 전체를 천천히 떠돌며 서로 섞인다. 형태 없이 색만 흐르는 배경. */
+    {
+      init(P, R){ return { b: [P.p1, P.light, P.warm, P.p2, P.gold].map(c => ({ c, ax: 0.07 + R() * 0.08, ay: 0.06 + R() * 0.08, px: R() * TAU, py: R() * TAU, cx: 0.2 + R() * 0.6, cy: 0.2 + R() * 0.6, r: 0.55 + R() * 0.35 })) }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const M = Math.max(w, h);
+        bgLinear(ctx, w, h, [[0, P.dark], [1, P.deep]]);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const b of st.b) {
+          const x = (b.cx + 0.32 * Math.sin(t * b.ax + b.px)) * w, y = (b.cy + 0.34 * Math.sin(t * b.ay + b.py)) * h;
+          glow(ctx, b.c, x, y, M * b.r * (0.9 + 0.1 * Math.sin(t * 0.2 + b.px)), 0.2 + 0.06 * Math.sin(t * 0.17 + b.py));
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+    /* [v3.89 by Claude] NEW 14. Light Threads (흐르는 빛의 실) — 빛 입자 110개가 보이지 않는 바람결을 따라 화면 전체를 흐르며 옅은 꼬리를 남긴다. */
+    {
+      init(P, R){ return { R, q: Array.from({ length: 110 }, () => ({ x: R(), y: R(), life: R() * 8, max: 6 + R() * 6, tr: [], c: R() < 0.5 ? P.light : R() < 0.75 ? P.pale : P.warm })) }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360, asp = w / h;
+        bgLinear(ctx, w, h, [[0, P.deep], [0.5, P.dark], [1, P.deep]]);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, P.p1, w * 0.3, h * 0.35, w * 0.6, 0.1);
+        glow(ctx, P.p2, w * 0.75, h * 0.7, w * 0.6, 0.12);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const q of st.q) {
+          const ang = 1.6 * Math.sin(q.x * 3.1 + t * 0.11) + 1.4 * Math.cos(q.y * 2.6 - t * 0.09) + 0.6 * Math.sin((q.x + q.y) * 5 + t * 0.05);
+          q.x += Math.cos(ang) * dt * 0.035 / asp; q.y += Math.sin(ang) * dt * 0.035;
+          q.life += dt;
+          q.tr.push(q.x, q.y); if (q.tr.length > 28) q.tr.splice(0, 2);
+          if (q.life > q.max || q.x < -0.05 || q.x > 1.05 || q.y < -0.05 || q.y > 1.05) { q.x = st.R(); q.y = st.R(); q.life = 0; q.tr.length = 0; continue; }
+          const env = Math.sin(Math.PI * cl(q.life / q.max)), n = q.tr.length / 2;
+          if (n < 2) continue;
+          ctx.strokeStyle = cs(q.c, 0.3 * env); ctx.lineWidth = 1.2 * s;
+          ctx.beginPath(); ctx.moveTo(q.tr[0] * w, q.tr[1] * h);
+          for (let i = 1; i < n; i++) ctx.lineTo(q.tr[i * 2] * w, q.tr[i * 2 + 1] * h);
+          ctx.stroke();
+          ctx.fillStyle = cs(mix(q.c, [255, 255, 255], 0.4), 0.55 * env); ctx.beginPath(); ctx.arc(q.x * w, q.y * h, 1.3 * s, 0, TAU); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    },
+    /* [v3.89 by Claude] NEW 15. Rolling Waves (겹겹이 흐르는 물결) — 위에서 아래까지 반투명한 물결 띠 6겹이 서로 다른 속도로 천천히 흐르고, 물마루에 은은한 빛선이 생긴다. */
+    {
+      init(P, R){ return { b: Array.from({ length: 6 }, (_, k) => ({ base: 0.14 + k * 0.155, a1: 0.025 + R() * 0.03, a2: 0.012 + R() * 0.015, k1: 1.2 + R() * 1.4, k2: 3 + R() * 2.5, sp: (0.12 + R() * 0.14) * (k % 2 ? -1 : 1), ph: R() * TAU, c: [P.p1, P.light, P.p2, P.warm, P.p1, P.pale][k] })) }; },
+      draw(ctx, w, h, t, dt, P, st){
+        const s = Math.min(w, h) / 360, seg = 36;
+        bgLinear(ctx, w, h, [[0, P.dark], [1, P.deep]]);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const b of st.b) {
+          const y = i => { const x = i / seg; return (b.base + b.a1 * Math.sin(x * TAU * b.k1 / 2 + t * b.sp + b.ph) + b.a2 * Math.sin(x * TAU * b.k2 / 2 - t * b.sp * 1.6 + b.ph * 2)) * h; };
+          const g = ctx.createLinearGradient(0, (b.base - 0.06) * h, 0, (b.base + 0.2) * h);
+          g.addColorStop(0, cs(b.c, 0.11)); g.addColorStop(1, cs(b.c, 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, y(0));
+          for (let i = 1; i <= seg; i++) ctx.lineTo(i / seg * w, y(i));
+          ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = cs(mix(b.c, [255, 255, 255], 0.45), 0.16 + 0.06 * Math.sin(t * 0.4 + b.ph)); ctx.lineWidth = 1.1 * s;
+          ctx.beginPath(); ctx.moveTo(0, y(0)); for (let i = 1; i <= seg; i++) ctx.lineTo(i / seg * w, y(i)); ctx.stroke();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
     }
+
   ];
 
   const V = { cv: null, ctx: null, snap: null, sctx: null, w: 0, h: 0, dpr: 0, raf: 0, theme: 0, last: -1, track: '', t: 0, prev: 0, mix: 0, mixDur: 0.55, P: palette('#6b4ce6', '#2a1a66', 'x'), st: null };
