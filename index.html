@@ -604,13 +604,19 @@ background:linear-gradient(120deg,rgba(36,30,96,.9),rgba(66,34,120,.9));-webkit-
 html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--npb,#2a1a66) 45%,#0c0920)}
 #np{position:fixed;inset:0;z-index:45;color:#fff;background:#120d2e;overflow:hidden;--npa:#6b4ce6;--npb:#2a1a66}
 #np .np-bg{position:absolute;inset:-25%;background:radial-gradient(55% 45% at 22% 18%,color-mix(in srgb,var(--npa) 62%,transparent),transparent 70%),radial-gradient(50% 40% at 88% 30%,rgba(194,84,31,.42),transparent 70%),radial-gradient(70% 55% at 50% 100%,color-mix(in srgb,var(--npb) 90%,transparent),transparent 72%),linear-gradient(165deg,#1d1850 0%,#130e33 55%,#0c0920 100%);transition:background .6s}
+/* v3.80: the real cause of the band at the bottom. On iPhone (Safari and the home-screen app) a fixed layer with inset:0 is sized to the layout viewport, which can stop above the real bottom of the screen (the strip by the home indicator / Safari's see-through bottom bar). The page behind then shows there as a flat band. Now Playing is now as tall as the whole screen (100lvh), so its own gradient reaches the very bottom; its content stays in the visible area (100dvh). */
+#np{bottom:auto;height:100%;height:max(100%,100lvh)}
 /* v3.79: no blur filter on the Now Playing background. On iPhone a blur on this oversized layer was drawn in tiles, so with bright cover colours the area behind the controls showed as a separate box. The gradients are soft already, so the look stays the same and every song blends from top to bottom. */
-#np .np-in{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+#np .np-in{position:relative;height:100%;height:min(100%,100dvh);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .np-top{flex:none;display:flex;align-items:center;gap:10px;min-height:54px}
 .np-ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .np-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .np-ib svg .fillc{fill:currentColor;stroke:none}
-.np-from{flex:1;text-align:center;display:flex;flex-direction:column;gap:3px}
+.np-from{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:3px}
+/* v3.80: the song title sits at the top, on one line; a long title gets a smaller font until it fits (no "Playing from" label, no second title lower down) */
+.np-from small[hidden],.np-from b[hidden]{display:none}
+.np-tt{display:block;white-space:nowrap;overflow:hidden;font:800 20px/1.25 var(--hfont);letter-spacing:-.01em}
+#npT{display:none}
 .np-from small{font:800 10.5px/1 var(--hfont);letter-spacing:.14em;text-transform:uppercase;opacity:.62}
 .np-from b{font:700 14px/1.2 var(--hfont);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3.2vh,28px);padding:10px 0 4px}
@@ -708,7 +714,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
     <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화 (version shown from the VERSION file) -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.79</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.80</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -852,7 +858,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <div class="np-in">
     <div class="np-top">
       <button class="np-ib" id="npClose" aria-label="Close the player"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
-      <div class="np-from"><small id="npFromL">Playing from</small><b id="npFrom"></b></div>
+      <div class="np-from"><small id="npFromL" hidden>Playing from</small><b id="npFrom" hidden></b><span class="np-tt" id="npTT"></span></div>
       <button class="np-ib" id="npMore" aria-label="More"><svg viewBox="0 0 24 24"><circle class="fillc" cx="5.5" cy="12" r="1.8"/><circle class="fillc" cx="12" cy="12" r="1.8"/><circle class="fillc" cx="18.5" cy="12" r="1.8"/></svg></button>
     </div>
     <div class="np-main">
@@ -4272,6 +4278,7 @@ function npUI(r, playing){
   $('npFromL').textContent = AP.plId ? 'Playing from playlist' : 'Playing from';
   $('npFrom').textContent = AP.from === 'Audio' ? 'All recordings' : AP.from;
   $('npL').textContent = recMono(r); $('npT').textContent = r.title;
+  const tt = $('npTT'); if (tt.dataset.t !== r.title) { tt.dataset.t = r.title; tt.textContent = r.title; } npFit();
   const art = $('npArt'); art.classList.toggle('play', playing); art.classList.toggle('paused', !playing && !AP.loading);
   const pp = $('npPP'); pp.classList.toggle('on', playing || AP.loading); pp.classList.toggle('ld', !!AP.loading); pp.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('npPrev').disabled = AP.i <= 0 && !(AE.currentTime > 3);
@@ -4280,6 +4287,15 @@ function npUI(r, playing){
   // v3.78: no Up next list on Now Playing (user: "다음 곡 표시 안되도 된다"); a playlist looks like the Audio tab. Next/previous buttons and lock-screen controls still follow the playlist.
   const box = $('npNextBox'); box.classList.add('hidden'); if (box.innerHTML) box.innerHTML = '';
 }
+// v3.80: shrink the top title until it fits on one line (20px down to 11px)
+function npFit(){
+  const el = $('npTT'); if (!el || $('np').classList.contains('hidden') || !el.clientWidth) return;
+  const key = el.dataset.t + '|' + el.clientWidth; if (el.dataset.fit === key) return; el.dataset.fit = key;
+  let f = 20; el.style.fontSize = f + 'px';
+  while (f > 11 && el.scrollWidth > el.clientWidth + 0.5) { f -= 0.5; el.style.fontSize = f + 'px'; }
+}
+window.addEventListener('resize', () => requestAnimationFrame(npFit));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const el = $('npTT'); if (el) delete el.dataset.fit; npFit(); });
 function npTags(){
   const r = apCur(); if (!r || $('np').classList.contains('hidden')) return;
   const u = recUrl(r), on = OFF.idx[u], p = OFF.prog[u], ch = chartOf(r);
