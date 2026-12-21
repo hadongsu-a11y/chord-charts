@@ -647,7 +647,8 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
    이제 --np-v = max(safe-area-inset-top, safe-area-inset-bottom) + 8px 하나를 위·아래 패딩에 똑같이 쓴다. 다이나믹 아일랜드/노치(safe-t)와 홈 인디케이터(safe-b) 높이가 달라도 화면 끝에서 잰 상단·하단 여백이 정확히 같아지고, 더 큰 쪽(safe-t)만큼은 항상 확보된다(아이폰·안드로이드·아이패드 공통). 좌우는 safe-l/safe-r + 20px로 양쪽 동일.
    .np-top의 min-height 54px→44px: 44px 버튼이 세로 가운데 정렬되며 생기던 위쪽 5px 빈틈을 없애 정보줄 윗변 = 패딩 윗선이 되게 함(아래쪽 컨트롤 아랫변도 패딩 아래선과 일치). */
 #np{--np-v:calc(max(var(--safe-t), var(--safe-b)) + 8px)}
-#np .np-in{position:relative;height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:var(--np-v) calc(var(--safe-r) + 20px) var(--np-v) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+/* [v3.87 by Pickle] z-index:2 — 전체 화면 배경 비주얼라이저(.np-viz, z-index:1)가 .np-top/.np-side 컨트롤 앞을 가리지 않고 뒤에 깔리도록 한다(.np-bg는 z-index 자동, .np-viz보다 아래). */
+#np .np-in{position:relative;z-index:2;height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:var(--np-v) calc(var(--safe-r) + 20px) var(--np-v) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .np-top{flex:none;display:flex;align-items:center;gap:10px;min-height:44px}
 .np-ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .np-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -664,30 +665,16 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #npT{display:none}
 .np-from small{font:800 10.5px/1 var(--hfont);letter-spacing:.14em;text-transform:uppercase;opacity:.62}
 .np-from b{font:700 14px/1.2 var(--hfont);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* [v3.86 by Pickle] Now Playing 세로 배치: .np-top은 맨 위, .np-side(정보·진행바·컨트롤)는 맨 아래에 고정하고(justify-content:center 제거), 그 사이 남는 높이 전부를 .np-artwrap(flex:1)이 차지한다.
-   .np-art(정사각 비주얼라이저)는 그 빈 공간의 정중앙에 놓이고(padding-block은 위아래 같은 최소 간격), 크기는 .np-artwrap을 컨테이너(container-type:size)로 두고 width:min(100cqw,100cqh) — 좌우 패딩 안쪽 너비와 위아래 남는 높이 중 작은 쪽에 맞춰 화면이 크면 커지고 작으면 작아진다(고정 360px 상한 제거). 좌우 여백은 같은 20px 패딩이라 항상 동일. */
+/* [v3.86 by Pickle] Now Playing 세로 배치: .np-top은 맨 위, .np-side(정보·진행바·컨트롤)는 맨 아래에 고정하고(justify-content:center 제거), 그 사이 남는 높이 전부를 .np-artwrap(flex:1)이 차지한다. (v3.87: 정사각 아트를 없앤 뒤에도 이 자리 지킴이가 .np-side를 아래/오른쪽에 그대로 고정한다) */
 .np-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:0}
-.np-artwrap{flex:1 1 0;min-width:0;min-height:96px;display:flex;align-items:center;justify-content:center;container-type:size;padding-block:clamp(12px,2.4vh,20px)} /* [v3.86 by Pickle] min-height:96px: 아주 낮은 화면(가로로 눕힌 휴대폰 등)에서 flex-basis 0으로 아트가 0px까지 줄지 않게 바닥값을 둠 — 넘치면 .np-in이 스크롤 */
-.np-art{position:relative;width:min(100%,44vh,360px);width:min(100cqw,100cqh);aspect-ratio:1;margin:0;border-radius:30px;display:grid;place-items:center;background:linear-gradient(140deg,var(--npa),var(--npb));box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.3);overflow:hidden;transition:transform .45s cubic-bezier(.2,.9,.3,1.1)}
-.np-art.paused{transform:scale(.9)}
-@media (prefers-reduced-motion:reduce){.np-art{transition:none}}
-.np-art::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.28),transparent 42%)} /* v2.77: thin horizontal lines removed from the Now Playing cover */
-.np-art::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:60%;background:radial-gradient(closest-side,rgba(255,180,130,.28),transparent);pointer-events:none}
-.np-art .nm{position:relative;font:800 clamp(64px,15vh,128px)/1 var(--hfont);color:rgba(255,255,255,.94);text-shadow:0 8px 30px rgba(0,0,0,.28)}
-.np-art .req{position:absolute;left:22px;bottom:20px;height:22px;gap:4px}
-.np-art .req i{width:4px}
-.np-art.play .req,.np-art.paused .req{display:flex}
-.np-art .xc{position:absolute;top:18px;right:20px;width:20px;height:28px;opacity:.55}
-.np-art{cursor:pointer}
-.np-art .npv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:inherit;z-index:1}
-.np-art .xc,.np-art .nm,.np-art .req{z-index:2}
-.np-art .nm{display:none} /* v2.76: no big title letter on the Now Playing cover */
-#npArt .req{display:none!important} /* v2.78: the Now Playing cover shows only the visualizer and the cross (no bar sign) */
-.np-art::before{z-index:2;pointer-events:none}
-/* v2.80: no hard edge on the Now Playing cover; the visualizer fades softly into the page on all four sides */
-.np-art{background:none;box-shadow:none;border-radius:0;overflow:visible}
-.np-art::before,.np-art::after{display:none}
-.np-art .npv{border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(180deg,transparent,#000 24%,#000 76%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(180deg,transparent,#000 24%,#000 76%,transparent);mask-composite:intersect}
+/* [v3.87 by Pickle] Now Playing 비주얼라이저 전체 배경 전환 — 정사각 .np-art 상자와 오른쪽 위 작은 십자가(.xc)를 없애고, 캔버스(#npViz)를 #np 전체(100lvh)를 덮는 배경 레이어(.np-viz)로 옮겼다.
+   - .np-artwrap은 이제 빈 자리 지킴이(flex:1)다. 세로에서는 .np-side를 화면 맨 아래로, 가로(오른쪽 미디어쿼리)에서는 .np-side를 오른쪽 칸으로 밀어 v3.86의 상·하단 여백 대칭(--np-v)을 그대로 유지한다. 가운데 빈 곳을 누르면 예전처럼 비주얼라이저 모양이 바뀐다(cursor:pointer, #np 클릭 핸들러).
+   - .np-viz는 #np에 position:absolute;inset:0;z-index:1 — .np-bg(fixed) 위, .np-in(z-index:2) 아래에 깔린다. opacity:.75로 낮춰 텍스트·버튼을 가리지 않고 은은하게 받친다.
+   - 상·하단 페이드(mask-image): 위 .np-top 아랫변과 아래 .np-side 윗변에 맞춰 npVizMask()가 실제 위치를 재어 --np-vt(상단 페이드 끝), --np-vb0(하단 페이드 시작), --np-vb1(하단 35% 지점)을 px로 넣는다. 값이 없을 때를 위해 퍼센트 폴백(상단 0~16%, 중앙 선명, 하단 68~84%→100%)을 둔다.
+   - 가로(orientation:landscape) and (min-width:700px)에서는 아래 미디어쿼리에서 세로 페이드(상단만) + 오른쪽 .np-side 쪽으로 투명해지는 가로 페이드(--np-mh0/--np-mh1)를 겹쳐(source-in/intersect) 왼쪽 영역에서 부드럽게 퍼지는 배경으로 만든다. */
+.np-artwrap{flex:1 1 0;min-width:0;min-height:0;cursor:pointer}
+#np .np-viz{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.75;--np-vt:16%;--np-vb0:68%;--np-vb1:84%;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 var(--np-vt),#000 var(--np-vb0),rgba(0,0,0,.35) var(--np-vb1),rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 var(--np-vt),#000 var(--np-vb0),rgba(0,0,0,.35) var(--np-vb1),rgba(0,0,0,0) 100%)}
+#np .np-viz .npv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .np-info{text-align:left}
 .np-info h2{font:800 clamp(21px,3.2vh,26px)/1.2 var(--hfont);margin:0;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .np-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -732,10 +719,12 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 @media (orientation:landscape) and (min-width:700px){
   #np .np-in{max-width:1180px}
   .np-main{flex-direction:row;align-items:stretch;gap:clamp(28px,4vw,56px)}
-  .np-artwrap{padding-block:0}
   .np-side{flex:1 1 0;min-width:0;align-self:center}
+  /* [v3.87 by Pickle] 가로 화면(아이패드 가로+눕힌 휴대폰): 전체 배경 비주얼라이저에 상단 페이드 + 오른쪽 .np-side 컬럼 쪽 가로 페이드를 겹친다. 왼쪽 빈 칸(.np-artwrap 자리)에서 가장 선명하고 오른쪽 정보·컨트롤 뒤로 갈수록 투명해져 글자가 잘 읽힌다. --np-vt/--np-mh0/--np-mh1은 npVizMask()가 px로 넣고, 아래는 퍼센트 폴백이다. */
+  #np .np-viz{--np-vt:12%;--np-mh0:48%;--np-mh1:66%;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 var(--np-vt),#000 calc(100% - 10px),rgba(0,0,0,0) 100%),linear-gradient(90deg,#000 0,#000 var(--np-mh0),rgba(0,0,0,.35) var(--np-mh1),rgba(0,0,0,0) 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 var(--np-vt),#000 calc(100% - 10px),rgba(0,0,0,0) 100%),linear-gradient(90deg,#000 0,#000 var(--np-mh0),rgba(0,0,0,.35) var(--np-mh1),rgba(0,0,0,0) 100%);mask-composite:intersect}
 }
 /* [v3.86 by Pickle] 아이패드 세로: 컨테이너 최대 너비를 화면 너비에 비례해 넓힘(고정 620px → min(760px,86vw)). 아트 크기는 .np-artwrap(100cqw×100cqh)가 자동으로 정하고 좌우 여백은 패딩 20px으로 양쪽 같다. */
+/* [v3.87 by Pickle] 아이패드 세로에서도 비주얼라이저는 화면 전체 배경(.np-viz)이라 위 max-width는 .np-top/.np-side 텍스트 컬럼 폭만 정한다. */
 @media (min-width:700px) and (orientation:portrait){#np .np-in{max-width:min(760px,86vw)}}
 </style>
 <meta name="robots" content="noindex, nofollow">
@@ -769,7 +758,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.84 by Pickle] Now Playing 높이 일치 수정(.np-in의 dvh 기준 높이 제거 → height:100%; max-height:100%로 #np 100lvh를 꽉 채움, Playlists·Audio·Chord Chart 어디서 열든 .np-main 위치 일치): 앱 버전 표시 v3.84 갱신 -->
     <!-- [v3.85 by Pickle] 모든 메뉴 검색창 상단 고정(Charts #q·Audio #recQ sticky + 100lvh 여백, Setlists·Playlists Add songs 시트 #aq/#prQ 높이 고정+sticky, visualViewport --vvh/--vvtop 키보드 대응): 앱 버전 표시 v3.85 갱신 -->
     <!-- [v3.86 by Pickle] Now Playing 상하단 여백 대칭(#np --np-v = max(safe-t,safe-b)+8px를 위·아래 패딩에 동일 적용, .np-top min-height 44px), 하단 정보 블록(.np-side) 하단 고정, .np-artwrap(flex:1, container-type:size) 안에서 .np-art가 min(100cqw,100cqh) 정사각으로 중앙 배치(고정 360px 상한 제거), 가로 2단·아이패드 미디어쿼리도 같은 원칙으로 정리: 앱 버전 표시 v3.86 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.86</span></p>
+    <!-- [v3.87 by Pickle] Now Playing 비주얼라이저를 전체 화면 은은한 배경(.np-viz, opacity .75, 상하단/가로 페이드 마스크)으로 전환하고 정사각 .np-art와 작은 십자가(.xc)를 제거: 앱 버전 표시 v3.87 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.87</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -910,6 +900,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
 </div>
 <div id="np" class="hidden" role="dialog" aria-label="Now playing">
   <div class="np-bg"></div>
+  <!-- [v3.87 by Pickle] 전체 화면 배경 비주얼라이저 레이어: 예전 .np-art(정사각 상자) 안에 있던 캔버스를 #np 전체를 덮는 .np-viz로 옮겼다. z-index:1로 .np-bg 위·.np-in(컨트롤) 아래에 깔리고, 상하단(가로에서는 오른쪽 컨트롤 쪽) 페이드 마스크와 opacity:.75로 은은하게 받친다. 작은 십자가(svg.xc)는 제거. -->
+  <div class="np-viz" aria-hidden="true"><canvas class="npv" id="npViz"></canvas></div>
   <div class="np-in">
     <div class="np-top">
       <button class="np-ib" id="npClose" aria-label="Close the player"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
@@ -917,10 +909,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <button class="np-ib" id="npMore" aria-label="More"><svg viewBox="0 0 24 24"><circle class="fillc" cx="5.5" cy="12" r="1.8"/><circle class="fillc" cx="12" cy="12" r="1.8"/><circle class="fillc" cx="18.5" cy="12" r="1.8"/></svg></button>
     </div>
     <div class="np-main">
-      <!-- [v3.86 by Pickle] .np-art를 .np-artwrap으로 감쌈: 위 .np-top과 아래 .np-side 사이 빈 공간을 정확히 차지하는 flex:1 컨테이너(container-type:size) 안에서 정사각 아트를 정중앙에 두고 가로·세로 중 작은 쪽에 맞춰 크기를 정한다 -->
-      <div class="np-artwrap">
-        <div class="np-art" id="npArt"><svg class="xc" viewBox="0 0 20 28" aria-hidden="true"><rect x="8" y="0" width="4" height="28" rx="2" fill="#fff"/><rect x="1" y="7" width="18" height="4" rx="2" fill="#fff"/></svg><canvas class="npv" id="npViz" aria-hidden="true"></canvas><span class="nm" id="npL"></span><span class="req"><i></i><i></i><i></i></span></div>
-      </div>
+      <!-- [v3.87 by Pickle] 정사각 .np-art(캔버스 + 십자가 .xc + .nm/.req) 제거. .np-artwrap은 내용 없는 flex:1 자리 지킴이로 남아 .np-side를 세로에서는 맨 아래, 가로에서는 오른쪽 칸에 그대로 고정한다(v3.86 여백 대칭 유지). 빈 곳을 누르면 비주얼라이저 모양이 바뀐다. -->
+      <div class="np-artwrap" aria-hidden="true"></div>
       <div class="np-side">
         <div class="np-info"><h2 id="npT"></h2><div class="np-tags" id="npTags"></div></div>
         <div class="np-seek">
@@ -4392,13 +4382,14 @@ function npUI(r, playing){
   NPV.track(r.id, a[0], a[1]);
   $('npFromL').textContent = AP.plId ? 'Playing from playlist' : 'Playing from';
   $('npFrom').textContent = AP.from === 'Audio' ? 'All recordings' : AP.from;
-  $('npL').textContent = recMono(r); $('npT').textContent = r.title;
+  /* [v3.87 by Pickle] $('npL')·$('npArt').classList(play/paused) 제거 — 정사각 아트 상자가 없어져 큰 제목 글자(.nm)와 재생 상태 클래스가 쓰이지 않는다. 제목(#npT, 화면에는 #npTT 두 줄로 표시)과 비주얼라이저는 그대로. */
+  $('npT').textContent = r.title;
   const tt = $('npTT'); if (tt.dataset.t !== r.title) { tt.dataset.t = r.title; const sp = npSplit(r.title, r); $('npT1').textContent = sp[0]; $('npT2').textContent = sp[1]; $('npT2').hidden = !sp[1]; } npFit();
-  const art = $('npArt'); art.classList.toggle('play', playing); art.classList.toggle('paused', !playing && !AP.loading);
   const pp = $('npPP'); pp.classList.toggle('on', playing || AP.loading); pp.classList.toggle('ld', !!AP.loading); pp.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('npPrev').disabled = AP.i <= 0 && !(AE.currentTime > 3);
   $('npNext').disabled = AP.i >= AP.q.length - 1;
   npTags();
+  npVizMask(); // [v3.87 by Pickle] 제목·태그가 정해진 뒤 .np-top/.np-side 실제 경계로 전체 배경 비주얼라이저의 페이드 위치를 다시 맞춘다
   // v3.78: no Up next list on Now Playing (user: "다음 곡 표시 안되도 된다"); a playlist looks like the Audio tab. Next/previous buttons and lock-screen controls still follow the playlist.
   const box = $('npNextBox'); box.classList.add('hidden'); if (box.innerHTML) box.innerHTML = '';
 }
@@ -4450,8 +4441,39 @@ function npFit(){
     while (f > min && ln.scrollWidth > ln.clientWidth + 0.5) { f -= 0.5; ln.style.fontSize = f + 'px'; }
   });
 }
-window.addEventListener('resize', () => requestAnimationFrame(npFit));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const el = $('npTT'); if (el) delete el.dataset.fit; npFit(); });
+/* [v3.87 by Pickle] 전체 화면 배경 비주얼라이저(.np-viz)의 페이드 마스크 위치를 실제 레이아웃에 맞춘다.
+   - 세로: .np-top 아랫변+16px까지 0→불투명(--np-vt), .np-side 윗변-28px까지 선명(--np-vb0), 그 뒤 화면 높이의 55% 지점에서 35%(--np-vb1), 화면 맨 아래 100%에서 투명. 그래서 위 제목·버튼과 아래 Save offline/시크바/재생 컨트롤 구간에서 비주얼라이저가 흐려진다.
+   - 가로(orientation:landscape and min-width:700px): 상단은 .np-top 아랫변+16px까지 페이드(--np-vt)하고, 오른쪽 .np-side 컬럼 왼쪽 36px 앞까지 선명(--np-mh0), 컬럼 폭의 28% 지점에서 35%(--np-mh1), 화면 오른쪽 끝에서 투명한 가로 마스크와 겹친다(왼쪽 빈 칸에서 부드럽게 퍼지는 배경).
+   - 값은 레이아웃이 바뀔 때만(px 키 비교) 쓴다. #np가 숨겨져 있으면 아무것도 하지 않는다. */
+function npVizMask(){
+  const np = $('np'); if (!np || np.classList.contains('hidden')) return;
+  const lay = np.querySelector('.np-viz'), top = np.querySelector('.np-top'), side = np.querySelector('.np-side');
+  if (!lay || !top || !side) return;
+  const lr = lay.getBoundingClientRect(), W = lr.width, H = lr.height; if (W < 2 || H < 2) return;
+  const tr = top.getBoundingClientRect(), sr = side.getBoundingClientRect();
+  const land = !!(window.matchMedia && window.matchMedia('(orientation:landscape) and (min-width:700px)').matches);
+  let key, vals;
+  if (land) {
+    const vt = Math.round(Math.max(36, Math.min(H * 0.3, tr.bottom - lr.top + 16)));
+    const sL = sr.left - lr.left, sW = sr.width;
+    const mh0 = Math.round(Math.max(60, Math.min(W - 2, sL - 36)));
+    const mh1 = Math.round(Math.max(mh0 + 1, Math.min(W, sL + sW * 0.28)));
+    key = 'L|' + Math.round(W) + '|' + Math.round(H) + '|' + vt + '|' + mh0 + '|' + mh1;
+    vals = [['--np-vt', vt + 'px'], ['--np-mh0', mh0 + 'px'], ['--np-mh1', mh1 + 'px']];
+  } else {
+    const vt = Math.round(Math.max(36, Math.min(H * 0.3, tr.bottom - lr.top + 16)));
+    const sT = sr.top - lr.top;
+    const vb0 = Math.round(Math.max(vt + 40, Math.min(H - 48, sT - 28)));
+    const vb1 = Math.round(vb0 + (H - vb0) * 0.55);
+    key = 'P|' + Math.round(W) + '|' + Math.round(H) + '|' + vt + '|' + vb0 + '|' + vb1;
+    vals = [['--np-vt', vt + 'px'], ['--np-vb0', vb0 + 'px'], ['--np-vb1', vb1 + 'px']];
+  }
+  if (lay.dataset.vm === key) return;
+  lay.dataset.vm = key;
+  try { for (const kv of vals) lay.style.setProperty(kv[0], kv[1]); } catch (e) {}
+}
+window.addEventListener('resize', () => requestAnimationFrame(() => { npFit(); npVizMask(); })); // [v3.87 by Pickle] 회전·리사이즈 때 비주얼라이저 페이드도 다시 계산
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const el = $('npTT'); if (el) delete el.dataset.fit; npFit(); npVizMask(); });
 function npTags(){
   const r = apCur(); if (!r || $('np').classList.contains('hidden')) return;
   const u = recUrl(r), on = OFF.idx[u], p = OFF.prog[u], ch = chartOf(r);
@@ -4461,7 +4483,7 @@ function npTags(){
 function npOpen(){
   if (!apCur()) return;
   const np = $('np'); if (!np.classList.contains('hidden')) return apUI();
-  np.classList.remove('hidden'); npBack(true); NPV.resize(); histPush('np'); apUI();
+  np.classList.remove('hidden'); npBack(true); NPV.resize(); histPush('np'); apUI(); requestAnimationFrame(npVizMask); // [v3.87 by Pickle] 화면에 나타난 뒤 전체 배경 캔버스 크기·페이드 위치를 확정
 }
 function npClose(fromBack){
   const np = $('np'); if (np.classList.contains('hidden')) return;
@@ -4505,7 +4527,11 @@ $('npFw').onclick = () => apSkip(5);
 $('npPrev').onclick = () => apPrev();
 $('npNext').onclick = () => apNext();
 $('npMore').onclick = () => { const r = apCur(); if (r) recMore(r); };
-$('npArt').addEventListener('click', () => NPV.next()); // v2.74: tap the cover to change its look
+/* [v3.87 by Pickle] 정사각 아트가 없어져 탭 영역을 바꿈: 예전에는 #npArt(정사각 커버)를 누르면 모양이 바뀌었다. 이제 .np-top/.np-side(정보·버튼) 밖의 빈 배경(.np-artwrap, .np-main, .np-in, #np)을 누르면 비주얼라이저 모양이 바뀐다. */
+$('np').addEventListener('click', e => {
+  if (e.target.closest('.np-side,.np-top,button,input,a')) return;
+  NPV.next();
+});
 $('npTags').addEventListener('click', e => {
   const b = e.target.closest('[data-np]'), r = apCur(); if (!b || !r) return;
   if (b.dataset.np === 'chart') openChartFor(r);
