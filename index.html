@@ -616,8 +616,13 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 /* [v3.83 by Pickle] #np 높이 폴백 순서 보강: 100vh → 100dvh → 100% → max(100%,100lvh). 어느 브라우저든 결국 가장 큰 뷰포트(lvh)까지 덮고, dvh/lvh를 모르는 구형에서도 100vh/100%로 동작 (아이패드 가로·안드로이드 주소창 전환 포함) */
 #np{bottom:auto;height:100vh;height:100dvh;height:100%;height:max(100%,100lvh)}
 /* v3.79: no blur filter on the Now Playing background. On iPhone a blur on this oversized layer was drawn in tiles, so with bright cover colours the area behind the controls showed as a separate box. The gradients are soft already, so the look stays the same and every song blends from top to bottom. */
-/* [v3.83 by Pickle] .np-in 높이 폴백 순서: 100% → 100vh → min(100%,100dvh) + max-height:100%. 내부 스크롤과 하단 safe-area 패딩은 실제 보이는 화면(dvh) 안에서 유지되고, #np(100lvh)보다 커지지 않는다 */
-#np .np-in{position:relative;height:100%;height:100vh;height:min(100%,100dvh);max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+/* [v3.84 by Pickle] Now Playing 높이 불일치 수정 — Playlists에서 열면 Audio 탭보다 내용 전체가 약 30pt(72px) 위로 올라가던 문제.
+   원인(v3.83 아이폰 스크린샷 IMG_1544 Playlists vs IMG_1545 Audio 픽셀 비교): #np는 height:max(100%,100lvh)라 항상 가장 큰 화면(lvh)까지 차는데,
+   .np-in은 height:min(100%,100dvh)로 더 작은 '보이는 화면'(dvh)에 맞춰져 있었다. 페이지가 짧거나 맨 위에 있을 때 iOS WebKit의 100dvh는 100lvh보다 약 60pt 작아서,
+   .np-in이 그만큼 줄고 .np-main(justify-content:center; flex:1)이 그 절반(~30pt=72px)만큼 위로 올라가 아래에 빈 공간을 남긴다. Audio 탭(스크롤된 페이지)에서는 dvh≈lvh여서 두 화면의 .np-main 위치가 72px 달랐다.
+   해결: .np-in에서 dvh 기준 높이(100vh, min(100%,100dvh))를 빼고 height:100%; max-height:100%만 남긴다.
+   이제 .np-in은 Playlists·Audio·Chord Chart 어디에서 열든 #np(100lvh)를 정확히 100% 채워, 아이폰·아이패드(세로/가로)·안드로이드 모두 같은 높이·같은 위치로 보인다. */
+#np .np-in{position:relative;height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .np-top{flex:none;display:flex;align-items:center;gap:10px;min-height:54px}
 .np-ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .np-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -694,7 +699,7 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .np-next .pof{color:#7fe0a6}
 .np-next .n{flex:none;width:18px;font:800 12px/1 var(--hfont);opacity:.5;text-align:right}
 @media (min-width:760px) and (min-height:560px) and (orientation:landscape){
-  #np .np-in{max-width:1040px} /* [v3.83 by Pickle] iPad 가로: max-width만 지정하고 높이(min(100%,100dvh))·max-height:100%·스크롤·하단 safe-area 패딩은 기본 #np .np-in 규칙을 그대로 유지 */
+  #np .np-in{max-width:1040px} /* [v3.84 by Pickle] iPad 가로: max-width만 지정하고 높이(100% = #np 100lvh를 꽉 채움, v3.84부터 dvh 기준 높이 제거)·max-height:100%·스크롤·하단 safe-area 패딩은 기본 #np .np-in 규칙을 그대로 유지 */
   .np-main{flex-direction:row;align-items:center;gap:56px}
   .np-art{flex:none;width:min(40vw,62vh,460px);margin:0}
   .np-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px}
@@ -730,8 +735,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <svg class="staff" viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><path d="M0 20H320M0 40H320M0 60H320M0 80H320M0 100H320"/><g fill="#fff" stroke="none"><ellipse cx="70" cy="80" rx="11" ry="8" transform="rotate(-20 70 80)"/><ellipse cx="130" cy="60" rx="11" ry="8" transform="rotate(-20 130 60)"/><ellipse cx="190" cy="40" rx="11" ry="8" transform="rotate(-20 190 40)"/><ellipse cx="250" cy="50" rx="11" ry="8" transform="rotate(-20 250 50)"/></g><path d="M80 77V20M140 57V0M200 37V-20M260 47V-10" stroke-width="3"/></svg>
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
     <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화 (version shown from the VERSION file) -->
-    <!-- [v3.83 by Pickle] Now Playing 하단 단색 띠 잘림 수정(그라데이션 하단=root 배경색 단색으로 마감, .np-bg fixed inset:0, #np 100vh→100dvh→100%→max(100%,100lvh), .np-in min(100%,100dvh)+max-height:100%, html.npon overscroll-behavior:none, theme-color 곡별 npBase): 앱 버전 표시 v3.83 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.83</span></p>
+    <!-- [v3.84 by Pickle] Now Playing 높이 일치 수정(.np-in의 dvh 기준 높이 제거 → height:100%; max-height:100%로 #np 100lvh를 꽉 채움, Playlists·Audio·Chord Chart 어디서 열든 .np-main 위치 일치): 앱 버전 표시 v3.84 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.84</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
