@@ -1,8 +1,9 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
 // [v3.83 by Pickle] Now Playing 하단 단색 띠 잘림 수정(그라데이션 하단=root 배경색 단색 마감, .np-bg fixed inset:0, #np 100vh→100dvh→100%→max(100%,100lvh), .np-in min(100%,100dvh)+max-height:100%, html.npon overscroll-behavior:none, theme-color 곡별 npBase — 아이폰·아이패드·안드로이드 공통)에 따른 앱/캐시 버전(3.83) 갱신 — (v3.83 by Pickle: seamless Now Playing bottom band)
 // [v3.84 by Pickle] Now Playing 높이 일치 수정(.np-in의 dvh 기준 높이 제거 → height:100%; max-height:100%로 #np 100lvh를 꽉 채워 Playlists·Audio·Chord Chart 어디서 열든 내용 위치 일치)에 따른 앱/캐시 버전(3.84) 갱신 — (v3.84 by Pickle: Now Playing height match between Playlist and Audio tabs; hash = index.html sha256 앞 10자)
-const APP_VERSION = '3.84';
-const VERSION = '3.84-386defa50c';
+// [v3.85 by Pickle] 모든 메뉴 검색창 상단 고정 수정(Charts #q·Audio #recQ: .srching일 때 .searchwrap sticky + ::before 노치 배경 + ::after 100lvh 여백 / Setlists·Playlists Add songs #aq·#prQ: .searchwrap sticky + .sheet.srching 높이 고정 / visualViewport --vvh·--vvtop로 시트 .scrim을 키보드 위에 맞춤, html.kbd)에 따른 앱/캐시 버전(3.85) 갱신 — (v3.85 by Pickle: search box stays pinned on top in every menu; hash = index.html sha256 앞 10자)
+const APP_VERSION = '3.85';
+const VERSION = '3.85-d6b958d30e';
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 

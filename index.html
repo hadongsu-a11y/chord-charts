@@ -58,8 +58,17 @@ background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--hero3) 85
 .search{width:100%;font-size:16px;padding:13px 14px 13px 42px;border-radius:14px;border:1px solid var(--cardline);background:var(--card);box-shadow:var(--shadow);-webkit-appearance:none;appearance:none}
 .search:focus{outline:2px solid color-mix(in srgb,var(--hero2) 45%,transparent);outline-offset:1px}
 .sheet .search{box-shadow:none;background:var(--home)}
-/* v2.75: while a home search box has the keyboard, the page keeps room below it, so the box stays where the phone moved it even with one result */
-#home.srchhold::after{content:"";display:block;height:100vh;height:100lvh}
+/* [v3.85 by Pickle] 모든 메뉴 검색창 상단 고정 — v2.75의 #home.srchhold::after 방식을 홈 전체 탭 + 시트로 일반화(대체).
+   무슨 문제였나: 검색창을 누르면 iOS가 검색창을 키보드 위(위쪽)로 올려 주는데, 검색어를 입력해 결과 목록이 줄어들면 문서/시트 높이가 줄어 스크롤이 되돌아가고 검색창이 아래로 내려가 키보드에 가려졌다.
+   고친 방법(홈: #q → #viewSongs, #recQ → #viewAudio): 검색창에 포커스가 있거나 검색어가 남아 있으면 JS가 섹션에 .srching을 붙인다.
+   - .searchwrap을 position:sticky(top: 안전영역+8px)로 화면 상단에 고정 → 결과 목록은 그 아래로 스크롤된다.
+   - 맨 위에 고정된 상태(.stuck, JS가 스크롤 위치로 판정)일 때만 ::before 배경(--home, 높이 safe-t+8px)으로 노치/상태표시줄 영역을 덮는다. 고정 전에는 배경이 없어 탭·이전 요소를 가리지 않는다.
+   - padding-bottom 10px만큼 상자가 커지므로 돋보기 아이콘 세로 위치를 (100% - 10px)/2로 보정.
+   - ::after 100lvh 여백으로 결과가 1개로 줄어도 문서 높이를 유지 → 스크롤 위치가 튀지 않는다(v2.75와 같은 이유). */
+#viewSongs.srching .searchwrap,#viewAudio.srching .searchwrap{position:sticky;top:calc(var(--safe-t) + 8px);z-index:6;background:var(--home);padding-bottom:10px;margin-bottom:4px}
+#viewSongs.srching .searchwrap svg,#viewAudio.srching .searchwrap svg{top:calc((100% - 10px) / 2)}
+#viewSongs.srching.stuck .searchwrap::before,#viewAudio.srching.stuck .searchwrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--safe-t) + 8px);background:var(--home)}
+#viewSongs.srching::after,#viewAudio.srching::after{content:"";display:block;height:100vh;height:100lvh;pointer-events:none}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .card{--a:var(--verse);display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;background:var(--card);border:1px solid var(--cardline);border-radius:18px;box-shadow:var(--shadow);text-align:left;min-height:72px;position:relative;overflow:hidden;transition:transform .12s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .card:active{transform:scale(.985)}
@@ -134,8 +143,16 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .addrow.added .plus{background:color-mix(in srgb,var(--a) 14%,var(--card));color:var(--a)}
 
 /* ---------- sheet (dialog) ---------- */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--card);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 16px calc(var(--safe-b) + 16px);box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+/* [v3.85 by Pickle] 시트(.scrim/.sheet)를 가상 키보드 위 보이는 영역에 맞춤: --vvh/--vvtop는 JS가 visualViewport에서 넣는다(아이폰·아이패드·안드로이드 공통).
+   키보드가 올라오면 scrim 높이가 줄어 시트 바닥이 키보드 바로 위에 붙는다. 시트 최대 높이는 85vh와 보이는 영역의 90% 중 작은 값. */
+.scrim{position:fixed;left:0;right:0;top:var(--vvtop,0px);height:var(--vvh,100vh);background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:min(85vh,calc(var(--vvh,100vh) * .9));overflow:auto;border-radius:24px 24px 0 0;padding:10px 16px calc(var(--safe-b) + 16px);box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+/* [v3.85 by Pickle] 시트 검색(Setlists·Playlists의 Add songs #aq/#prQ) 상단 고정.
+   - .sheet.srching(검색창 포커스 또는 검색어 있음): 시트 높이를 고정해 결과가 1개로 줄어도 시트가 아래로 줄어들며 검색창이 내려가지 않게 한다.
+   - .sheet .searchwrap: 시트 스크롤 영역 안에서 position:sticky(top:0)로 시트 맨 위에 고정. 좌우 음수 마진(-16px)+패딩(16px)으로 고정 시 시트 전폭을 --card 색으로 덮고(돋보기 아이콘 left는 30px로 보정), 위 -10px/10px 상쇄로 고정 전 위치는 그대로 둔다. */
+.sheet.srching{height:min(85vh,calc(var(--vvh,100vh) * .9))}
+.sheet .searchwrap{position:sticky;top:0;z-index:3;background:var(--card);margin:-10px -16px 8px;padding:10px 16px}
+.sheet .searchwrap svg{left:30px}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--cardline);margin:0 auto 12px}
 .sheet h2{font:800 20px/1.2 var(--hfont);margin:0 0 12px}
 .sheet .list{gap:8px}
@@ -542,6 +559,9 @@ background:radial-gradient(90% 80% at 100% 0%,color-mix(in srgb,var(--hero3) 70%
 .addrow .t small{display:block;font:600 12.5px/1.3 -apple-system,sans-serif;color:var(--sub)}
 .addrow .mono svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sheet .bar.stick{position:sticky;bottom:calc(-1 * (var(--safe-b) + 16px));background:var(--card);margin:10px -16px calc(-1 * (var(--safe-b) + 16px));padding:10px 16px calc(var(--safe-b) + 14px);border-top:1px solid var(--cardline)}
+/* [v3.85 by Pickle] 키보드가 올라와 있으면(html.kbd, JS가 --vvh로 판정) 시트 하단 여백과 고정 바의 홈인디케이터 패딩을 줄여 Done 버튼이 키보드 위에 온전히 보이게 함 */
+html.kbd .sheet{padding-bottom:10px}
+html.kbd .sheet .bar.stick{bottom:-10px;margin-bottom:-10px;padding-bottom:8px}
 /* the "more" sheet */
 .mhead{display:flex;align-items:center;gap:14px;margin:0 0 14px}
 .mhead .rart{width:56px;height:56px;border-radius:16px;font-size:22px}
@@ -736,7 +756,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <svg class="cross" viewBox="0 0 66 90" aria-hidden="true"><defs><radialGradient id="crGlow" cx="50%" cy="34%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#ffc08c" stop-opacity=".14"/><stop offset="1" stop-color="#ffc08c" stop-opacity="0"/></radialGradient><linearGradient id="crFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffcfa6" stop-opacity=".82"/></linearGradient></defs><circle cx="33" cy="30" r="33" fill="url(#crGlow)"/><rect x="28" y="2" width="10" height="86" rx="5" fill="url(#crFill)"/><rect x="9" y="22" width="48" height="10" rx="5" fill="url(#crFill)"/><rect x="31" y="6" width="2" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
     <!-- [v3.75 by Pickle] Edited 날짜 표기 DD/MM/YY 간소화 (version shown from the VERSION file) -->
     <!-- [v3.84 by Pickle] Now Playing 높이 일치 수정(.np-in의 dvh 기준 높이 제거 → height:100%; max-height:100%로 #np 100lvh를 꽉 채움, Playlists·Audio·Chord Chart 어디서 열든 .np-main 위치 일치): 앱 버전 표시 v3.84 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.84</span></p>
+    <!-- [v3.85 by Pickle] 모든 메뉴 검색창 상단 고정(Charts #q·Audio #recQ sticky + 100lvh 여백, Setlists·Playlists Add songs 시트 #aq/#prQ 높이 고정+sticky, visualViewport --vvh/--vvtop 키보드 대응): 앱 버전 표시 v3.85 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.85</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1210,6 +1231,24 @@ function showStoreNote(){
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+/* [v3.85 by Pickle] 가상 키보드 대응: visualViewport의 높이(--vvh)·상단 오프셋(--vvtop)을 CSS 변수로 documentElement에 반영한다(아이폰 Safari/PWA·아이패드·안드로이드 Chrome 공통).
+   - .scrim(시트 배경, position:fixed)을 키보드 위 보이는 영역에 맞춰 시트 바닥이 키보드 바로 위에 붙게 한다.
+   - 홈 검색창(sticky)의 top과 높이 계산도 이 변수를 쓴다.
+   - 키보드가 올라온 상태(높이가 window.innerHeight보다 120px 이상 작음)면 html.kbd를 붙인다. */
+(() => {
+  const de = document.documentElement;
+  const upd = () => {
+    const vv = window.visualViewport;
+    const h = vv ? vv.height : window.innerHeight;
+    de.style.setProperty('--vvh', Math.round(h) + 'px');
+    de.style.setProperty('--vvtop', Math.round(vv ? vv.offsetTop : 0) + 'px');
+    de.classList.toggle('kbd', h < window.innerHeight - 120);
+  };
+  upd();
+  window.addEventListener('resize', upd);
+  window.addEventListener('orientationchange', upd);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', upd); window.visualViewport.addEventListener('scroll', upd); }
+})();
 
 /* ================= Home: songs ================= */
 const ACC = ['verse', 'chorus', 'bridge', 'intro', 'pre'];
@@ -1364,9 +1403,11 @@ function playSet(start){
 }
 $('playSet').onclick = () => playSet(0);
 $('addSongs').onclick = () => {
-  const html = `<h2>Add songs</h2><input id="aq" class="search" type="search" placeholder="Search songs"><ul class="list" id="aList"></ul>
+  /* [v3.85 by Pickle] Add songs 시트 검색창(#aq)을 홈과 같은 .searchwrap(돋보기 아이콘 포함)으로 감싸고, openSheet 뒤 .sheet에 상단 고정(searchHold)을 연결 */
+  const html = `<h2>Add songs</h2><div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="aq" class="search" type="search" placeholder="Search songs" autocomplete="off"></div><ul class="list" id="aList"></ul>
     <div class="bar"><button class="btn primary" id="aDone">Done</button><span id="aMsg" class="note"></span></div>`;
   const close = openSheet(html);
+  searchHold($('aq'), $('sheetHost').querySelector('.sheet'));
   const draw = () => {
     const q = $('aq').value.trim().toLowerCase();
     $('aList').innerHTML = SONGS.filter(s => !q || s.title.toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title)).map(s =>
@@ -3344,12 +3385,46 @@ function recRender(){
   $('recStore').innerHTML = storeRow();
 }
 $('recQ').addEventListener('input', recRender);
-(() => { // v2.75: keep the search box in place while the keyboard is open (few results no longer pull the page back down)
-  const home = $('home'), ids = ['q', 'recQ'];
-  const on = () => home.classList.add('srchhold');
-  const off = () => setTimeout(() => { if (!ids.includes((document.activeElement || {}).id)) home.classList.remove('srchhold'); }, 250);
-  ids.forEach(id => { const el = $(id); el.addEventListener('focus', on); el.addEventListener('blur', off); });
-})();
+/* [v3.85 by Pickle] 검색창 상단 고정 공통 처리 — v2.75의 #home.srchhold IIFE(#home.srchhold::after)를 모든 검색창으로 확장·대체.
+   검색창에 포커스가 있거나 검색어가 남아 있을 때만 host에 .srching을 붙인다(blur 뒤 250ms에 다시 확인).
+   - 홈: #q → #viewSongs(Charts), #recQ → #viewAudio(Audio). .searchwrap이 sticky로 상단 고정되고, 맨 위에 붙은 상태(.stuck)면 ::before 배경으로 노치/상태표시줄까지 덮는다.
+   - 시트(Setlists/Playlists의 Add songs): #aq·#prQ → openSheet 뒤 .sheet을 host로 searchHold()에 연결(.sheet.srching + .sheet .searchwrap sticky, .stuck 불필요). */
+function searchHold(inp, host){
+  if (!inp || !host) return;
+  const isSheet = host.classList.contains('sheet');
+  const wrap = host.querySelector('.searchwrap');
+  let raf = 0;
+  const stick = () => {
+    raf = 0;
+    if (isSheet || !wrap) return;
+    const t = parseFloat(getComputedStyle(wrap).top) || 0;
+    host.classList.toggle('stuck', host.classList.contains('srching') && wrap.getBoundingClientRect().top <= t + 0.5);
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(stick); };
+  /* 검색어가 바뀐 직후(목록 재렌더 뒤): 결과 첫 줄이 고정된 검색창 밑에 가리지 않게 맞춘다.
+     - 홈: 스크롤이 고정 지점을 지나쳐 있으면 검색창의 원래 자리가 고정 지점(top)에 오도록 문서를 살짝 되올림
+     - 시트: 시트 스크롤을 맨 위로 → 결과가 고정된 검색창 바로 아래부터 보인다 */
+  const afterInput = () => {
+    host.classList.toggle('srching', document.activeElement === inp || !!inp.value.trim());
+    if (isSheet) { host.scrollTop = 0; return; }
+    if (!wrap) return;
+    const t = parseFloat(getComputedStyle(wrap).top) || 0;
+    const r = wrap.getBoundingClientRect();
+    if (r.top < t - 0.5) window.scrollTo(0, Math.max(0, Math.round(r.top + window.scrollY - t)));
+  };
+  const upd = () => { host.classList.toggle('srching', document.activeElement === inp || !!inp.value.trim()); stick(); };
+  inp.addEventListener('focus', upd);
+  inp.addEventListener('input', () => { afterInput(); stick(); });
+  inp.addEventListener('blur', () => setTimeout(upd, 250));
+  if (!isSheet) {
+    window.addEventListener('scroll', ask, {passive: true});
+    window.addEventListener('resize', ask);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', ask);
+  }
+  upd();
+}
+searchHold($('q'), $('viewSongs'));
+searchHold($('recQ'), $('viewAudio'));
 /* v2.81: play the whole list shown, in order or shuffled (choice kept on this device) */
 const SHUFK = 'wtc-shuffle';
 function recShuf(){ try { return localStorage.getItem(SHUFK) === '1'; } catch (e) { return false; } }
@@ -3547,8 +3622,10 @@ $('offPl').onclick = () => {
 $('addRecs').onclick = () => {
   const pl = plOpen; if (!pl) return;
   if (!recAll().length) { catLoad(true); toast('The song list isn\u2019t here yet. Try again in a moment.'); return; }
-  const close = openSheet(`<h2>Add songs</h2><input id="prQ" class="search" type="search" placeholder="Search recordings" autocomplete="off"><ul class="list" id="prList"></ul>
+  /* [v3.85 by Pickle] Playlists Add songs 시트 검색창(#prQ)도 .searchwrap(돋보기 아이콘 포함)으로 감싸고, openSheet 뒤 .sheet에 상단 고정(searchHold)을 연결 */
+  const close = openSheet(`<h2>Add songs</h2><div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="prQ" class="search" type="search" placeholder="Search recordings" autocomplete="off"></div><ul class="list" id="prList"></ul>
     <div class="bar stick"><span id="prMsg" class="note"></span><span class="grow" style="flex:1"></span><button class="btn primary" id="prDone">Done</button></div>`);
+  searchHold($('prQ'), $('sheetHost').querySelector('.sheet'));
   const draw = () => {
     const q = $('prQ').value.trim().toLowerCase();
     const list = recAll().filter(r => !q || r.title.toLowerCase().includes(q));
