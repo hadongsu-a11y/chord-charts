@@ -799,10 +799,11 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
     <!-- [v3.95 by Claude] Now Playing의 Chord chart 버튼으로 연 차트는 연습용: 위쪽 녹음 재생 줄 숨김, 뒤로 가면 Now Playing으로: 앱 버전 표시 v3.95 갱신 -->
     <!-- [v3.96 by Claude] 미니 플레이어 위치를 모든 탭(Charts·Setlists·Audio·Playlists)에서 같은 높이로 고정: 앱 버전 표시 v3.96 갱신 -->
+    <!-- [v4.00 by Claude] 내 기기 동기화 추가: 앱 버전 표시 v4.00 갱신 -->
     <!-- [v3.99 by Claude] 팀 셋리스트·팀 플레이리스트 기능 삭제: 앱 버전 표시 v3.99 갱신 -->
     <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.99</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.00</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -830,6 +831,12 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <button id="newSet" class="newset"><b>+</b> New setlist</button>
       <ul id="setList" class="list"></ul>
       <p id="storeNote" class="note">Your setlists are saved on this phone only.</p>
+      <!-- [v4.00 by Claude] 내 기기끼리 셋리스트·플레이리스트 자동 동기화(앨리스 님: "한군데 만들면 자동으로 내 기기에 모두 나타나게"). 동기화 코드는 각 기기 localStorage에만 저장, 앱 코드·저장소에는 없음. 팀원은 쓰지 않는다. -->
+      <details class="note" id="syncBox"><summary>Sync my devices</summary>
+        <p>Type the same sync code on each of your devices. Your setlists and playlists then stay the same on all of them when you are online.</p>
+        <input id="syncCode" class="search" type="password" autocomplete="off" placeholder="Sync code">
+        <div class="bar"><button id="syncSave" class="btn">Save code</button><button id="syncOff" class="btn">Turn off</button><span id="syncMsg"></span></div>
+      </details>
     </div>
     <div id="setEdit" class="hidden">
       <button id="backSets" class="backlink">&#8249; Setlists</button>
@@ -1263,7 +1270,77 @@ try {
   localStorage.setItem(STORE_KEY + '.t', '1'); localStorage.removeItem(STORE_KEY + '.t');
 } catch (e) { storeOK = false; }
 if (!Array.isArray(state.favs)) state.favs = []; /* [v3.71 by Pickle] 기존 저장 데이터 호환: favs가 없거나 배열이 아니면 빈 배열로 초기화 */
-function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { storeOK = false; showStoreNote(); } }
+function save(){ syncStamp(); try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { storeOK = false; showStoreNote(); } if (SYNC.dirty) syncSoon(); }
+/* [v4.00 by Claude] 내 기기 동기화(셋리스트·플레이리스트만). 앨리스 님 Cloudflare의 worship-sync 워커에 저장.
+   - 각 리스트에 마지막 수정 시각(ts)을 붙이고, 지운 리스트는 지운 시각(state.syncDel)을 남긴다. 합칠 때는 리스트마다 더 새 것이 이기고, 지운 시각이 더 늦으면 지운 것이 이긴다.
+   - 처음 동기화할 때 이 기기의 리스트는 그대로 두고 다른 기기의 리스트를 더하기만 한다. 인터넷이 없으면 지금처럼 이 기기에서만 쓰고, 연결되면 다시 맞춘다.
+   - 동기화 코드가 없는 기기(팀원)는 아무것도 하지 않는다. 워커 코드는 chord-app/sync-worker/worker.js (같은 합치기 규칙). */
+const SYNC_URL = 'https://worship-sync.practicejazz.workers.dev/lists', SYNCK = 'wtc.synckey', SYNCS = 'wtc.syncsnap';
+const SYNC = {busy: false, dirty: false, t: 0, msg: ''};
+function syncKey(){ try { return localStorage.getItem(SYNCK) || ''; } catch (e) { return ''; } }
+const h32 = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
+const listSig = l => h32(JSON.stringify([l.name, l.items]));
+function syncSnap(){ try { return JSON.parse(localStorage.getItem(SYNCS) || '{}') || {}; } catch (e) { return {}; } }
+function syncSnapSave(){ const m = {}; ['setlists', 'playlists'].forEach(k => (state[k] || []).forEach(l => { m[l.id] = listSig(l); })); try { localStorage.setItem(SYNCS, JSON.stringify(m)); } catch (e) {} }
+function syncStamp(){
+  if (!syncKey()) return;
+  const snap = syncSnap(), now = Date.now(), seen = new Set(); let ch = false;
+  if (!state.syncDel || typeof state.syncDel !== 'object') state.syncDel = {};
+  ['setlists', 'playlists'].forEach(k => (state[k] || []).forEach(l => { seen.add(l.id); if (snap[l.id] !== listSig(l) || !l.ts) { l.ts = Math.max(now, (l.ts || 0) + 1); ch = true; } }));
+  for (const id in snap) if (!seen.has(id)) { state.syncDel[id] = now; ch = true; }
+  if (ch) { SYNC.dirty = true; syncSnapSave(); }
+}
+function mergeLists(a, b){
+  const del = Object.assign({}, (a && a.del) || {});
+  for (const [k, t] of Object.entries((b && b.del) || {})) if (!(del[k] >= t)) del[k] = t;
+  const cut = Date.now() - 90 * 864e5;
+  for (const k in del) if (!(del[k] >= cut)) delete del[k];
+  const out = {del};
+  for (const kind of ['setlists', 'playlists']) {
+    const m = new Map();
+    for (const l of [].concat((a && a[kind]) || [], (b && b[kind]) || [])) {
+      if (!l || typeof l.id !== 'string' || !Array.isArray(l.items)) continue;
+      const o = m.get(l.id); if (!o || (l.ts || 0) > (o.ts || 0)) m.set(l.id, l);
+    }
+    out[kind] = [...m.values()].filter(l => !(del[l.id] >= (l.ts || 0))).sort((x, y) => x.id < y.id ? 1 : x.id > y.id ? -1 : 0);
+  }
+  return out;
+}
+function syncSoon(ms){ clearTimeout(SYNC.t); SYNC.t = setTimeout(syncRun, ms || 1500); }
+function syncUI(){ const m = document.getElementById('syncMsg'); if (m) m.textContent = syncKey() ? (SYNC.msg || 'On.') : 'Off on this device.'; }
+function syncApply(m){
+  const before = JSON.stringify([state.setlists, state.playlists]);
+  state.setlists = m.setlists; state.playlists = m.playlists; state.syncDel = m.del;
+  syncSnapSave();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (JSON.stringify([state.setlists, state.playlists]) === before) return;
+  if (editing) { const e2 = state.setlists.find(x => x.id === editing.id); if (e2) { editing = e2; renderItems(); } }
+  else if (!$('setsIndex').classList.contains('hidden')) renderSets();
+  if (plOpen) { const p2 = state.playlists.find(x => x.id === plOpen.id); if (p2) { plOpen = p2; renderPl(); } }
+  else if (!$('plIndex').classList.contains('hidden')) renderPls();
+}
+async function syncRun(){
+  const key = syncKey(); if (!key || SYNC.busy || navigator.onLine === false) return;
+  SYNC.busy = true; const sent = SYNC.dirty; SYNC.dirty = false;
+  const mine = () => ({setlists: state.setlists, playlists: state.playlists || [], del: state.syncDel || {}});
+  try {
+    const opt = {headers: {'X-Sync-Key': key}, cache: 'no-store'};
+    if (sent) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(mine()); }
+    const r = await fetch(SYNC_URL, opt);
+    if (r.status === 401) { SYNC.msg = 'This sync code was refused.'; throw new Error('key'); }
+    if (!r.ok) throw new Error(String(r.status));
+    const remote = await r.json();
+    const m = mergeLists(mine(), remote);
+    if (JSON.stringify(m) !== JSON.stringify(mergeLists(remote, {}))) SYNC.dirty = true; // 이 기기에만 있는 변경이 남아 있으면 다시 올림
+    syncApply(m);
+    SYNC.msg = 'Synced at ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + '.';
+  } catch (e) {
+    if (sent) SYNC.dirty = true;
+    if (!(e && e.message === 'key')) SYNC.msg = 'Could not sync. It will try again when you are online.';
+  }
+  SYNC.busy = false; syncUI();
+  if (SYNC.dirty && SYNC.msg.indexOf('refused') < 0) syncSoon(15000);
+}
 /* [v3.92 by Pickle] 곡별 총 재생수 — localStorage 전용 키(wtc.plays)에 {"[recording id]": count}로 영구 저장한다.
    - setlists·offline 등 다른 저장 키(state)와 분리되어 있어 setlists 저장/복원으로 덮어써지지 않는다.
    - 앱 안에 초기화·삭제·수정 UI는 두지 않는다. 곡이 끝까지 재생 완료(ended)될 때만 playInc()가 +1 한다(반복 재생 버튼 없음).
@@ -3520,6 +3597,19 @@ function storeDraw(){
 
 /* ---------- Playlists ---------- */
 if (!Array.isArray(state.playlists)) state.playlists = [];
+/* [v4.00 by Claude] 동기화 시작: 열 때, 다시 화면에 돌아올 때, 인터넷이 다시 연결될 때, 화면이 켜져 있는 동안 2분마다 */
+$('syncSave').onclick = () => {
+  const k = $('syncCode').value.trim();
+  if (k.length < 8) { $('syncMsg').textContent = 'Use at least 8 characters.'; return; }
+  try { localStorage.setItem(SYNCK, k); } catch (e) {}
+  $('syncCode').value = ''; SYNC.msg = 'Syncing…'; syncUI(); save(); syncRun();
+};
+$('syncOff').onclick = () => { try { localStorage.removeItem(SYNCK); localStorage.removeItem(SYNCS); } catch (e) {} SYNC.msg = ''; syncUI(); };
+syncUI();
+if (syncKey()) { syncStamp(); setTimeout(syncRun, 1200); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncRun(); });
+window.addEventListener('online', () => syncRun());
+setInterval(() => { if (document.visibilityState === 'visible') syncRun(); }, 120000);
 let plOpen = null, plDelArmed = false;
 function plItem(r){ return {id: r.id, t: r.title, f: r.file || '', u: r.u || ''}; }
 function plRec(it){ const r = CAT.by[it.id]; if (r) return r; const u = it.u || (it.f ? audBase() + '/' + it.f.split('/').map(encodeURIComponent).join('/') : ''); return u ? {id: it.id, title: it.t, file: it.f, u} : null; }
