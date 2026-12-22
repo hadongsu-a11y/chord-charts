@@ -800,8 +800,9 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
     <!-- [v3.95 by Claude] Now Playing의 Chord chart 버튼으로 연 차트는 연습용: 위쪽 녹음 재생 줄 숨김, 뒤로 가면 Now Playing으로: 앱 버전 표시 v3.95 갱신 -->
     <!-- [v3.96 by Claude] 미니 플레이어 위치를 모든 탭(Charts·Setlists·Audio·Playlists)에서 같은 높이로 고정: 앱 버전 표시 v3.96 갱신 -->
+    <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.97</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.98</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -830,11 +831,11 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <div id="teamSets"></div>
       <ul id="setList" class="list"></ul>
       <p id="storeNote" class="note">Your setlists are saved on this phone only.</p>
-      <details class="note"><summary>Backup or move setlists</summary>
-        <p>Copy the backup and keep it in Notes. To restore, paste it below and tap Restore. A shared setlist link can be pasted here too.</p>
-        <div class="bar"><button id="copyBk" class="btn">Copy backup</button></div>
-        <textarea id="bkText" placeholder="Paste a backup or a setlist link here"></textarea>
-        <div class="bar"><button id="restoreBk" class="btn">Restore</button><span id="bkMsg"></span></div>
+      <!-- [v3.98 by Claude] 백업·복원 기능 삭제(앨리스 님: "백업 리무브 이거 없애라. 백업 필요없다"). 홈 화면 앱 사용자가 공유 셋리스트 링크를 넣는 칸만 남김. -->
+      <details class="note"><summary>Add a shared setlist</summary>
+        <p>Paste a setlist link that someone sent you, then tap Add.</p>
+        <textarea id="bkText" placeholder="Paste a setlist link here"></textarea>
+        <div class="bar"><button id="restoreBk" class="btn">Add</button><span id="bkMsg"></span></div>
       </details>
       <!-- [v3.97 by Claude] 팀 셋리스트·팀 플레이리스트 발행 키(리더 전용). 키는 이 기기 localStorage에만 저장되고 코드·저장소에는 없다. -->
       <details class="note" id="teamKeyBox"><summary>Team publishing (leader only)</summary>
@@ -1326,7 +1327,7 @@ function playInc(id){
 function showStoreNote(){
   document.getElementById('storeNote').textContent = storeOK
     ? 'Your setlists are saved on this phone only.'
-    : 'This browser is not keeping data, so setlists will be lost when you close the page. Use Copy backup to keep them.';
+    : 'This browser is not keeping data, so setlists will be lost when you close the page.';
 }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1524,28 +1525,13 @@ $('addSongs').onclick = () => {
   $('aDone').onclick = close;
 };
 
-/* backup */
-$('copyBk').onclick = async () => {
-  const txt = JSON.stringify({setlists: state.setlists});
-  $('bkText').value = txt;
-  try { await navigator.clipboard.writeText(txt); $('bkMsg').textContent = 'Copied.'; }
-  catch (e) { $('bkText').select(); $('bkMsg').textContent = 'Select the text above and copy it.'; }
-};
+/* [v3.98 by Claude] 공유 셋리스트 링크 붙여넣기(백업·복원은 삭제) */
 $('restoreBk').onclick = () => {
   const sh = readShare($('bkText').value);
-  if (sh && !/^\s*\{/.test($('bkText').value)) {
-    if (!sh.items.some(it => byId[it.songId])) { $('bkMsg').textContent = 'None of these songs are in this app yet.'; return; }
-    const r = addShared(sh); renderSets(); $('bkText').value = '';
-    $('bkMsg').textContent = r.dup ? 'You already have this setlist.' : 'Added ' + r.sl.name + '.';
-    return;
-  }
-  try {
-    const d = JSON.parse($('bkText').value);
-    if (!Array.isArray(d.setlists)) throw 0;
-    const have = new Set(state.setlists.map(s => s.id));
-    d.setlists.forEach(sl => { if (sl && sl.id && Array.isArray(sl.items) && !have.has(sl.id)) state.setlists.push({id: String(sl.id), name: String(sl.name || 'Setlist'), items: sl.items.map(it => ({songId: String(it.songId), key: String(it.key)}))}); });
-    save(); renderSets(); $('bkMsg').textContent = 'Restored.';
-  } catch (e) { $('bkMsg').textContent = 'That backup could not be read.'; }
+  if (!sh) { $('bkMsg').textContent = 'That link could not be read.'; return; }
+  if (!sh.items.some(it => byId[it.songId])) { $('bkMsg').textContent = 'None of these songs are in this app yet.'; return; }
+  const r = addShared(sh); renderSets(); $('bkText').value = '';
+  $('bkMsg').textContent = r.dup ? 'You already have this setlist.' : 'Added ' + r.sl.name + '.';
 };
 
 /* ================= Share a setlist as a link ================= */
@@ -1609,7 +1595,7 @@ function offerShared(sh){
     <p class="note"><b>${esc(sh.name)}</b> · ${sh.items.length} song${sh.items.length === 1 ? '' : 's'}${miss ? ` (${miss} not in this app yet, so left out)` : ''}</p>
     <ul class="shlist">${rows}</ul>
     <div class="bar"><button class="btn primary" id="shAdd">Add to my setlists</button><button class="btn" id="shPlay">Play now</button><button class="btn" id="shNo">Cancel</button></div>
-    ${ios && !standalone ? '<p class="note">Using the app from your home screen? Copy this page\'s link, open the app, and paste it in My setlists, under Backup or move setlists.</p>' : ''}`);
+    ${ios && !standalone ? '<p class="note">Using the app from your home screen? Copy this page\'s link, open the app, and paste it in Setlists, under Add a shared setlist.</p>' : ''}`);
   const ok = sh.items.some(it => byId[it.songId]);
   if (!ok) { $('shAdd').disabled = true; $('shPlay').disabled = true; }
   $('shNo').onclick = close;
@@ -1692,11 +1678,12 @@ $('plBkGo').onclick = () => {
    - 발행: 리더가 Setlists의 Team publishing에 GitHub 키를 한 번 넣으면(이 기기 localStorage에만 저장), 셋리스트·플레이리스트 화면에 Publish to team / Remove from team이 보인다.
      발행할 때 GitHub API로 team.json을 읽고 그 항목만 바꿔 다시 저장한다. 키는 앱 코드·저장소·노트 어디에도 없다.
    - 개인 셋리스트·플레이리스트는 그대로다. 팀원 화면에는 사이트가 갱신되는 약 1분 뒤에 나타난다. */
+// [v3.98 by Claude] 버그 수정: 팀 발행 키 함수 이름이 오디오 쪽 teamKey()와 겹쳐, 발행 때 GitHub 키 대신 오디오 코드가 보내져 거절되고 모든 기기에 Publish to team이 보였다. teamPubKey()로 이름을 바꿈.
 const TEAM_REPO = 'hadongsu-a11y/chord-charts', TEAM_FILE = 'team.json', TEAMK = 'wtc.team', TEAMPUB = 'wtc.teamkey';
 const TEAM = {data: {setlists: [], playlists: []}, at: 0};
 const teamOk = d => !!d && Array.isArray(d.setlists) && Array.isArray(d.playlists);
 try { const c = JSON.parse(localStorage.getItem(TEAMK) || 'null'); if (teamOk(c)) TEAM.data = c; } catch (e) {}
-function teamKey(){ try { return localStorage.getItem(TEAMPUB) || ''; } catch (e) { return ''; } }
+function teamPubKey(){ try { return localStorage.getItem(TEAMPUB) || ''; } catch (e) { return ''; } }
 function teamSave(d){ TEAM.data = d; try { localStorage.setItem(TEAMK, JSON.stringify(d)); } catch (e) {} renderTeam(); }
 async function teamLoad(force){
   if (!force && Date.now() - TEAM.at < 30e3) return;
@@ -1713,7 +1700,7 @@ const b64std = {
   dec: str => new TextDecoder().decode(Uint8Array.from(atob(String(str).replace(/\s/g, '')), c => c.charCodeAt(0)))
 };
 async function teamPut(mut, msg){
-  const key = teamKey(); if (!key) { toast('Add the team key first (Setlists, Team publishing).'); return false; }
+  const key = teamPubKey(); if (!key) { toast('Add the team key first (Setlists, Team publishing).'); return false; }
   const api = `https://api.github.com/repos/${TEAM_REPO}/contents/${TEAM_FILE}`;
   const h = {Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json'};
   try {
@@ -1742,7 +1729,7 @@ function teamPlCard(pl){
   return `<li style="position:relative"><button class="scard pcard" data-tpl="${esc(pl.id)}" style="--a:var(--chorus)">${plCover(pl)}<span class="t">${esc(pl.name)}</span><span class="c">Team · ${plural(pl.items.length, 'song')}</span><span class="m">${esc(names)}</span></button>${pl.items.length ? `<button class="playc" data-tpplay="${esc(pl.id)}" aria-label="Play ${esc(pl.name)}" style="--a:var(--chorus)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg></button>` : ''}</li>`;
 }
 function renderTeam(){
-  const d = TEAM.data, own = !!teamKey();
+  const d = TEAM.data, own = !!teamPubKey();
   if ($('teamSets')) $('teamSets').innerHTML = d.setlists.length ? `<p class="sec-hd">Team setlists</p><ul class="list">${d.setlists.map(teamSetCard).join('')}</ul><p class="sec-hd">My setlists</p>` : '';
   if ($('teamPls')) $('teamPls').innerHTML = d.playlists.length ? `<p class="sec-hd">Team playlists</p><ul class="list">${d.playlists.map(teamPlCard).join('')}</ul><p class="sec-hd">My playlists</p>` : '';
   const sOn = !!(editing && d.setlists.some(x => x.id === editing.id)), pOn = !!(plOpen && d.playlists.some(x => x.id === plOpen.id));
