@@ -735,6 +735,18 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .npr::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:0;background:#fff}
 .npr:disabled{opacity:.45}
 .np-times{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;margin-top:-1px}
+/* [v4.05 by Claude] 구간 반복(A-B): 시간 줄 가운데 버튼, 막대 위 A/B 손잡이를 끌어 조정 */
+.np-times{align-items:center;opacity:1}
+.np-times span{opacity:.72}
+.lp-btn:disabled{opacity:.4}
+.lp-wrap{position:relative}
+.np-seek.lp .lp-wrap{padding-top:18px}
+.lp-band{position:absolute;bottom:11.5px;height:5px;background:#7fe0a6;border-radius:3px;pointer-events:none;opacity:.55}
+.lp-h{position:absolute;bottom:19px;width:30px;height:24px;margin:0 0 0 -15px;padding:0;border:0;border-radius:8px 8px 8px 8px;background:#7fe0a6;color:#0c2a1a;font:800 12px/24px var(--hfont);touch-action:none;cursor:grab;z-index:2}
+.lp-h::after{content:'';position:absolute;left:14px;top:24px;width:2px;height:9px;background:#7fe0a6}
+.lp-band[hidden],.lp-h[hidden]{display:none}
+.lp-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;min-height:30px;padding:0 14px;font:700 12.5px var(--hfont);-webkit-tap-highlight-color:transparent}
+.lp-btn.on{background:#7fe0a6;border-color:#7fe0a6;color:#0c2a1a}
 .np-ctl{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:2px auto 0;max-width:400px;width:100%}
 .np-b{flex:none;position:relative;width:54px;height:58px;border:0;background:none;color:#fff;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;-webkit-tap-highlight-color:transparent;transition:transform .1s}
 .np-b:active{transform:scale(.9)}
@@ -810,12 +822,13 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v4.02 by Claude] Now Playing 아래 가로선 수정(배경을 화면 아래 띠까지 늘림): 앱 버전 표시 v4.02 갱신 -->
     <!-- [v4.03 by Claude] Now Playing 배경 6종 삭제: 앱 버전 표시 v4.03 갱신 -->
     <!-- [v4.04 by Claude] Now Playing 배경 2종 추가: 앱 버전 표시 v4.04 갱신 -->
+    <!-- [v4.05 by Claude] Now Playing 구간 반복(A-B Loop) 추가: 앱 버전 표시 v4.05 갱신 -->
     <!-- [v4.01 by Claude] 동기화 칸 이름을 Link with leader로 변경: 앱 버전 표시 v4.01 갱신 -->
     <!-- [v4.00 by Claude] 내 기기 동기화 추가: 앱 버전 표시 v4.00 갱신 -->
     <!-- [v3.99 by Claude] 팀 셋리스트·팀 플레이리스트 기능 삭제: 앱 버전 표시 v3.99 갱신 -->
     <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.04</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.05</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -970,8 +983,10 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <div class="np-side">
         <div class="np-info"><h2 id="npT"></h2><div class="np-tags" id="npTags"></div></div>
         <div class="np-seek">
-          <input id="npSeek" class="npr" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the song">
-          <div class="np-times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+          <div class="lp-wrap" id="lpWrap"><div class="lp-band" id="lpBand" hidden></div>
+            <input id="npSeek" class="npr" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the song">
+            <button class="lp-h" id="lpA" aria-label="Loop start" hidden>A</button><button class="lp-h" id="lpB" aria-label="Loop end" hidden>B</button></div>
+          <div class="np-times"><span id="npCur">0:00</span><button class="lp-btn" id="lpBtn">A-B Loop</button><span id="npDur">0:00</span></div>
         </div>
         <div class="np-ctl">
           <button class="np-b" id="npPrev" aria-label="Previous song"><svg viewBox="0 0 24 24"><rect x="4.8" y="5" width="2.6" height="14" rx="1.1"/><path d="M19 6.2v11.6a1 1 0 0 1-1.5.86l-8.7-5.8a1 1 0 0 1 0-1.72l8.7-5.8A1 1 0 0 1 19 6.2z"/></svg></button>
@@ -4903,6 +4918,7 @@ async function apLoad(i, play){
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: play with the silent switch on
   const u = recUrl(r), off = !!OFF.idx[u];
   if (!off && !teamKey()) { AP.i = i; apUI(); return askTeamKey(() => apLoad(i, true), false, 'Play'); }
+  if (LP.id !== r.id) { LP.a = LP.b = null; clearInterval(LP.timer); LP.timer = 0; } // [v4.05 by Claude]
   const tok = ++AP.tok;
   AP.i = i; AP.loading = !!play; AP.failed = false;
   const old = AP.blob; AP.blob = '';
@@ -4934,6 +4950,7 @@ function apSkip(d){ if (!apCur() || !isFinite(AE.duration)) return; AE.currentTi
 function apPrev(){ if (!apCur()) return; if (AE.currentTime > 3 || AP.i === 0) { AE.currentTime = 0; if (AE.paused) apToggle(); apTime(); } else apLoad(AP.i - 1, true); }
 function apNext(){ if (AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); }
 function apStop(){
+  lpClear(); // [v4.05 by Claude]
   AP.tok++; AE.pause(); AE.removeAttribute('src'); try { AE.load(); } catch (e) {}
   if (AP.blob) { URL.revokeObjectURL(AP.blob); AP.blob = ''; }
   AP.q = []; AP.i = -1; AP.loading = false; AP.failed = false; AP.plId = null;
@@ -4956,9 +4973,10 @@ async function apFail(){
 AE.addEventListener('playing', () => { AP.loading = false; apUI(); });
 AE.addEventListener('waiting', () => { if (!AE.paused) { AP.loading = true; apUI(); } });
 ['play', 'pause', 'loadedmetadata', 'durationchange'].forEach(ev => AE.addEventListener(ev, () => { if (AE.src === SILENT) return; apUI(); }));
-AE.addEventListener('timeupdate', () => { if (AE.src !== SILENT) { apTime(); const r = apCur(); if (r) playMark('ae', r.id, AE.currentTime); } }); // [v3.94 by Claude] 7:00에 1회 카운트
+AE.addEventListener('timeupdate', () => { if (AE.src !== SILENT) { lpTick(); apTime(); const r = apCur(); if (r) playMark('ae', r.id, AE.currentTime); } }); // [v3.94 by Claude] 7:00에 1회 카운트
 AE.addEventListener('ended', () => {
   if (AE.src === SILENT) return;
+  if (lpOn()) { lpJump(); const p = AE.play(); if (p) p.catch(() => {}); return; } // [v4.05 by Claude]
   const done = apCur(); if (done) playEnd('ae', done.id); /* [v3.94 by Claude] 7:00에 이미 셌으면 다시 세지 않음 */ // [v3.92 by Pickle] Audio 탭·Playlists 탭 재생이 끝까지 완료되면 그 곡의 총 재생수 +1 (다음 곡으로 넘어가기 전에 현재 곡 기준으로 1회)
   if (AP.auto && AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); else apUI();
 });
@@ -5030,6 +5048,60 @@ function apTime(){
   s.disabled = !d;
 }
 const NPD = {drag: false};
+/* [v4.05 by Claude] 구간 반복(A-B). 버튼: 시작(A) 지정 → 끝(B) 지정 → 해제. 곡이 바뀌면 해제. */
+const LP = {id: null, a: null, b: null, last: 0, timer: 0};
+function lpClear(){ LP.a = LP.b = null; clearInterval(LP.timer); LP.timer = 0; lpUI(); }
+function lpOn(){ const r = apCur(); return !!(r && LP.id === r.id && LP.a !== null && LP.b !== null); }
+function lpJump(){ AE.currentTime = LP.a; LP.last = LP.a; apTime(); apPos(); }
+function lpTick(){
+  if (!lpOn() || AE.paused || AE.src === SILENT) return;
+  const t = AE.currentTime;
+  if (t >= LP.b && LP.last < LP.b + 0.05) return lpJump(); // reaching or passing B goes back to A
+  LP.last = t;
+}
+function lpUI(){
+  const r = apCur(), d = AE.duration;
+  if (!r || LP.id !== r.id) { LP.a = LP.b = null; clearInterval(LP.timer); LP.timer = 0; }
+  const has = LP.a !== null, on = has && LP.b !== null, ok = has && isFinite(d) && d > 0;
+  $('lpWrap').parentElement.classList.toggle('lp', has);
+  const at = f => `calc(8px + (100% - 16px) * ${f.toFixed(4)})`;
+  $('lpA').hidden = !ok; $('lpB').hidden = !(ok && on); $('lpBand').hidden = !(ok && on);
+  if (ok) $('lpA').style.left = at(LP.a / d);
+  if (ok && on) { $('lpB').style.left = at(LP.b / d); $('lpBand').style.left = at(LP.a / d); $('lpBand').style.width = `calc((100% - 16px) * ${((LP.b - LP.a) / d).toFixed(4)})`; }
+  const btn = $('lpBtn');
+  btn.textContent = on ? `Stop loop ${fmtT(LP.a)}\u2013${fmtT(LP.b)}` : has ? 'Set end (B)' : 'A-B Loop';
+  btn.classList.toggle('on', has); btn.disabled = !(r && isFinite(d) && d > 0);
+}
+function lpPress(){
+  const r = apCur(), d = AE.duration; if (!r || !isFinite(d) || AE.src === SILENT) return;
+  if (LP.id !== r.id) { LP.a = LP.b = null; }
+  const t = AE.currentTime;
+  if (LP.a === null) { LP.id = r.id; LP.a = Math.min(t, d - 1.3); toast('Start set. Press again where the loop ends.'); }
+  else if (LP.b === null) {
+    let a = LP.a, b = Math.min(t, d - 0.3); if (b < a) { const x = a; a = b; b = x; }
+    LP.a = a; LP.b = Math.min(Math.max(b, a + 1), d - 0.3);
+    LP.timer = setInterval(lpTick, 40); lpJump(); if (AE.paused) apToggle();
+  } else return lpClear();
+  lpUI();
+}
+(() => {
+  $('lpBtn').onclick = () => lpPress();
+  ['lpA', 'lpB'].forEach(id => {
+    const h = $(id); let drag = false;
+    h.addEventListener('pointerdown', e => { drag = true; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+    h.addEventListener('pointermove', e => {
+      const d = AE.duration; if (!drag || !isFinite(d)) return;
+      const box = $('npSeek').getBoundingClientRect(), v = Math.max(0, Math.min(1, (e.clientX - box.left - 8) / (box.width - 16))) * d;
+      if (id === 'lpA') LP.a = Math.max(0, Math.min(v, (LP.b === null ? d - 0.3 : LP.b) - 1));
+      else LP.b = Math.min(d - 0.3, Math.max(v, LP.a + 1));
+      lpUI(); $('npCur').textContent = fmtT(id === 'lpA' ? LP.a : LP.b);
+    });
+    ['pointerup', 'pointercancel'].forEach(ev => h.addEventListener(ev, () => {
+      if (!drag) return; drag = false;
+      if (lpOn() && (id === 'lpA' || AE.currentTime < LP.a || AE.currentTime >= LP.b)) lpJump(); else apTime();
+    }));
+  });
+})();
 function npUI(r, playing){
   const np = $('np'); if (np.classList.contains('hidden')) return;
   if (!r) return;
@@ -5047,6 +5119,7 @@ function npUI(r, playing){
   $('npPrev').disabled = AP.i <= 0 && !(AE.currentTime > 3);
   $('npNext').disabled = AP.i >= AP.q.length - 1;
   npTags();
+  lpUI(); // [v4.05 by Claude]
   npVizMask(); // [v3.87 by Pickle] 제목·태그가 정해진 뒤 .np-top/.np-side 실제 경계로 전체 배경 비주얼라이저의 페이드 위치를 다시 맞춘다
   // v3.78: no Up next list on Now Playing (user: "다음 곡 표시 안되도 된다"); a playlist looks like the Audio tab. Next/previous buttons and lock-screen controls still follow the playlist.
   const box = $('npNextBox'); box.classList.add('hidden'); if (box.innerHTML) box.innerHTML = '';
