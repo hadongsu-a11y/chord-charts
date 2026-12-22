@@ -597,6 +597,12 @@ html.kbd .sheet .bar.stick{bottom:-10px;margin-bottom:-10px;padding-bottom:8px}
 .stlist .btn{min-height:38px;padding:6px 12px;font-size:13.5px;box-shadow:none}
 /* mini player: a glass bar at the bottom of the home screen */
 body.hasmini #home{padding-bottom:calc(var(--safe-b) + 104px)}
+/* [v3.96 by Claude] 미니 플레이어(#mini) 높이를 모든 탭에서 같게 고정(앨리스 님 스크린샷 IMG_1560~1563).
+   원인: 아이폰은 페이지가 화면보다 짧으면(Setlists·Playlists처럼 내용이 적을 때) position:fixed의 기준 화면을 '작은 뷰포트'로 잡아
+   bottom이 실제 화면 아래보다 약 60pt 위에 놓인다. Charts·Audio는 목록이 길어 스크롤되므로 '큰 뷰포트' 기준으로 아래에 붙는다.
+   해결: 미니 플레이어가 보일 때 #home을 항상 화면(100lvh)보다 1px 높게 만들어 모든 탭이 같은(아래쪽) 기준을 쓰게 한다.
+   하단 여백(padding-bottom 104px)은 그대로라 목록 끝이 미니 플레이어에 가려지지 않는다. 아이폰·안드로이드·아이패드 공통. */
+body.hasmini #home{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 #mini{position:fixed;left:calc(var(--safe-l) + 10px);right:calc(var(--safe-r) + 10px);bottom:calc(var(--safe-b) + 10px);z-index:30;max-width:700px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:7px 6px 9px 7px;border-radius:22px;color:#fff;
 background:linear-gradient(120deg,rgba(36,30,96,.9),rgba(66,34,120,.9));-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(20,10,60,.38),0 2px 8px rgba(0,0,0,.2);overflow:hidden;animation:miniin .32s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes miniin{from{transform:translateY(130%);opacity:0}}
@@ -773,7 +779,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.93 by Claude] Now Playing 배경에 시안 3종(Star Trails, Constellation Grace, Rising Prayers) 추가, 총 17종: 앱 버전 표시 v3.93 갱신 -->
     <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
     <!-- [v3.95 by Claude] Now Playing의 Chord chart 버튼으로 연 차트는 연습용: 위쪽 녹음 재생 줄 숨김, 뒤로 가면 Now Playing으로: 앱 버전 표시 v3.95 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.95</span></p>
+    <!-- [v3.96 by Claude] 미니 플레이어 위치를 모든 탭(Charts·Setlists·Audio·Playlists)에서 같은 높이로 고정: 앱 버전 표시 v3.96 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.96</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
