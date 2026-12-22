@@ -799,11 +799,12 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
     <!-- [v3.95 by Claude] Now Playing의 Chord chart 버튼으로 연 차트는 연습용: 위쪽 녹음 재생 줄 숨김, 뒤로 가면 Now Playing으로: 앱 버전 표시 v3.95 갱신 -->
     <!-- [v3.96 by Claude] 미니 플레이어 위치를 모든 탭(Charts·Setlists·Audio·Playlists)에서 같은 높이로 고정: 앱 버전 표시 v3.96 갱신 -->
+    <!-- [v4.01 by Claude] 동기화 칸 이름을 Link with leader로 변경: 앱 버전 표시 v4.01 갱신 -->
     <!-- [v4.00 by Claude] 내 기기 동기화 추가: 앱 버전 표시 v4.00 갱신 -->
     <!-- [v3.99 by Claude] 팀 셋리스트·팀 플레이리스트 기능 삭제: 앱 버전 표시 v3.99 갱신 -->
     <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.00</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.01</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -832,9 +833,10 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <ul id="setList" class="list"></ul>
       <p id="storeNote" class="note">Your setlists are saved on this phone only.</p>
       <!-- [v4.00 by Claude] 내 기기끼리 셋리스트·플레이리스트 자동 동기화(앨리스 님: "한군데 만들면 자동으로 내 기기에 모두 나타나게"). 동기화 코드는 각 기기 localStorage에만 저장, 앱 코드·저장소에는 없음. 팀원은 쓰지 않는다. -->
-      <details class="note" id="syncBox"><summary>Sync my devices</summary>
-        <p>Type the same sync code on each of your devices. Your setlists and playlists then stay the same on all of them when you are online.</p>
-        <input id="syncCode" class="search" type="password" autocomplete="off" placeholder="Sync code">
+      <!-- [v4.01 by Claude] 칸 이름 변경(앨리스 님: "sync my devices 하지말고 리더와 링크 뭐 이렇게 해"). 동작은 그대로. -->
+      <details class="note" id="syncBox"><summary>Link with leader</summary>
+        <p>For the leader only. Enter the link code to keep setlists and playlists the same on every linked device.</p>
+        <input id="syncCode" class="search" type="password" autocomplete="off" placeholder="Link code">
         <div class="bar"><button id="syncSave" class="btn">Save code</button><button id="syncOff" class="btn">Turn off</button><span id="syncMsg"></span></div>
       </details>
     </div>
@@ -1327,7 +1329,7 @@ async function syncRun(){
     const opt = {headers: {'X-Sync-Key': key}, cache: 'no-store'};
     if (sent) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(mine()); }
     const r = await fetch(SYNC_URL, opt);
-    if (r.status === 401) { SYNC.msg = 'This sync code was refused.'; throw new Error('key'); }
+    if (r.status === 401) { SYNC.msg = 'This link code was refused.'; throw new Error('key'); }
     if (!r.ok) throw new Error(String(r.status));
     const remote = await r.json();
     const m = mergeLists(mine(), remote);
