@@ -809,12 +809,13 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.96 by Claude] 미니 플레이어 위치를 모든 탭(Charts·Setlists·Audio·Playlists)에서 같은 높이로 고정: 앱 버전 표시 v3.96 갱신 -->
     <!-- [v4.02 by Claude] Now Playing 아래 가로선 수정(배경을 화면 아래 띠까지 늘림): 앱 버전 표시 v4.02 갱신 -->
     <!-- [v4.03 by Claude] Now Playing 배경 6종 삭제: 앱 버전 표시 v4.03 갱신 -->
+    <!-- [v4.04 by Claude] Now Playing 배경 2종 추가: 앱 버전 표시 v4.04 갱신 -->
     <!-- [v4.01 by Claude] 동기화 칸 이름을 Link with leader로 변경: 앱 버전 표시 v4.01 갱신 -->
     <!-- [v4.00 by Claude] 내 기기 동기화 추가: 앱 버전 표시 v4.00 갱신 -->
     <!-- [v3.99 by Claude] 팀 셋리스트·팀 플레이리스트 기능 삭제: 앱 버전 표시 v3.99 갱신 -->
     <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.03</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.04</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -4756,6 +4757,52 @@ const NPV = (() => {
         ctx.globalAlpha = 1;
         glow(ctx, o.c, x, y, r * 2.2, 0.16 * fade);
         glow(ctx, P.pale, x, y, r * 0.45, 0.5 * fade);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  });
+
+  /* [v4.04 by Claude] 앨리스 님이 시안 이미지에서 고른 2종 추가(총 13종): Dappled Light(나뭇잎 사이 햇살), Glory Sparkles(십자 별빛). tools/viz-preview/drafts/2026-12-22.js 그대로. */
+  DRAFT('Dappled Light', {
+    init(P, R){
+      const d = [];
+      for (let i = 0; i < 120; i++) d.push({ x: R(), y: R(), r: 8 + Math.pow(R(), 2) * 46, a: 0.08 + R() * 0.2, ph: R() * TAU, sp: 0.15 + R() * 0.35, rot: -0.7 + (R() - 0.5) * 0.5, c: R() < 0.35 ? P.gold : R() < 0.6 ? P.warm : R() < 0.8 ? P.pale : P.light });
+      return { d };
+    },
+    draw(ctx, w, h, t, dt, P, st){
+      const s = Math.min(w, h) / 360;
+      bgLinear(ctx, w, h, [[0, mix(P.deep, P.p2, 0.4)], [0.6, P.deep], [1, P.dark]]);
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, P.warm, w * 0.8, h * 0.15, 330 * s, 0.14);
+      for (const q of st.d) {
+        const x = q.x * w + Math.sin(t * q.sp + q.ph) * 14 * s, y = q.y * h + Math.cos(t * q.sp * 0.7 + q.ph) * 9 * s;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(q.rot); ctx.scale(1, 0.58);
+        glow(ctx, q.c, 0, 0, q.r * s * 1.5, q.a * (0.65 + 0.35 * Math.sin(t * q.sp * 2 + q.ph)));
+        glow(ctx, q.c, 0, 0, q.r * s * 0.75, q.a * 0.8);
+        ctx.restore();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  });
+  
+  DRAFT('Glory Sparkles', {
+    init(P, R){
+      const g = [], dust = [];
+      for (let j = 0; j < 9; j++) for (let i = 0; i < 4; i++) g.push({ x: (i + 0.1 + R() * 0.8) / 4, y: (j + 0.1 + R() * 0.8) / 9, r: 6 + Math.pow(R(), 2) * 24, ph: R() * TAU, sp: 0.4 + R() * 0.7, c: R() < 0.35 ? P.gold : R() < 0.65 ? P.pale : P.light });
+      for (let i = 0; i < 220; i++) dust.push({ x: R(), y: R(), r: 1 + R() * 2.6, ph: R() * TAU, v: 0.003 + R() * 0.008 });
+      return { g, dust };
+    },
+    draw(ctx, w, h, t, dt, P, st){
+      const s = Math.min(w, h) / 360;
+      bgRadial(ctx, w, h, mix(P.p2, P.deep, 0.25), P.deep, P.dark, 0.5, 0.35, Math.max(w, h) * 0.95);
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, P.p1, w * 0.2, h * 0.3, 240 * s, 0.14);
+      glow(ctx, P.warm, w * 0.85, h * 0.65, 220 * s, 0.09);
+      for (const d of st.dust) glow(ctx, P.pale, d.x * w, ((d.y - t * d.v) % 1 + 1) % 1 * h, d.r * s * 1.6, 0.18 + 0.16 * Math.sin(t + d.ph));
+      for (const q of st.g) {
+        const k = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * q.sp + q.ph), 2), x = q.x * w, y = q.y * h, r = q.r * s;
+        glow(ctx, q.c, x, y, r * 1.1, 0.34 * k);
+        for (const [sx, sy] of [[1, 0.07], [0.07, 1]]) { ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); glow(ctx, q.c, 0, 0, r * 1.7, 0.85 * k); ctx.restore(); }
       }
       ctx.globalCompositeOperation = 'source-over';
     }
