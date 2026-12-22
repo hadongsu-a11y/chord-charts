@@ -8,7 +8,7 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `VERSION` - the app version string shown at the top of this list (v3.98) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 -->
+- `VERSION` - the app version string shown at the top of this list (v3.99) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 -->
 - `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (WSOLA; stereo)
 - `icons/` - app icons (192, 512, maskable 512, Apple 180)
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
@@ -33,8 +33,10 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-22 10:19 UTC, app version v3.98 (mini player bar at the same height on every tab), cache version `3.98-752ec893c7`. <!-- [v3.92 by Pickle] 캐시 버전 = index.html sha256 앞 10자 -->
+Build 2026-12-22 10:19 UTC, app version v3.99 (mini player bar at the same height on every tab), cache version `3.99-72c8c92171`. <!-- [v3.92 by Pickle] 캐시 버전 = index.html sha256 앞 10자 -->
 
 <!-- [v3.97 by Claude] 현재 앱 버전 문자열을 v3.97로 갱신 -->
 
 <!-- [v3.98 by Claude] 현재 앱 버전 문자열을 v3.98로 갱신 -->
+
+<!-- [v3.99 by Claude] 현재 앱 버전 문자열을 v3.99로 갱신 -->

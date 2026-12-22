@@ -87,8 +87,7 @@ html.srchlock,html.srchlock body{overflow:hidden;overscroll-behavior:none}
 .sheet.srching h2{display:none}
 .sheet.srching .searchwrap{padding-top:calc(var(--safe-t) + 10px)}
 .sheet.srching .searchwrap svg{top:calc(var(--safe-t) + 10px + (100% - var(--safe-t) - 20px) / 2)}
-#teamSets .list,#teamPls .list{margin-bottom:14px}
-#teamSets .sec-hd,#teamPls .sec-hd{margin:2px 0 10px}
+
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .card{--a:var(--verse);display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;background:var(--card);border:1px solid var(--cardline);border-radius:18px;box-shadow:var(--shadow);text-align:left;min-height:72px;position:relative;overflow:hidden;transition:transform .12s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .card:active{transform:scale(.985)}
@@ -800,9 +799,10 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.94 by Claude] 총 재생수: 모든 곡이 재생 위치 7:00에 1회 카운트(7분보다 짧은 곡은 끝까지 재생 때): 앱 버전 표시 v3.94 갱신 -->
     <!-- [v3.95 by Claude] Now Playing의 Chord chart 버튼으로 연 차트는 연습용: 위쪽 녹음 재생 줄 숨김, 뒤로 가면 Now Playing으로: 앱 버전 표시 v3.95 갱신 -->
     <!-- [v3.96 by Claude] 미니 플레이어 위치를 모든 탭(Charts·Setlists·Audio·Playlists)에서 같은 높이로 고정: 앱 버전 표시 v3.96 갱신 -->
+    <!-- [v3.99 by Claude] 팀 셋리스트·팀 플레이리스트 기능 삭제: 앱 버전 표시 v3.99 갱신 -->
     <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.98</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v3.99</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -828,21 +828,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <section id="viewSets" class="hidden">
     <div id="setsIndex">
       <button id="newSet" class="newset"><b>+</b> New setlist</button>
-      <div id="teamSets"></div>
       <ul id="setList" class="list"></ul>
       <p id="storeNote" class="note">Your setlists are saved on this phone only.</p>
-      <!-- [v3.98 by Claude] 백업·복원 기능 삭제(앨리스 님: "백업 리무브 이거 없애라. 백업 필요없다"). 홈 화면 앱 사용자가 공유 셋리스트 링크를 넣는 칸만 남김. -->
-      <details class="note"><summary>Add a shared setlist</summary>
-        <p>Paste a setlist link that someone sent you, then tap Add.</p>
-        <textarea id="bkText" placeholder="Paste a setlist link here"></textarea>
-        <div class="bar"><button id="restoreBk" class="btn">Add</button><span id="bkMsg"></span></div>
-      </details>
-      <!-- [v3.97 by Claude] 팀 셋리스트·팀 플레이리스트 발행 키(리더 전용). 키는 이 기기 localStorage에만 저장되고 코드·저장소에는 없다. -->
-      <details class="note" id="teamKeyBox"><summary>Team publishing (leader only)</summary>
-        <p>Paste the GitHub key for the chord-charts site here once. Then each setlist and playlist shows Publish to team. The key stays on this device only.</p>
-        <input id="teamKey" class="search" type="password" autocomplete="off" placeholder="GitHub key">
-        <div class="bar"><button id="teamKeySave" class="btn">Save key</button><button id="teamKeyDel" class="btn">Remove key</button><span id="teamKeyMsg"></span></div>
-      </details>
     </div>
     <div id="setEdit" class="hidden">
       <button id="backSets" class="backlink">&#8249; Setlists</button>
@@ -851,9 +838,6 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <div class="bar">
         <button id="playSet" class="btn primary">Play setlist</button>
         <button id="addSongs" class="btn">Add songs</button>
-        <button id="shareSet" class="btn">Share link</button>
-        <button id="teamSet" class="btn hidden">Publish to team</button>
-        <button id="teamSetDel" class="btn hidden">Remove from team</button>
         <span class="grow" style="flex:1"></span>
         <button id="delSet" class="btn danger">Delete</button>
       </div>
@@ -865,15 +849,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <div id="plIndex">
       <div id="plGate"></div>
       <button id="newPl" class="newset"><b>+</b> New playlist</button>
-      <div id="teamPls"></div>
       <ul id="plList" class="list"></ul>
       <p class="note">Playlists are saved on this phone only. They keep playing with the screen off.</p>
-      <!-- [v3.97 by Claude] 공유받은 플레이리스트 링크 붙여넣기(홈 화면 앱 사용자용) -->
-      <details class="note"><summary>Add a shared playlist</summary>
-        <p>Paste a playlist link that someone sent you, then tap Add.</p>
-        <textarea id="plBkText" placeholder="Paste a playlist link here"></textarea>
-        <div class="bar"><button id="plBkGo" class="btn">Add</button><span id="plBkMsg"></span></div>
-      </details>
       <div id="plStore"></div>
     </div>
     <div id="plEdit" class="hidden">
@@ -885,9 +862,6 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         <button id="playPl" class="btn primary"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>Play</button>
         <button id="addRecs" class="btn">Add songs</button>
         <button id="offPl" class="btn"></button>
-        <button id="sharePl" class="btn">Share link</button>
-        <button id="teamPl" class="btn hidden">Publish to team</button>
-        <button id="teamPlDel" class="btn hidden">Remove from team</button>
         <span class="grow" style="flex:1"></span>
         <button id="delPl" class="btn danger">Delete</button>
       </div>
@@ -1427,7 +1401,6 @@ function setTab(which){
   homeTab = which; ui.tab = which; snap(); heroStats();
   if (which === 'audio') { recRender(); catLoad(); }
   if (which === 'lists') { showPlIndex(); catLoad(); }
-  if (which === 'sets' || which === 'lists') teamLoad(); // [v3.97 by Claude] 팀 셋리스트·플레이리스트를 30초에 한 번까지 새로 읽기
 }
 $('tabSongs').onclick = () => setTab('songs');
 $('tabAudio').onclick = () => setTab('audio');
@@ -1444,7 +1417,7 @@ function renderSets(){
       return `<li style="position:relative"><button class="scard" data-set="${esc(sl.id)}" style="--a:${accOf(sl.id + 'x')}"><span class="t">${esc(sl.name)}</span><span class="c">${sl.items.length} song${sl.items.length === 1 ? '' : 's'}</span><span class="m">${esc(names || 'No songs yet')}</span>${ss.length ? `<span class="keys2">${ss.slice(0, 6).map(x => `<span>${esc(x.k || x.s.key)}</span>`).join('')}</span>` : ''}</button>${ss.length ? `<button class="playc" data-playset="${esc(sl.id)}" aria-label="Play ${esc(sl.name)}" style="--a:${accOf(sl.id + 'x')}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg></button>` : ''}</li>`;
     }).join('')
     : '<li class="empty">No setlists yet. Tap New setlist to make one.</li>';
-  showStoreNote(); heroStats(); if (typeof renderTeam === 'function') renderTeam(); // [v3.97 by Claude] 팀 셋리스트 섹션
+  showStoreNote(); heroStats();
 }
 function showSetsIndex(){ editing = null; $('setsIndex').classList.remove('hidden'); $('setEdit').classList.add('hidden'); renderSets(); ui.set = null; snap(); }
 function openSet(id){
@@ -1525,263 +1498,11 @@ $('addSongs').onclick = () => {
   $('aDone').onclick = close;
 };
 
-/* [v3.98 by Claude] 공유 셋리스트 링크 붙여넣기(백업·복원은 삭제) */
-$('restoreBk').onclick = () => {
-  const sh = readShare($('bkText').value);
-  if (!sh) { $('bkMsg').textContent = 'That link could not be read.'; return; }
-  if (!sh.items.some(it => byId[it.songId])) { $('bkMsg').textContent = 'None of these songs are in this app yet.'; return; }
-  const r = addShared(sh); renderSets(); $('bkText').value = '';
-  $('bkMsg').textContent = r.dup ? 'You already have this setlist.' : 'Added ' + r.sl.name + '.';
-};
 
-/* ================= Share a setlist as a link ================= */
-const SHARE_HOME = 'https://hadongsu-a11y.github.io/chord-charts/';
-function shareBase(){
-  try { if (/\.github\.io$/.test(location.hostname)) return location.origin + location.pathname; } catch (e) {}
-  return SHARE_HOME;
-}
-const b64u = {
-  enc: str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
-  dec: str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
-};
-function shareLink(sl){
-  const d = {v: 1, n: sl.name, s: sl.items.map(it => [it.songId, it.key])};
-  return shareBase() + '?set=' + b64u.enc(JSON.stringify(d));
-}
-// read a link (or just its set=... part); returns {name, items} or null
-function readShare(text){
-  const m = String(text || '').match(/[?&#]set=([A-Za-z0-9_-]+)/) || String(text || '').trim().match(/^([A-Za-z0-9_-]{8,})$/);
-  if (!m) return null;
-  try {
-    const d = JSON.parse(b64u.dec(m[1]));
-    if (!d || !Array.isArray(d.s)) return null;
-    const items = d.s.filter(x => Array.isArray(x) && x[0]).map(x => ({songId: String(x[0]), key: String(x[1] || '')}));
-    return {name: String(d.n || 'Shared setlist').slice(0, 80), items};
-  } catch (e) { return null; }
-}
-const sameItems = (a, b) => a.length === b.length && a.every((it, i) => it.songId === b[i].songId && it.key === b[i].key);
-function addShared(sh){
-  const items = sh.items.filter(it => byId[it.songId]).map(it => ({songId: it.songId, key: keyList(byId[it.songId].key).includes(it.key) ? it.key : byId[it.songId].key}));
-  const dup = state.setlists.find(x => x.name === sh.name && sameItems(x.items, items));
-  if (dup) return {sl: dup, dup: true};
-  const sl = {id: uid(), name: sh.name, items};
-  state.setlists.unshift(sl); save();
-  return {sl, dup: false};
-}
-$('shareSet').onclick = async () => {
-  if (!editing) return;
-  if (!editing.items.length) { toast('Add songs first, then share.'); return; }
-  const link = shareLink(editing);
-  const close = openSheet(`<h2>Share this setlist</h2>
-    <p class="note">Send this link to the team. When they open it, the app asks to add <b>${esc(editing.name)}</b> with the same songs, order and keys.</p>
-    <div class="shlink" id="shLink">${esc(link)}</div>
-    <div class="bar"><button class="btn primary" id="shCopy">Copy link</button>${navigator.share ? '<button class="btn" id="shSend">Send…</button>' : ''}<span id="shMsg" class="note"></span></div>`);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(link); $('shMsg').textContent = 'Link copied.'; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('shLink')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('shMsg').textContent = 'Select the link above and copy it.'; }
-  };
-  $('shCopy').onclick = copy;
-  if ($('shSend')) $('shSend').onclick = () => navigator.share({title: editing ? editing.name : 'Setlist', url: link}).catch(() => {});
-  copy();
-};
-function offerShared(sh){
-  const rows = sh.items.map((it, i) => { const s = byId[it.songId]; return s
-    ? `<li><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span><span class="k">${esc(keyList(s.key).includes(it.key) ? it.key : s.key)}</span></li>`
-    : `<li class="miss"><span class="n">${i + 1}</span><span class="t">A song not in this app yet</span></li>`; }).join('');
-  const miss = sh.items.filter(it => !byId[it.songId]).length;
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  const close = openSheet(`<h2>Add this setlist?</h2>
-    <p class="note"><b>${esc(sh.name)}</b> · ${sh.items.length} song${sh.items.length === 1 ? '' : 's'}${miss ? ` (${miss} not in this app yet, so left out)` : ''}</p>
-    <ul class="shlist">${rows}</ul>
-    <div class="bar"><button class="btn primary" id="shAdd">Add to my setlists</button><button class="btn" id="shPlay">Play now</button><button class="btn" id="shNo">Cancel</button></div>
-    ${ios && !standalone ? '<p class="note">Using the app from your home screen? Copy this page\'s link, open the app, and paste it in Setlists, under Add a shared setlist.</p>' : ''}`);
-  const ok = sh.items.some(it => byId[it.songId]);
-  if (!ok) { $('shAdd').disabled = true; $('shPlay').disabled = true; }
-  $('shNo').onclick = close;
-  $('shAdd').onclick = () => {
-    const r = addShared(sh); close();
-    setTab('sets'); openSet(r.sl.id);
-    toast(r.dup ? 'You already have this setlist.' : 'Setlist added.');
-  };
-  $('shPlay').onclick = () => {
-    const items = sh.items.filter(it => byId[it.songId]).map(it => ({songId: it.songId, key: keyList(byId[it.songId].key).includes(it.key) ? it.key : byId[it.songId].key}));
-    close(); if (items.length) openPlayer({mode: 'set', setId: null, items, idx: 0});
-  };
-}
-function checkSharedLink(){
-  let sh = null, ps = null;
-  try { sh = readShare(location.search) || readShare(location.hash); } catch (e) {}
-  try { ps = readPlShare(location.search) || readPlShare(location.hash); } catch (e) {} // [v3.97 by Claude] 플레이리스트 링크(?pl=)
-  if (!sh && !ps) return;
-  try { const u = new URL(location.href); u.searchParams.delete('set'); u.searchParams.delete('pl'); if (/(set|pl)=/.test(u.hash)) u.hash = ''; history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
-  if (sh) offerShared(sh); else offerPlShared(ps);
-}
+/* [v3.99 by Claude] 셋리스트·플레이리스트 공유 기능 전부 삭제(앨리스 님: "공유도 빼라. 즈그가 직접 만들어 쓰라고 해라"). 공유 링크 버튼, ?set=/?pl= 링크 처리, 붙여넣기 칸, 추가 안내 시트를 뺐다. 각자 만든 셋리스트·플레이리스트는 그대로. */
 
-/* [v3.97 by Claude] 플레이리스트 공유 링크(앨리스 님: "플레이리스트도 공유할수 있도록") — 셋리스트 링크(?set=)와 같은 방식.
-   ?pl= 뒤에 {v,n(이름),r:[[녹음 id, 제목, 파일]]}를 base64url로 담는다. 받은 사람은 열 때 추가할지 묻고, 홈 화면 앱 사용자는 Playlists의 Add a shared playlist에 붙여 넣는다. */
-function plShareLink(pl){ return shareBase() + '?pl=' + b64u.enc(JSON.stringify({v: 1, n: pl.name, r: pl.items.map(it => [it.id, it.t || '', it.f || ''])})); }
-function readPlShare(text){
-  const m = String(text || '').match(/[?&#]pl=([A-Za-z0-9_-]+)/); if (!m) return null;
-  try {
-    const d = JSON.parse(b64u.dec(m[1])); if (!d || !Array.isArray(d.r)) return null;
-    const items = d.r.filter(x => Array.isArray(x) && x[0]).map(x => ({id: String(x[0]), t: String(x[1] || ''), f: String(x[2] || ''), u: ''}));
-    return {name: String(d.n || 'Shared playlist').slice(0, 80), items};
-  } catch (e) { return null; }
-}
-function addPlShared(sh){
-  const ids = sh.items.map(it => it.id).join('|');
-  const dup = state.playlists.find(x => x.name === sh.name && x.items.map(it => it.id).join('|') === ids);
-  if (dup) return {pl: dup, dup: true};
-  const pl = {id: uid(), name: sh.name, items: sh.items.map(it => ({id: it.id, t: it.t, f: it.f, u: ''}))};
-  state.playlists.unshift(pl); save(); return {pl, dup: false};
-}
-function linkSheet(title, note, link, name){
-  openSheet(`<h2>${esc(title)}</h2><p class="note">${note}</p><div class="shlink" id="shLink">${esc(link)}</div>
-    <div class="bar"><button class="btn primary" id="shCopy">Copy link</button>${navigator.share ? '<button class="btn" id="shSend">Send…</button>' : ''}<span id="shMsg" class="note"></span></div>`);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(link); $('shMsg').textContent = 'Link copied.'; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('shLink')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('shMsg').textContent = 'Select the link above and copy it.'; }
-  };
-  $('shCopy').onclick = copy;
-  if ($('shSend')) $('shSend').onclick = () => navigator.share({title: name, url: link}).catch(() => {});
-  copy();
-}
-$('sharePl').onclick = () => {
-  if (!plOpen) return;
-  if (!plOpen.items.length) { toast('Add songs first, then share.'); return; }
-  linkSheet('Share this playlist', `Send this link to the team. When they open it, the app asks to add <b>${esc(plOpen.name)}</b> with the same songs in the same order.`, plShareLink(plOpen), plOpen.name);
-};
-function offerPlShared(sh){
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  const rows = sh.items.map((it, i) => `<li><span class="n">${i + 1}</span><span class="t">${esc(it.t || (CAT.by[it.id] || {}).title || 'Recording')}</span></li>`).join('');
-  const close = openSheet(`<h2>Add this playlist?</h2>
-    <p class="note"><b>${esc(sh.name)}</b> · ${plural(sh.items.length, 'song')}</p>
-    <ul class="shlist">${rows}</ul>
-    <div class="bar"><button class="btn primary" id="shAdd">Add to my playlists</button><button class="btn" id="shPlay">Play now</button><button class="btn" id="shNo">Cancel</button></div>
-    ${ios && !standalone ? '<p class="note">Using the app from your home screen? Copy this page\'s link, open the app, and paste it in Playlists, under Add a shared playlist.</p>' : ''}`);
-  if (!sh.items.length) { $('shAdd').disabled = true; $('shPlay').disabled = true; }
-  $('shNo').onclick = close;
-  $('shAdd').onclick = () => { const r = addPlShared(sh); close(); setTab('lists'); openPl(r.pl.id); toast(r.dup ? 'You already have this playlist.' : 'Playlist added.'); };
-  $('shPlay').onclick = () => { close(); playPl({id: 'shared', name: sh.name, items: sh.items}, 0); };
-}
-$('plBkGo').onclick = () => {
-  const sh = readPlShare($('plBkText').value);
-  if (!sh || !sh.items.length) { $('plBkMsg').textContent = 'That link could not be read.'; return; }
-  const r = addPlShared(sh); $('plBkText').value = ''; renderPls();
-  $('plBkMsg').textContent = r.dup ? 'You already have this playlist.' : 'Added ' + r.pl.name + '.';
-};
-
-/* [v3.97 by Claude] 팀 셋리스트·팀 플레이리스트(앨리스 님: "팀 셋리스트, 팀 플레이리스트도 만들어라").
-   - 저장 위치: 이 앱의 깃허브 저장소에 있는 team.json 한 파일. 팀원 앱은 GitHub Pages의 team.json을 읽어 Setlists·Playlists 맨 위에 Team 섹션으로 보여 준다(읽기 전용, 탭하면 곡 목록과 Play).
-   - 발행: 리더가 Setlists의 Team publishing에 GitHub 키를 한 번 넣으면(이 기기 localStorage에만 저장), 셋리스트·플레이리스트 화면에 Publish to team / Remove from team이 보인다.
-     발행할 때 GitHub API로 team.json을 읽고 그 항목만 바꿔 다시 저장한다. 키는 앱 코드·저장소·노트 어디에도 없다.
-   - 개인 셋리스트·플레이리스트는 그대로다. 팀원 화면에는 사이트가 갱신되는 약 1분 뒤에 나타난다. */
-// [v3.98 by Claude] 버그 수정: 팀 발행 키 함수 이름이 오디오 쪽 teamKey()와 겹쳐, 발행 때 GitHub 키 대신 오디오 코드가 보내져 거절되고 모든 기기에 Publish to team이 보였다. teamPubKey()로 이름을 바꿈.
-const TEAM_REPO = 'hadongsu-a11y/chord-charts', TEAM_FILE = 'team.json', TEAMK = 'wtc.team', TEAMPUB = 'wtc.teamkey';
-const TEAM = {data: {setlists: [], playlists: []}, at: 0};
-const teamOk = d => !!d && Array.isArray(d.setlists) && Array.isArray(d.playlists);
-try { const c = JSON.parse(localStorage.getItem(TEAMK) || 'null'); if (teamOk(c)) TEAM.data = c; } catch (e) {}
-function teamPubKey(){ try { return localStorage.getItem(TEAMPUB) || ''; } catch (e) { return ''; } }
-function teamSave(d){ TEAM.data = d; try { localStorage.setItem(TEAMK, JSON.stringify(d)); } catch (e) {} renderTeam(); }
-async function teamLoad(force){
-  if (!force && Date.now() - TEAM.at < 30e3) return;
-  TEAM.at = Date.now();
-  try {
-    const r = await fetch(SHARE_HOME + TEAM_FILE + '?t=' + Date.now(), {cache: 'no-store'});
-    if (r.status === 404) return teamSave({setlists: [], playlists: []});
-    if (!r.ok) return;
-    const d = await r.json(); if (teamOk(d)) teamSave(d);
-  } catch (e) {}
-}
-const b64std = {
-  enc: str => { const u = new TextEncoder().encode(str); let b = ''; for (let i = 0; i < u.length; i += 8192) b += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(b); },
-  dec: str => new TextDecoder().decode(Uint8Array.from(atob(String(str).replace(/\s/g, '')), c => c.charCodeAt(0)))
-};
-async function teamPut(mut, msg){
-  const key = teamPubKey(); if (!key) { toast('Add the team key first (Setlists, Team publishing).'); return false; }
-  const api = `https://api.github.com/repos/${TEAM_REPO}/contents/${TEAM_FILE}`;
-  const h = {Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json'};
-  try {
-    let sha, d = {v: 1, setlists: [], playlists: []};
-    const g = await fetch(api + '?ref=main&t=' + Date.now(), {headers: h, cache: 'no-store'});
-    if (g.ok) { const j = await g.json(); sha = j.sha; const cur = JSON.parse(b64std.dec(j.content)); if (teamOk(cur)) d = cur; }
-    else if (g.status !== 404) throw new Error(String(g.status));
-    mut(d); d.v = 1; d.at = new Date().toISOString();
-    const body = {message: msg, content: b64std.enc(JSON.stringify(d, null, 1)), branch: 'main'}; if (sha) body.sha = sha;
-    const p = await fetch(api, {method: 'PUT', headers: Object.assign({'Content-Type': 'application/json'}, h), body: JSON.stringify(body)});
-    if (!p.ok) throw new Error(String(p.status));
-    teamSave(d); return true;
-  } catch (e) {
-    const c = String(e && e.message);
-    toast(c === '401' || c === '403' ? 'The team key was refused. Check it in Team publishing.' : 'Could not reach GitHub. Try again.', 3600);
-    return false;
-  }
-}
-function teamSetCard(sl){
-  const ss = sl.items.map(it => byId[it.songId]).filter(Boolean);
-  const names = ss.slice(0, 3).map(s => s.title).join(' · ') + (ss.length > 3 ? ' …' : '');
-  return `<li style="position:relative"><button class="scard" data-tset="${esc(sl.id)}" style="--a:var(--chorus)"><span class="t">${esc(sl.name)}</span><span class="c">Team · ${plural(sl.items.length, 'song')}</span><span class="m">${esc(names || 'Songs not in this app yet')}</span></button>${ss.length ? `<button class="playc" data-tsplay="${esc(sl.id)}" aria-label="Play ${esc(sl.name)}" style="--a:var(--chorus)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg></button>` : ''}</li>`;
-}
-function teamPlCard(pl){
-  const names = pl.items.slice(0, 3).map(it => it.t).join(' \u00B7 ') + (pl.items.length > 3 ? ' \u2026' : '');
-  return `<li style="position:relative"><button class="scard pcard" data-tpl="${esc(pl.id)}" style="--a:var(--chorus)">${plCover(pl)}<span class="t">${esc(pl.name)}</span><span class="c">Team · ${plural(pl.items.length, 'song')}</span><span class="m">${esc(names)}</span></button>${pl.items.length ? `<button class="playc" data-tpplay="${esc(pl.id)}" aria-label="Play ${esc(pl.name)}" style="--a:var(--chorus)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg></button>` : ''}</li>`;
-}
-function renderTeam(){
-  const d = TEAM.data, own = !!teamPubKey();
-  if ($('teamSets')) $('teamSets').innerHTML = d.setlists.length ? `<p class="sec-hd">Team setlists</p><ul class="list">${d.setlists.map(teamSetCard).join('')}</ul><p class="sec-hd">My setlists</p>` : '';
-  if ($('teamPls')) $('teamPls').innerHTML = d.playlists.length ? `<p class="sec-hd">Team playlists</p><ul class="list">${d.playlists.map(teamPlCard).join('')}</ul><p class="sec-hd">My playlists</p>` : '';
-  const sOn = !!(editing && d.setlists.some(x => x.id === editing.id)), pOn = !!(plOpen && d.playlists.some(x => x.id === plOpen.id));
-  $('teamSet').classList.toggle('hidden', !own); $('teamSet').textContent = sOn ? 'Update team copy' : 'Publish to team';
-  $('teamSetDel').classList.toggle('hidden', !own || !sOn);
-  $('teamPl').classList.toggle('hidden', !own); $('teamPl').textContent = pOn ? 'Update team copy' : 'Publish to team';
-  $('teamPlDel').classList.toggle('hidden', !own || !pOn);
-}
-function teamSetItems(sl){ return sl.items.filter(it => byId[it.songId]).map(it => ({songId: it.songId, key: keyList(byId[it.songId].key).includes(it.key) ? it.key : byId[it.songId].key})); }
-function playTeamSet(sl){ const items = teamSetItems(sl); if (items.length) openPlayer({mode: 'set', setId: null, items, idx: 0}); }
-$('teamSets').addEventListener('click', e => {
-  const p = e.target.closest('[data-tsplay]'), b = e.target.closest('[data-tset]');
-  const sl = TEAM.data.setlists.find(x => x.id === ((p || b) && (p || b).dataset[p ? 'tsplay' : 'tset'])); if (!sl) return;
-  if (p) return playTeamSet(sl);
-  const rows = sl.items.map((it, i) => { const s = byId[it.songId]; return s ? `<li><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span><span class="k">${esc(keyList(s.key).includes(it.key) ? it.key : s.key)}</span></li>` : `<li class="miss"><span class="n">${i + 1}</span><span class="t">A song not in this app yet</span></li>`; }).join('');
-  const close = openSheet(`<h2>${esc(sl.name)}</h2><p class="note">Team setlist · ${plural(sl.items.length, 'song')}</p><ul class="shlist">${rows}</ul>
-    <div class="bar"><button class="btn primary" id="tsPlay">Play setlist</button><button class="btn" id="tsNo">Close</button></div>`);
-  $('tsNo').onclick = close; $('tsPlay').onclick = () => { close(); playTeamSet(sl); };
-});
-$('teamPls').addEventListener('click', e => {
-  const p = e.target.closest('[data-tpplay]'), b = e.target.closest('[data-tpl]');
-  const pl = TEAM.data.playlists.find(x => x.id === ((p || b) && (p || b).dataset[p ? 'tpplay' : 'tpl'])); if (!pl) return;
-  if (p) return playPl(pl, 0);
-  const rows = pl.items.map((it, i) => `<li><span class="n">${i + 1}</span><span class="t">${esc(it.t || (CAT.by[it.id] || {}).title || 'Recording')}</span></li>`).join('');
-  const close = openSheet(`<h2>${esc(pl.name)}</h2><p class="note">Team playlist · ${plural(pl.items.length, 'song')}</p><ul class="shlist">${rows}</ul>
-    <div class="bar"><button class="btn primary" id="tpPlay">Play</button><button class="btn" id="tpNo">Close</button></div>`);
-  $('tpNo').onclick = close; $('tpPlay').onclick = () => { close(); playPl(pl, 0); };
-});
-$('teamSet').onclick = async () => {
-  if (!editing) return; if (!editing.items.length) { toast('Add songs first.'); return; }
-  const o = {id: editing.id, name: editing.name, items: editing.items.map(it => ({songId: it.songId, key: it.key}))};
-  if (await teamPut(d => { const i = d.setlists.findIndex(x => x.id === o.id); if (i >= 0) d.setlists[i] = o; else d.setlists.unshift(o); }, 'Team setlist: ' + o.name)) toast('Published. The team sees it in about a minute.', 3200);
-};
-$('teamSetDel').onclick = async () => {
-  if (!editing) return; const id = editing.id;
-  if (await teamPut(d => { d.setlists = d.setlists.filter(x => x.id !== id); }, 'Team setlist removed')) toast('Removed from the team.');
-};
-$('teamPl').onclick = async () => {
-  if (!plOpen) return; if (!plOpen.items.length) { toast('Add songs first.'); return; }
-  const o = {id: plOpen.id, name: plOpen.name, items: plOpen.items.map(it => ({id: it.id, t: it.t || '', f: it.f || ''}))};
-  if (await teamPut(d => { const i = d.playlists.findIndex(x => x.id === o.id); if (i >= 0) d.playlists[i] = o; else d.playlists.unshift(o); }, 'Team playlist: ' + o.name)) toast('Published. The team sees it in about a minute.', 3200);
-};
-$('teamPlDel').onclick = async () => {
-  if (!plOpen) return; const id = plOpen.id;
-  if (await teamPut(d => { d.playlists = d.playlists.filter(x => x.id !== id); }, 'Team playlist removed')) toast('Removed from the team.');
-};
-$('teamKeySave').onclick = () => {
-  const k = $('teamKey').value.trim(); if (!k) { $('teamKeyMsg').textContent = 'Paste the key first.'; return; }
-  try { localStorage.setItem(TEAMPUB, k); } catch (e) {}
-  $('teamKey').value = ''; $('teamKeyMsg').textContent = 'Saved on this device.'; renderTeam();
-};
-$('teamKeyDel').onclick = () => { try { localStorage.removeItem(TEAMPUB); } catch (e) {} $('teamKeyMsg').textContent = 'Removed.'; renderTeam(); };
+/* [v3.99 by Claude] 팀 셋리스트·팀 플레이리스트 기능 삭제(앨리스 님: "그럼 별로다. 제거해라."). 예전 버전이 기기에 남긴 팀 데이터와 발행 키를 지운다. */
+try { localStorage.removeItem('wtc.team'); localStorage.removeItem('wtc.teamkey'); } catch (e) {}
 
 /* ================= Sheet ================= */
 function openSheet(html){
@@ -3822,7 +3543,6 @@ function renderPls(){
     return `<li style="position:relative"><button class="scard pcard" data-pl="${esc(pl.id)}" style="--a:var(--chorus)">${plCover(pl)}<span class="t">${esc(pl.name)}</span><span class="c">${plural(pl.items.length, 'song')}${nOff ? ` \u00B7 ${nOff === rs.length ? 'all' : nOff} offline` : ''}</span><span class="m">${esc(names || 'No songs yet')}</span></button>${rs.length ? `<button class="playc" data-playpl="${esc(pl.id)}" aria-label="Play ${esc(pl.name)}" style="--a:var(--chorus)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg></button>` : ''}</li>`;
   }).join('') : '<li class="empty">No playlists yet. Tap New playlist, then add songs from the recordings.</li>';
   $('plStore').innerHTML = storeRow();
-  renderTeam(); // [v3.97 by Claude] 팀 플레이리스트 섹션
 }
 function showPlIndex(){ plOpen = null; $('plIndex').classList.remove('hidden'); $('plEdit').classList.add('hidden'); renderPls(); ui.pl = null; snap(); }
 function openPl(id){
@@ -5353,8 +5073,6 @@ function start(d){
   if (d && d.p && d.p.items && d.p.items.every(it => byId[it.songId])) openPlayer({mode: d.p.mode, setId: d.p.setId, items: d.p.items, idx: Math.min(d.p.idx, d.p.items.length - 1), page: d.p.page});
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
-setTimeout(checkSharedLink, 0);
-setTimeout(() => teamLoad(true), 0); // [v3.97 by Claude]
 }
 </script>
 <button id="swToast" type="button" aria-live="polite"><i></i><span id="swToastMsg">New version ready</span><b>Tap to update</b></button>
