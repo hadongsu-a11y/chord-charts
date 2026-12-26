@@ -853,7 +853,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.98 by Claude] 팀 발행 키가 거절되던 버그 수정: 앱 버전 표시 v3.98 갱신 -->
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
     <!-- [v4.12 by Pickle] 곡별 메모(Note) 버튼·팝업 추가 — 차트 컨트롤 패널 .r2의 Key 옆에 기존 .btn과 같은 Note 버튼, 누르면 중앙 팝업(곡 제목·textarea·Cancel/Save), 기기 localStorage wtc.notes에 곡별 저장, 메모가 있는 곡은 Note 버튼에 작은 점: 앱 버전 표시 v4.12 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.12</span></p>
+    <!-- [v4.13 by Pickle] 곡별 메모를 리더와 링크(Link with leader) 동기화에도 포함 — 같은 워커 문서에 notes·noteDel로 실어 보내고 합친다(동기화 코드는 위 SYNC 부분, 도우미는 Song note 블록): 앱 버전 표시 v4.13 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.13</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1344,9 +1345,13 @@ function save(){ syncStamp(); try { localStorage.setItem(STORE_KEY, JSON.stringi
 /* [v4.00 by Claude] 내 기기 동기화(셋리스트·플레이리스트만). 앨리스 님 Cloudflare의 worship-sync 워커에 저장.
    - 각 리스트에 마지막 수정 시각(ts)을 붙이고, 지운 리스트는 지운 시각(state.syncDel)을 남긴다. 합칠 때는 리스트마다 더 새 것이 이기고, 지운 시각이 더 늦으면 지운 것이 이긴다.
    - 처음 동기화할 때 이 기기의 리스트는 그대로 두고 다른 기기의 리스트를 더하기만 한다. 인터넷이 없으면 지금처럼 이 기기에서만 쓰고, 연결되면 다시 맞춘다.
-   - 동기화 코드가 없는 기기(팀원)는 아무것도 하지 않는다. 워커 코드는 chord-app/sync-worker/worker.js (같은 합치기 규칙). */
+   - 동기화 코드가 없는 기기(팀원)는 아무것도 하지 않는다. 워커 코드는 chord-app/sync-worker/worker.js (같은 합치기 규칙).
+   - [v4.13 by Pickle] 곡별 메모(wtc.notes)도 같은 동기화 문서에 함께 싣는다: POST 본문과 응답에 notes({곡id:{text,ts}})와 noteDel({곡id:삭제시각})을 더한다.
+     합치기 규칙은 리스트와 같다(곡마다 ts가 더 새 것이 이기고, 삭제 시각이 ts보다 늦거나 같으면 삭제가 이긴다; 90일 지난 삭제 기록은 버림).
+     워커(worship-sync)도 같은 mergeNotes 규칙을 써야 메모가 서버에 저장된다. 구버전 워커는 notes를 버리고 응답에도 notes가 없으므로,
+     그때는 메모만 건너뛰고(이 기기의 메모는 그대로 둠) 리스트 동기화만 기존처럼 한다(SYNC.noNotes). */
 const SYNC_URL = 'https://worship-sync.practicejazz.workers.dev/lists', SYNCK = 'wtc.synckey', SYNCS = 'wtc.syncsnap';
-const SYNC = {busy: false, dirty: false, t: 0, msg: ''};
+const SYNC = {busy: false, dirty: false, t: 0, msg: '', noNotes: false}; // [v4.13 by Pickle] noNotes: 서버(워커)가 아직 메모를 저장하지 못하는 상태
 function syncKey(){ try { return localStorage.getItem(SYNCK) || ''; } catch (e) { return ''; } }
 const h32 = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
 const listSig = l => h32(JSON.stringify([l.name, l.items]));
@@ -1358,6 +1363,10 @@ function syncStamp(){
   if (!state.syncDel || typeof state.syncDel !== 'object') state.syncDel = {};
   ['setlists', 'playlists'].forEach(k => (state[k] || []).forEach(l => { seen.add(l.id); if (snap[l.id] !== listSig(l) || !l.ts) { l.ts = Math.max(now, (l.ts || 0) + 1); ch = true; } }));
   for (const id in snap) if (!seen.has(id)) { state.syncDel[id] = now; ch = true; }
+  /* [v4.13 by Pickle] 곡별 메모(wtc.notes)도 같이 stamp한다: 타임스탬프가 아직 없는 메모(v4.12에서 만든 것 등)에 지금 시각을 붙여 다음 동기화 때 서버로 올라가게 하고, 새로 stamp한 게 있으면 dirty를 켠다. 삭제 시각(noteMeta().d)은 noteSet()이 메모를 지울 때 이미 적어 둔다. */
+  const nm = noteMeta(); let nmCh = false;
+  for (const [id, x] of Object.entries(noteAll())) if (typeof x === 'string' && x.trim() && !nm.t[id]) { nm.t[id] = Math.max(now, (nm.t[id] || 0) + 1); nmCh = true; }
+  if (nmCh) { noteMetaSave(nm); ch = true; }
   if (ch) { SYNC.dirty = true; syncSnapSave(); }
 }
 function mergeLists(a, b){
@@ -1383,6 +1392,8 @@ function syncApply(m){
   state.setlists = m.setlists; state.playlists = m.playlists; state.syncDel = m.del;
   syncSnapSave();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  /* [v4.13 by Pickle] 합쳐진 메모를 이 기기에 반영한다. m에 notes·noteDel이 없으면(구버전 워커) 이 기기의 메모는 손대지 않는다. 메모가 바뀌었으면 차트의 Note 버튼 점을 바로 갱신한다. */
+  if (m && typeof m.notes === 'object' && m.notes !== null && typeof m.noteDel === 'object' && m.noteDel !== null) { if (notesApplyFrom(m)) noteMark(); }
   if (JSON.stringify([state.setlists, state.playlists]) === before) return;
   if (editing) { const e2 = state.setlists.find(x => x.id === editing.id); if (e2) { editing = e2; renderItems(); } }
   else if (!$('setsIndex').classList.contains('hidden')) renderSets();
@@ -1392,7 +1403,7 @@ function syncApply(m){
 async function syncRun(){
   const key = syncKey(); if (!key || SYNC.busy || navigator.onLine === false) return;
   SYNC.busy = true; const sent = SYNC.dirty; SYNC.dirty = false;
-  const mine = () => ({setlists: state.setlists, playlists: state.playlists || [], del: state.syncDel || {}});
+  const mine = () => Object.assign({setlists: state.setlists, playlists: state.playlists || [], del: state.syncDel || {}}, notesWire()); // [v4.13 by Pickle] 보낼 문서에 이 기기의 메모(notes·noteDel)도 함께 싣는다
   try {
     const opt = {headers: {'X-Sync-Key': key}, cache: 'no-store'};
     if (sent) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(mine()); }
@@ -1400,10 +1411,14 @@ async function syncRun(){
     if (r.status === 401) { SYNC.msg = 'This link code was refused.'; throw new Error('key'); }
     if (!r.ok) throw new Error(String(r.status));
     const remote = await r.json();
-    const m = mergeLists(mine(), remote);
-    if (JSON.stringify(m) !== JSON.stringify(mergeLists(remote, {}))) SYNC.dirty = true; // 이 기기에만 있는 변경이 남아 있으면 다시 올림
+    // [v4.13 by Pickle] 새 워커는 notes·noteDel을 비어 있어도 항상 돌려준다. 구버전 워커 응답에는 없으므로 그때는 메모를 건너뛰고 리스트만 합친다.
+    const notesOk = !!(remote && typeof remote.notes === 'object' && remote.notes !== null && typeof remote.noteDel === 'object' && remote.noteDel !== null);
+    const mergeAll = (a, b) => notesOk ? Object.assign(mergeLists(a, b), mergeNotes(a, b)) : mergeLists(a, b); // [v4.13 by Pickle] 리스트 합치기(mergeLists)는 그대로 두고, notesOk일 때만 메모 합치기 결과를 더한다
+    const m = mergeAll(mine(), remote);
+    if (JSON.stringify(m) !== JSON.stringify(mergeAll(remote, {}))) SYNC.dirty = true; // 이 기기에만 있는 변경이 남아 있으면 다시 올림
     syncApply(m);
-    SYNC.msg = 'Synced at ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + '.';
+    SYNC.noNotes = !notesOk; // [v4.13 by Pickle] 메모가 아직 서버에 저장되지 않는 상태면 상태 문구에 알린다
+    SYNC.msg = 'Synced at ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + (notesOk ? '.' : ' Notes need the server update.'); // [v4.13 by Pickle] 구버전 워커이면 메모는 서버 갱신 후 동기화된다고 표시
   } catch (e) {
     if (sent) SYNC.dirty = true;
     if (!(e && e.message === 'key')) SYNC.msg = 'Could not sync. It will try again when you are online.';
@@ -2403,8 +2418,11 @@ $('pKey').onclick = e => {
    - The Note button (#pNote) sits in the chart controls panel next to Key, with the same .btn style; it opens #notePop.
    - A song with a note keeps the button's size and place and only shows a small dot (#pNote.has::after).
    - #notePop lives outside #player and stops its own pointer/key events, so tapping or typing in it never reaches
-     the chart's centre tap (controls toggle), page turns or the arrow/space shortcuts. */
+     the chart's centre tap (controls toggle), page turns or the arrow/space shortcuts.
+   - [v4.13 by Pickle] sync with leader: notes also go to the worship-sync Worker with the lists (notes/noteDel in the same JSON,
+     merged per song by timestamp, deletions kept as noteDel); see notesWire, mergeNotes and notesApplyFrom below. */
 const NOTES_KEY = 'wtc.notes'; // [v4.12 by Pickle] 기기 localStorage 키: {"<songId>": "<메모>"} JSON
+const NOTE_META_KEY = 'wtc.notemeta'; // [v4.13 by Pickle] 메모 동기화용 타임스탬프를 따로 두는 기기 localStorage 키: {"t":{"<songId>":수정시각},"d":{"<songId>":삭제시각}}. wtc.notes의 값 형식(곡id → 메모 문자열)은 그대로 유지한다.
 function noteAll(){ // [v4.12 by Pickle] wtc.notes를 객체로 읽는다(없거나 깨진 값·배열이면 빈 객체)
   try {
     const o = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
@@ -2412,14 +2430,72 @@ function noteAll(){ // [v4.12 by Pickle] wtc.notes를 객체로 읽는다(없거
   } catch (e) { return {}; }
 }
 function noteGet(id){ const v = noteAll()[id]; return typeof v === 'string' ? v : ''; } // [v4.12 by Pickle] 그 곡의 메모 문자열(없으면 '')
+function noteMeta(){ // [v4.13 by Pickle] 메모 타임스탬프 읽기: t=곡별 메모가 마지막으로 바뀐 시각, d=곡별 메모를 지운 시각(깨진 값이면 빈 객체)
+  try {
+    const o = JSON.parse(localStorage.getItem(NOTE_META_KEY) || '{}') || {};
+    const t = o.t && typeof o.t === 'object' && !Array.isArray(o.t) ? o.t : {};
+    const d = o.d && typeof o.d === 'object' && !Array.isArray(o.d) ? o.d : {};
+    return {t, d};
+  } catch (e) { return {t: {}, d: {}}; }
+}
+function noteMetaSave(m){ // [v4.13 by Pickle] 메모 타임스탬프 저장(둘 다 비면 키 자체를 지움)
+  try {
+    const t = m && m.t ? m.t : {}, d = m && m.d ? m.d : {};
+    if (Object.keys(t).length || Object.keys(d).length) localStorage.setItem(NOTE_META_KEY, JSON.stringify({t, d}));
+    else localStorage.removeItem(NOTE_META_KEY);
+  } catch (e) {}
+}
 function noteSet(id, text){ // [v4.12 by Pickle] 저장: 빈 문자열·공백뿐이면 그 곡 키 삭제, 남는 메모가 없으면 wtc.notes 자체를 지운다
   if (!id) return;
-  const o = noteAll(), t = String(text == null ? '' : text);
-  if (t.trim()) o[id] = t; else delete o[id];
+  const o = noteAll(), t = String(text == null ? '' : text), m = noteMeta(), now = Date.now(); // [v4.13 by Pickle] 동기화용 타임스탬프(m)도 함께 읽는다
+  if (t.trim()) { o[id] = t; m.t[id] = now; delete m.d[id]; } // [v4.13 by Pickle] 새 메모: 수정 시각을 지금으로, 예전 삭제 기록은 지움
+  else { const had = Object.prototype.hasOwnProperty.call(o, id) || Object.prototype.hasOwnProperty.call(m.t, id); delete o[id]; delete m.t[id]; if (had) m.d[id] = now; } // [v4.13 by Pickle] 메모 삭제: 실제로 있던 메모일 때만 삭제 시각을 남겨 다른 기기에도 삭제가 반영되게
   try {
     if (Object.keys(o).length) localStorage.setItem(NOTES_KEY, JSON.stringify(o));
     else localStorage.removeItem(NOTES_KEY);
   } catch (e) {}
+  noteMetaSave(m); // [v4.13 by Pickle] 타임스탬프 저장
+  if (syncKey()) { SYNC.dirty = true; syncSoon(); } // [v4.13 by Pickle] 리더와 링크된 기기는 방금 바꾼 메모를 곧 동기화 요청으로 올림
+}
+/* ---------- [v4.13 by Pickle] 메모 동기화 도우미 — 리스트 동기화(syncRun·syncStamp·syncApply)가 함께 쓴다 ---------- */
+function notesWire(){ // [v4.13 by Pickle] 동기화로 보낼 이 기기의 메모 문서: notes {곡id:{text,ts}}, noteDel {곡id:삭제시각}
+  const all = noteAll(), m = noteMeta(), notes = {}, noteDel = {};
+  for (const id in all) { const x = all[id]; if (typeof x === 'string' && x.trim()) notes[id] = {text: x, ts: Number(m.t[id]) || 0}; }
+  for (const id in m.d) if (Number(m.d[id]) > 0) noteDel[id] = Number(m.d[id]);
+  return {notes, noteDel};
+}
+function mergeNotes(a, b){ // [v4.13 by Pickle] 메모 합치기(워커의 mergeNotes와 같은 규칙): 곡마다 ts가 더 새 것이 이기고, 삭제 시각이 그 ts보다 늦거나 같으면 삭제가 이긴다. 90일 지난 삭제 기록은 버린다. 곡id·삭제기록 키는 정렬해 결과 JSON이 항상 같게 만든다(그래야 dirty 판정이 일정함).
+  const del = Object.assign({}, (a && a.noteDel) || {});
+  for (const [k, t] of Object.entries((b && b.noteDel) || {})) if (!(del[k] >= t)) del[k] = t;
+  const cut = Date.now() - 90 * 864e5;
+  for (const k in del) if (!(del[k] >= cut)) delete del[k];
+  const m = new Map();
+  for (const src of [(a && a.notes) || {}, (b && b.notes) || {}]) {
+    for (const [id, n] of Object.entries(src)) {
+      if (typeof id !== 'string' || !n || typeof n.text !== 'string' || !n.text.trim()) continue;
+      const ts = Number(n.ts) || 0, o = m.get(id);
+      if (!o || ts > (Number(o.ts) || 0) || (ts === (Number(o.ts) || 0) && n.text > o.text)) m.set(id, {text: n.text, ts}); // [v4.13 by Pickle] ts가 같으면 텍스트가 큰 쪽으로 고정해 a·b 순서가 달라도 같은 결과가 나오게(합치기 순서에 따른 dirty 반복 방지)
+    }
+  }
+  const notes = {}, noteDel = {};
+  for (const k of Object.keys(del).sort()) noteDel[k] = del[k];
+  for (const id of [...m.keys()].sort()) { const n = m.get(id); if (!(noteDel[id] >= n.ts)) notes[id] = n; }
+  return {notes, noteDel};
+}
+function notesApplyFrom(w){ // [v4.13 by Pickle] 합쳐진 메모를 이 기기의 wtc.notes·wtc.notemeta에 반영한다. 실제로 바뀌었으면 true(Note 버튼 점 갱신용).
+  const cur = noteAll(), cm = noteMeta(), next = {}, t = {}, d = {};
+  for (const id of Object.keys(w.notes || {}).sort()) { const n = w.notes[id]; if (n && typeof n.text === 'string' && n.text.trim()) { next[id] = n.text; t[id] = Number(n.ts) || 0; } }
+  for (const id of Object.keys(w.noteDel || {}).sort()) { const ts = Number(w.noteDel[id]) || 0; if (ts > 0 && ts >= Date.now() - 90 * 864e5) d[id] = ts; } // [v4.13 by Pickle] 90일 지난 삭제 기록은 버림(mergeNotes·워커와 같은 규칙)
+  const cs = {}; for (const k of Object.keys(cur).sort()) cs[k] = cur[k]; // [v4.13 by Pickle] 키 순서가 달라도 같은 내용이면 같다고 보기 위해 정렬해 비교
+  const ct = {}; for (const k of Object.keys(cm.t).sort()) ct[k] = cm.t[k];
+  const cd = {}; for (const k of Object.keys(cm.d).sort()) cd[k] = cm.d[k];
+  if (JSON.stringify([cs, ct, cd]) === JSON.stringify([next, t, d])) return false;
+  try {
+    if (Object.keys(next).length) localStorage.setItem(NOTES_KEY, JSON.stringify(next));
+    else localStorage.removeItem(NOTES_KEY);
+  } catch (e) {}
+  noteMetaSave({t, d});
+  return true;
 }
 const NOTE = { id: null }; // [v4.12 by Pickle] 팝업이 열려 있는 동안의 곡 id — 저장은 항상 이 곡에만 한다
 function noteMark(){ if (P) $('pNote').classList.toggle('has', !!noteGet(curSong().id)); } // [v4.12 by Pickle] 메모 유무에 따른 Note 버튼의 작은 점(#pNote.has) 갱신
