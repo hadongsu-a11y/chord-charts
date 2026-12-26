@@ -1,6 +1,6 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '4.11';
-const VERSION = '4.11-42db82e3ae';
+const APP_VERSION = '4.12'; // [v4.12 by Pickle] 곡별 메모(Note) 버튼·팝업 추가 (기기 localStorage wtc.notes에 곡별 저장, 메모가 있는 곡은 Note 버튼에 작은 점)
+const VERSION = '4.12-2ee0e74ba5'; // [v4.12 by Pickle] index.html sha256 앞 10자
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json'];
 
