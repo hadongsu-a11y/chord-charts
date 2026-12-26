@@ -867,7 +867,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
     <!-- [v4.12 by Pickle] 곡별 메모(Note) 버튼·팝업 추가 — 차트 컨트롤 패널 .r2의 Key 옆에 기존 .btn과 같은 Note 버튼, 누르면 중앙 팝업(곡 제목·textarea·Cancel/Save), 기기 localStorage wtc.notes에 곡별 저장, 메모가 있는 곡은 Note 버튼에 작은 점: 앱 버전 표시 v4.12 갱신 -->
     <!-- [v4.13 by Pickle] 곡별 메모를 리더와 링크(Link with leader) 동기화에도 포함 — 같은 워커 문서에 notes·noteDel로 실어 보내고 합친다(동기화 코드는 위 SYNC 부분, 도우미는 Song note 블록): 앱 버전 표시 v4.13 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.73</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.74</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2425,19 +2425,47 @@ window.addEventListener('popstate', e => {
 });
 $('prevSong').onclick = e => { e.stopPropagation(); if (P.idx > 0) { P.idx--; build(0); } };
 $('nextSong').onclick = e => { e.stopPropagation(); if (P.idx < P.items.length - 1) { P.idx++; build(0); } };
+// v4.74: the chart key is a -/+ semitone stepper, like the recording key sheet; the chart behind follows every tap
 $('pKey').onclick = e => {
-  e.stopPropagation();
-  const song = curSong(), it = P.items[P.idx];
-  const html = `<h2>Choose key · ${esc(song.title)}</h2><div class="keys">${keyList(song.key).map(k =>
-    `<button data-k="${k}" aria-pressed="${k === it.key}">${k}${k === song.key ? '<small>chart</small>' : ''}${song.orig && keyRoot(k).r === keyRoot(song.orig).r ? '<small>original</small>' : ''}</button>`).join('')}</div>`;
-  const close = openSheet(html);
-  document.querySelector('.keys').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-k]'); if (!b) return;
-    it.key = b.dataset.k;
-    if (P.mode === 'set') { const sl = state.setlists.find(s => s.id === P.setId); const orig = sl && sl.items.find(x => x.songId === it.songId); if (orig) orig.key = it.key; }
-    else state.keys[song.id] = it.key;
-    save(); close(); build(P.page);
+  e.stopPropagation(); if (!P) return;
+  const song = curSong(), it = P.items[P.idx], base = keyRoot(song.key), list = keyList(song.key);
+  const close = openSheet(`<h2>Chart key \u00b7 ${esc(song.title)}</h2>
+    <div class="ktune" id="cTune">
+      <span class="krec">Chart in <b>${esc(song.key)}</b>${song.orig ? ` \u00b7 original <b>${esc(song.orig)}</b>` : ''}</span>
+      <div class="kstep">
+        <button class="ksb" type="button" data-d="-1" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <div class="kread" aria-live="polite"><b id="cNum"></b><small>Semitones</small></div>
+        <button class="ksb" type="button" data-d="1" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <div class="kout">
+        <span class="klab">Key</span>
+        <b class="kkey" id="cKey" aria-live="polite"></b>
+        <span class="ksub" id="cSub"></span>
+      </div>
+    </div>
+    <button class="kreset" id="cReset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.8-8.3L4 10"/></svg>Reset (${esc(song.key)})</button>`);
+  const tune = document.getElementById('cTune'), rst = document.getElementById('cReset');
+  const semis = () => { const s = shiftOf(song.key, it.key || song.key); return s > 6 ? s - 12 : s; };
+  const draw = () => {
+    const s = semis();
+    document.getElementById('cNum').textContent = s > 0 ? '+' + s : String(s);
+    document.getElementById('cKey').textContent = it.key || song.key;
+    document.getElementById('cSub').textContent = s ? semisLabel(s) : 'As written';
+    tune.classList.toggle('moved', !!s); rst.disabled = !s;
+  };
+  const setKey = k => {
+    it.key = k;
+    if (P.mode === 'set') { const sl = state.setlists.find(x => x.id === P.setId); const orig = sl && sl.items.find(x => x.songId === it.songId); if (orig) orig.key = k; }
+    else state.keys[song.id] = k;
+    save(); draw(); build(P.page);
+  };
+  tune.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-d]'); if (!b || !P) return;
+    const s = semis() + Number(b.dataset.d), i = ((base.r + s) % 12 + 12) % 12;
+    setKey(i === base.r ? song.key : list[i]);
   });
+  rst.addEventListener('click', () => { if (P && semis()) setKey(song.key); });
+  draw();
 };
 ['ctl', 'bctl'].forEach(id => $(id).addEventListener('pointerup', e => e.stopPropagation()));
 
