@@ -8,7 +8,7 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `VERSION` - the app version string shown at the top of this list (v4.57) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 --> <!-- [v4.12 by Pickle] 현재 앱 버전 문자열을 v4.12로 갱신 --> <!-- [v4.13 by Pickle] 현재 앱 버전 문자열을 v4.13로 갱신 -->
+- `VERSION` - the app version string shown at the top of this list (v4.58) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 --> <!-- [v4.12 by Pickle] 현재 앱 버전 문자열을 v4.12로 갱신 --> <!-- [v4.13 by Pickle] 현재 앱 버전 문자열을 v4.13로 갱신 -->
 - `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (WSOLA; stereo)
 - `icons/` - app icons (192, 512, maskable 512, Apple 180)
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
@@ -33,7 +33,7 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-26 11:21 UTC, app version v4.57 (song notes now sync across your linked devices through Link with leader: notes ride in the same worship-sync document as setlists/playlists, merged per song by timestamp with deletions kept, and the worship-sync Worker was updated to store and return them; by Pickle), cache version `4.57-c7b0f5f69d`. <!-- [v3.92 by Pickle] 캐시 버전 = index.html sha256 앞 10자 --> <!-- [v4.12 by Pickle] 곡별 메모(Note) 기능 추가(v4.12): 캐시 버전과 빌드 줄을 index.html 새 sha256 앞 10자로 갱신 --> <!-- [v4.13 by Pickle] 메모 동기화(v4.13): 빌드 줄과 캐시 버전을 새 index.html sha256 앞 10자로 갱신 -->
+Build 2026-12-26 11:21 UTC, app version v4.58 (song notes now sync across your linked devices through Link with leader: notes ride in the same worship-sync document as setlists/playlists, merged per song by timestamp with deletions kept, and the worship-sync Worker was updated to store and return them; by Pickle), cache version `4.58-c8051c1f84`. <!-- [v3.92 by Pickle] 캐시 버전 = index.html sha256 앞 10자 --> <!-- [v4.12 by Pickle] 곡별 메모(Note) 기능 추가(v4.12): 캐시 버전과 빌드 줄을 index.html 새 sha256 앞 10자로 갱신 --> <!-- [v4.13 by Pickle] 메모 동기화(v4.13): 빌드 줄과 캐시 버전을 새 index.html sha256 앞 10자로 갱신 -->
 
 <!-- [v3.97 by Claude] 현재 앱 버전 문자열을 v3.97로 갱신 -->
 
@@ -154,3 +154,5 @@ Build 2026-12-26 11:21 UTC, app version v4.57 (song notes now sync across your l
 <!-- [v4.56 by Claude] 현재 앱 버전 문자열을 v4.56로 갱신 -->
 
 <!-- [v4.57 by Claude] 현재 앱 버전 문자열을 v4.57로 갱신 -->
+
+<!-- [v4.58 by Claude] 현재 앱 버전 문자열을 v4.58로 갱신 -->
