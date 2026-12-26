@@ -867,7 +867,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v3.97 by Claude] 플레이리스트 공유 링크(?pl=), 팀 셋리스트·팀 플레이리스트(리더가 발행, 팀원은 읽기 전용), 검색 중에는 검색창이 화면 맨 위에 고정되는 전체 화면 검색 모드: 앱 버전 표시 v3.97 갱신 -->
     <!-- [v4.12 by Pickle] 곡별 메모(Note) 버튼·팝업 추가 — 차트 컨트롤 패널 .r2의 Key 옆에 기존 .btn과 같은 Note 버튼, 누르면 중앙 팝업(곡 제목·textarea·Cancel/Save), 기기 localStorage wtc.notes에 곡별 저장, 메모가 있는 곡은 Note 버튼에 작은 점: 앱 버전 표시 v4.12 갱신 -->
     <!-- [v4.13 by Pickle] 곡별 메모를 리더와 링크(Link with leader) 동기화에도 포함 — 같은 워커 문서에 notes·noteDel로 실어 보내고 합친다(동기화 코드는 위 SYNC 부분, 도우미는 Song note 블록): 앱 버전 표시 v4.13 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.74</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.75</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2351,7 +2351,7 @@ function place(anim){
 function updateUI(){
   const song = curSong(), key = P.items[P.idx].key || song.key;
   $('pTitle').textContent = song.title;
-  $('pKey').textContent = 'Key ' + key;
+  $('pKey').textContent = 'Chord Chart Key : ' + key;
   $('pPage').textContent = `Page ${P.page + 1} of ${P.pages}`;
   $('pEdit').classList.toggle('hidden', !(ADM.on && !song.nota)); // v2.88: owner's Edit on phone too (user: "나만 폰에서도 편집할수 있게 해줘. 패드에서 처럼 똑 같이")
   $('pNote').classList.toggle('has', !!noteGet(song.id)); // [v4.12 by Pickle] 이 곡에 저장된 메모가 있으면 Note 버튼에 작은 점 표시
