@@ -763,6 +763,26 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
   .np-tag{padding:0 10px 0 8px;gap:5px;min-height:34px;font-size:12px}
   .np-tag svg{width:14px;height:14px}
 }
+/* [v4.77 by Pickle] Audio·Playlists 탭 Now Playing(#np)의 키 변환 스텝퍼(.np-key) — 코드차트 화면의 키 스텝퍼(v4.74~v4.75 .kstep/.ksb: −/+ 세미톤, 가운데 현재 키 표시)와 같은 구조·같은 동작을 Now Playing의 유리·반투명·알약 톤(.np-tag와 같은 rgba(255,255,255,.1) 배경·rgba(255,255,255,.2) 테두리·blur(8px)) 그대로 작은 캡슐 하나로 만든다.
+   - .np-side 안 .np-info(제목·알약들) 바로 아래, 왼쪽 정렬(align-self:flex-start)이라 제목·태그와 왼쪽 선이 맞는다. .np-side가 한 줄 늘어도 위·아래 여백(--np-v 대칭, v3.86)과 #np 높이(v3.83~v3.84), Audio 탭·Playlists 탭 공통 레이아웃은 그대로다.
+   - ± 버튼은 34px 원형, 가운데(.np-kr)는 KEY 라벨 + 현재 키/세미톤 + 작은 설명(Original / +n st / 로딩 중에는 Loading n%). 가운데를 누르면 코드차트 스텝퍼의 Reset (Original)과 같이 0으로 한 번에 되돌린다.
+   - 키가 바뀌면(.moved) 코드차트 키 시트(.ktune.moved)와 같은 따뜻한 강조색(#ffe3c8/#ffd9b3, rgba(255,179,133,.16))만 은은하게 쓴다. */
+.np-key{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.np-key .np-kb{flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;transition:transform .12s,background .15s,opacity .15s}
+.np-key .np-kb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;display:block}
+.np-key .np-kb:active:not(:disabled){transform:scale(.92);background:rgba(255,255,255,.24)}
+.np-key .np-kb:disabled{opacity:.3}
+.np-key .np-kr{flex:none;height:34px;min-width:96px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s,background .15s}
+.np-key .np-kr:active:not(:disabled){transform:scale(.97)}
+.np-key .np-klab{font:800 9.5px/1 var(--hfont);letter-spacing:.16em;text-transform:uppercase;opacity:.58;white-space:nowrap}
+.np-key .np-kval{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1;white-space:nowrap}
+.np-key .np-kval b{font:800 15px/1 var(--hfont);letter-spacing:-.01em}
+.np-key .np-kval i{font:700 11px/1 var(--hfont);font-style:normal;opacity:.7}
+.np-key.moved .np-kr{background:rgba(255,179,133,.16)}
+.np-key.moved .np-kval b{color:#ffe3c8}
+.np-key.moved .np-kval i{color:#ffd9b3;opacity:.95}
+.np-key .np-kb:focus-visible,.np-key .np-kr:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:359px){.np-key .np-kb{width:32px;height:32px}.np-key .np-kr{height:32px;min-width:84px;padding:0 8px}.np-key .np-kval b{font-size:14px}}
 .np-seek{margin-top:2px}
 .npr{--v:0%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;padding:0;background:transparent;touch-action:none}
 .npr:focus{outline:none}
@@ -869,7 +889,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v4.12 by Pickle] 곡별 메모(Note) 버튼·팝업 추가 — 차트 컨트롤 패널 .r2의 Key 옆에 기존 .btn과 같은 Note 버튼, 누르면 중앙 팝업(곡 제목·textarea·Cancel/Save), 기기 localStorage wtc.notes에 곡별 저장, 메모가 있는 곡은 Note 버튼에 작은 점: 앱 버전 표시 v4.12 갱신 -->
     <!-- [v4.13 by Pickle] 곡별 메모를 리더와 링크(Link with leader) 동기화에도 포함 — 같은 워커 문서에 notes·noteDel로 실어 보내고 합친다(동기화 코드는 위 SYNC 부분, 도우미는 Song note 블록): 앱 버전 표시 v4.13 갱신 -->
     <!-- [v4.76 by Pickle] Audio 탭 즐겨찾기 추가 — Audio 목록 곡 제목(.t) 끝 별표(.favbtn, data-afav)로 state.afavs(localStorage wtc.v1에만 저장, Link with leader 동기화 대상 아님)에 녹음 id를 저장한다. 검색·필터 결과에 즐겨찾기가 1곡 이상이면 맨 위 ★ Favorites 섹션과 All tracks 섹션으로 나눠 알파벳 순 표시(Charts의 .sec-hd와 동일), 0곡이면 라벨 없이 기존 목록 그대로: 앱 버전 표시 v4.76 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.76</span></p>
+    <!-- [v4.77 by Pickle] Audio 메뉴 Now Playing 키 변환 스텝퍼 추가 — 코드차트의 −/+ 세미톤 스텝퍼(v4.74~v4.75)와 같은 동작으로 Audio·Playlists 탭 Now Playing에서 녹음 키를 실시간 변환한다(기존 스테레오 WSOLA pitch-worklet.js 엔진 그대로, state.asemis/state.akeys 그대로 활용, 가운데를 누르면 Original로 한 번에 되돌림): 앱 버전 표시 v4.77 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v4.77</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1026,6 +1047,12 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <div class="np-artwrap" aria-hidden="true"></div>
       <div class="np-side">
         <div class="np-info"><h2 id="npT"></h2><div class="np-tags" id="npTags"></div></div>
+        <!-- [v4.77 by Pickle] Now Playing 키 변환 스텝퍼 — 코드차트의 −/+ 세미톤 스텝퍼(v4.74~v4.75)와 같은 구조다. 왼쪽 − 버튼, 가운데 KEY/현재 키(누르면 Original로 되돌리기), 오른쪽 + 버튼. .np-info(제목·알약들) 바로 아래 왼쪽 정렬로 두어 제목·알약과 한 줄 선을 이루고, Audio 탭에서 연 재생과 Playlists 탭에서 연 재생 모두 같은 #np 레이아웃을 쓴다. -->
+        <div class="np-key" id="npKey" role="group" aria-label="Recording key">
+          <button class="np-kb" type="button" id="npKeyDown" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button class="np-kr" type="button" id="npKeyMid" aria-label="Original key"><span class="np-klab" id="npKeyLab">Key</span><span class="np-kval"><b id="npKeyVal">Original</b><i id="npKeySub"></i></span></button>
+          <button class="np-kb" type="button" id="npKeyUp" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
         <div class="np-seek">
           <div class="lp-wrap" id="lpWrap"><div class="lp-band" id="lpBand" hidden></div>
             <input id="npSeek" class="npr" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the song">
@@ -2713,7 +2740,8 @@ async function audNode(){
   })();
   try { await AUD.mod; } catch (e) { AUD.mod = null; throw e; }
   const n = new AudioWorkletNode(ctx, 'wtc-pitch', {numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2]});
-  n.port.onmessage = e => audMsg(e.data);
+  /* [v4.77 by Pickle] 하나뿐인 키 변환 엔진 노드의 메시지를 두 재생기가 나눠 받는다: Audio/Playlist Now Playing이 키 변환 중이면(AP.wk) apWkMsg로, 아니면 기존 코드차트 플레이어의 audMsg로 보낸다. 둘은 동시에 노드를 쓰지 않는다(한쪽이 시작할 때 다른 쪽을 멈춘다). */
+  n.port.onmessage = e => { if (AP.wk) apWkMsg(e.data); else audMsg(e.data); };
   n.connect(ctx.destination);
   return (AUD.node = n);
 }
@@ -3748,7 +3776,8 @@ function recRow(r){
      - 별표 클릭은 #recList click 핸들러가 [data-afav]를 [data-rplay]보다 먼저 처리하고 return하므로 오디오 재생·Now Playing이 열리지 않는다. */
   const fav = afavOn(r.id), lab = fav ? 'Remove from favorites' : 'Add to favorites';
   const meta = (ch ? `<span class="rb ch">${I.chart}Chord chart</span>` : '') + (on ? `<span class="rb of">${I.check}Offline \u00B7 ${fmtMB(on.b)}</span>` : '');
-  return `<li><div class="rrow${now ? ' now' : ''}${now && !AE.paused ? ' play' : ''}" style="${artCss(r.id)}">
+  /* [v4.77 by Pickle] 재생 중 표시는 AE(<audio>)뿐 아니라 키 변환 엔진(pitch-worklet)으로 재생할 때도 켜지도록 apPlaying() 사용 */
+  return `<li><div class="rrow${now ? ' now' : ''}${now && apPlaying() ? ' play' : ''}" style="${artCss(r.id)}">
     <div class="rplay" role="button" tabindex="0" data-rplay="${esc(r.id)}" aria-label="Play ${esc(r.title)}"><span class="rart"><span class="rl">${esc(recMono(r))}</span>${EQ}</span><span class="rtx"><span class="t">${esc(r.title)}<button class="favbtn${fav ? ' on' : ''}" type="button" data-afav="${esc(r.id)}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77 6.6 19.61l1.03-6.01L3.27 9.35l6.03-.88z"/></svg></button></span>${meta ? `<span class="m">${meta}</span>` : ''}</span></div>
     ${dlBtn(r)}<button class="rmore" data-rmore="${esc(r.id)}" aria-label="More for ${esc(r.title)}">${I.dots}</button></div></li>`;
 }
@@ -3883,7 +3912,7 @@ $('recList').addEventListener('click', e => {
     /* [v4.76 by Pickle] 재생 목록·다음 곡 순서는 화면에 보이는 순서(recFlat(recView()))를 쓴다 */
     const list = recFlat(recView()), i = list.findIndex(r => r.id === p.dataset.rplay); if (i < 0) return;
     const r = list[i];
-    if (nowUrl() === recUrl(r)) { npOpen(); if (AE.paused) apToggle(); return; }
+    if (nowUrl() === recUrl(r)) { npOpen(); if (!apPlaying()) apToggle(); return; } /* [v4.77 by Pickle] 키 변환 엔진(wk)으로 재생 중일 때도 멈춤/재생 판단이 맞도록 apPlaying() 사용 */
     apStart(list, i, {auto: false, from: 'Audio'}); npOpen();
   }
 });
@@ -3896,7 +3925,7 @@ $('recList').addEventListener('keydown', e => {
   e.preventDefault();
   const list = recFlat(recView()), i = list.findIndex(r => r.id === p.dataset.rplay); if (i < 0) return;
   const r = list[i];
-  if (nowUrl() === recUrl(r)) { npOpen(); if (AE.paused) apToggle(); return; }
+  if (nowUrl() === recUrl(r)) { npOpen(); if (!apPlaying()) apToggle(); return; } /* [v4.77 by Pickle] 키보드 Enter/Space 재생도 apPlaying() 기준 */
   apStart(list, i, {auto: false, from: 'Audio'}); npOpen();
 });
 document.addEventListener('click', e => {
@@ -5226,7 +5255,7 @@ const NPV = (() => {
     render(dt);
     V.raf = requestAnimationFrame(frame);
   }
-  function should(){ const np = document.getElementById('np'); return !!np && !np.classList.contains('hidden') && !AE.paused && document.visibilityState === 'visible'; }
+  function should(){ const np = document.getElementById('np'); return !!np && !np.classList.contains('hidden') && apPlaying() && document.visibilityState === 'visible'; } /* [v4.77 by Pickle] 키 변환 엔진(AP.wk)으로 재생 중일 때도 배경 비주얼라이저가 움직이도록 apPlaying() 사용 */
   function start(){ if (V.raf) return; if (!should()) return; V.prev = performance.now(); V.raf = requestAnimationFrame(frame); }
   function stop(){ if (V.raf) cancelAnimationFrame(V.raf); V.raf = 0; }
   function choose(i, smooth){
@@ -5261,39 +5290,277 @@ document.addEventListener('visibilitychange', () => NPV.tick());
 
 /* ---------- the background player (<audio>) ---------- */
 const AE = $('aEl');
-const AP = {q: [], i: -1, auto: false, from: '', plId: null, blob: '', tok: 0, loading: false, failed: false};
+/* [v4.77 by Pickle] Audio 메뉴 Now Playing 키 변환 — AP(오디오·플레이리스트 재생기)에 키 변환 모드를 더한다.
+   - 전에는 Now Playing이 <audio id=aEl>(AE)로만 재생해 키 변환 UI도 상태도 없었다. 키 변경은 코드차트 화면의 'Recording key'(v2.5, #aKey)에만 있었고, 그때만 스테레오 WSOLA 엔진(pitch-worklet.js, AudioWorkletNode 'wtc-pitch')을 썼다.
+   - 이제: 녹음마다 state.asemis(세미톤, -12..+12)에 저장된 값이 0이 아니면 같은 WSOLA 엔진으로 재생한다(AP.wk). 0이면 예전처럼 AE 스트림으로 바로 재생한다 — 키를 안 바꾼 곡은 지금과 똑같이 동작한다.
+   - 엔진은 AUD.node 하나를 코드차트 기록 재생과 나눠 쓴다(audNode의 onmessage 라우터). 한쪽이 시작할 때 다른 쪽은 반드시 멈춘다.
+   - 키 상태는 코드차트의 state.asemis / state.akeys(wtc.v1 localStorage)를 그대로 쓴다. 키 규칙도 코드차트와 같다: 차트에 연결된 녹음은 차트의 semKey(song)·recKey(song)과 같은 키/원본 키를 쓰고, 차트 없는 녹음은 'rec:'+녹음id에 저장한다(차트 곡 id와 겹치지 않음). 곡이 바뀌면 그 녹음의 저장된 세미톤으로 시작한다.
+   - wk 로딩 중에는 진행률을 키 캡슐의 작은 글씨에 보여 주고(코드차트 #aNote의 Loading n%와 같은 문구), 디코드·기기 한계로 실패하면 코드차트처럼 'as recorded'로 되돌아가 재생하며(as recorded)를 표시한다.
+   - 재생수(playMark/playEnd)는 키 변환 중에도 기존 Audio 탭과 같은 'ae' 세션으로 센다(7:00 1회/끝까지 1회, 중복 없음). A-B 루프·±5초·시크·잠금화면(MediaSession)도 apDuration()/apCurrentTime()/apSeekTo() 공통 도우미로 두 모드 모두 동작한다. */
+const AP = {q: [], i: -1, auto: false, from: '', plId: null, blob: '', tok: 0, loading: false, failed: false, mode: 'el', wk: null, fb: null, seekAt: 0};
 function apCur(){ return AP.q[AP.i] || null; }
+/* [v4.77 by Pickle] Now Playing 키 변환 상태 도우미 — 코드차트의 semKey/recKey/audSemis와 같은 규칙.
+   - recSemKey(r): 코드차트에 연결된 녹음이면 차트의 semKey(song)(단일 버전 song.id, 여러 버전 song.id+'@'+녹음id)과 같은 키. 차트가 없으면 'rec:'+r.id.
+   - recBaseKey(r): 녹음의 원본(녹음된) 키. 코드차트 연결 시 그 차트의 recKey 규칙(여러 버전이면 그 버전의 key → AUDIO.keys[녹음 id] → song.orig → song.key), 아니면 AUDIO.keys[녹음 id]뿐. 키 정보가 없으면 ''(화면에는 +n st / Original로 표시).
+   - recSemis(r): state.asemis[recSemKey] 세미톤. 없으면 코드차트 audSemis처럼 옛 state.akeys의 키 이름도 환산한다. */
+function recSemKey(r){
+  const s = r && chartOf(r);
+  if (s) return chartRecs(s.id).length > 1 ? s.id + '@' + r.id : s.id;
+  return 'rec:' + (r && r.id);
+}
+function recBaseKey(r){
+  if (!r) return '';
+  const s = chartOf(r);
+  if (s) {
+    const vs = chartRecs(s.id);
+    if (vs.length > 1) { const v = verInfo(s.id, r); return (v && v.key) || (AUDIO.keys && AUDIO.keys[r.id]) || s.orig || s.key || ''; }
+    return recKey(s) || '';
+  }
+  return (AUDIO.keys && AUDIO.keys[r.id]) || '';
+}
+function recSemis(r){
+  const m = state.asemis && state.asemis[recSemKey(r)];
+  const s = r && chartOf(r), multi = !!(s && chartRecs(s.id).length > 1);
+  if (multi) return typeof m === 'number' && isFinite(m) ? Math.max(-12, Math.min(12, Math.round(m))) : 0;
+  if (typeof m === 'number' && isFinite(m)) return Math.max(-12, Math.min(12, Math.round(m)));
+  const ak = state.akeys && (s ? (state.akeys[s.id] !== undefined ? state.akeys[s.id] : state.akeys[r.id]) : state.akeys[r.id]);
+  if (ak) { const base = recBaseKey(r); if (base) { const d = ((keyRoot(ak).r - keyRoot(base).r) % 12 + 12) % 12; return d >= 6 ? d - 12 : d; } }
+  return 0;
+}
+function shiftKeyName(base, s){ const kr = keyRoot(base); return (kr.minor ? MINOR_KEYS : MAJOR_KEYS)[((kr.r + s) % 12 + 12) % 12]; }
+function stLabel(s){ return (s > 0 ? '+' : '\u2212') + Math.abs(s) + ' st'; }
 function apStart(list, i, o){
   AP.q = list.slice(); AP.auto = !!o.auto; AP.from = o.from || 'Audio'; AP.plId = o.plId || null;
   apLoad(i, true);
 }
-async function apLoad(i, play){
+/* [v4.77 by Pickle] 현재 재생 상태를 AE(<audio>)와 키 변환 엔진(AP.wk) 어느 쪽에서도 같은 값으로 읽는 공통 도우미. */
+function apWkTime(){
+  const w = AP.wk; if (!w) return 0;
+  if (!w.ready || !w.playing) return w.sec || 0;
+  // 엔진은 0.2초마다 time 메시지를 주지만 템포가 변하지 않으므로(WSOLA) 마지막 메시지 뒤로 실제 경과 시간만큼 이어 읽는다. 시크바·A-B 루프·잠금화면 위치가 0.2초 안쪽으로 정확해진다.
+  return Math.min(w.dur || Infinity, (w.sec || 0) + Math.max(0, (performance.now() - (w.tAt || 0)) / 1000));
+}
+function apDuration(){ const w = AP.wk; return w ? (w.dur || 0) : (isFinite(AE.duration) ? AE.duration : 0); }
+function apCurrentTime(){ const w = AP.wk; return w ? apWkTime() : (AE.src === SILENT ? 0 : (AE.currentTime || 0)); }
+function apPlaying(){ const w = AP.wk; if (w) return !!w.playing; return !AE.paused && !!AE.src && AE.src !== SILENT; }
+function apHasMedia(){ const w = AP.wk; return w ? !!(w.ready && w.dur > 0) : !!(AE.src && AE.src !== SILENT && isFinite(AE.duration) && AE.duration > 0); }
+function apWkStop(){
+  if (!AP.wk) return;
+  AP.wk = null;
+  if (AUD.node) { try { AUD.node.port.postMessage({type: 'pause'}); AUD.node.port.postMessage({type: 'unload'}); } catch (e) {} }
+}
+function apElClear(){
+  try { AE.pause(); } catch (e) {}
+  if (AE.getAttribute('src')) { AE.removeAttribute('src'); try { AE.load(); } catch (e) {} }
+  if (AP.blob) { URL.revokeObjectURL(AP.blob); AP.blob = ''; }
+}
+function apSeekTo(sec){
+  const r = apCur(); if (!r) return;
+  if (AP.wk) {
+    const w = AP.wk; if (!w.ready) return;
+    const t = Math.max(0, Math.min(Math.max(0, w.dur - 0.05), sec));
+    w.sec = t; w.tAt = performance.now();
+    if (AUD.node) AUD.node.port.postMessage({type: 'seek', sec: t});
+    apTime(); apPos(); return;
+  }
+  if (isFinite(AE.duration) && AE.duration > 0) { try { AE.currentTime = Math.max(0, Math.min(AE.duration - 0.05, sec)); } catch (e) {} }
+  apTime(); apPos();
+}
+/* [v4.77 by Pickle] Now Playing 키 변환 엔진으로 녹음 파일을 받는다 — 코드차트 audFetch와 같은 방식(오프라인 사본 우선, ?k=3927, 진행률)이지만 차트 곡 id가 아니라 지금 재생 중인 녹음 r의 실제 URL(recUrl(r))을 쓴다(같은 차트에 버전이 여러 개일 때 다른 버전을 받지 않도록). 디코드가 끝나면 버퍼를 보관하지 않고 바로 놓아 메모리를 아낀다. */
+async function apFetchRec(r, onPct){
+  const u = recUrl(r);
+  const kept = await offGet(u); // Audio 탭에서 저장해 둔 오프라인 사본이 있으면 그것을 쓴다
+  if (kept) { try { const b = await kept.arrayBuffer(); onPct(1); return b; } catch (e) {} }
+  let res;
+  try { res = await fetch(keyed(u), {cache: 'no-store'}); } catch (e) { throw audErr('net'); }
+  if (res.status === 401 || res.status === 403) throw audErr('auth');
+  if (res.status === 404) throw audErr('missing');
+  if (!res.ok) throw audErr('net');
+  const total = +(res.headers.get('content-length') || 0);
+  let buf;
+  if (res.body && res.body.getReader && total) {
+    const rd = res.body.getReader(), out = new Uint8Array(total); let got = 0, parts = null;
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break;
+      if (!parts && got + value.length <= total) out.set(value, got); else { parts = parts || [out.subarray(0, got)]; parts.push(value); }
+      got += value.length; onPct(Math.min(1, got / total));
+    }
+    if (parts) { const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } buf = all.buffer; }
+    else buf = got === total ? out.buffer : out.slice(0, got).buffer;
+  } else { buf = await res.arrayBuffer(); onPct(1); }
+  return buf;
+}
+async function apLoad(i, play, at){
   const r = AP.q[i]; if (!r) return;
+  at = Math.max(0, Number(at) || 0);
   if (AUD.cur && AUD.cur.playing) audPause(); // only one thing plays at a time
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: play with the silent switch on
   const u = recUrl(r), off = !!OFF.idx[u];
-  if (!off && !teamKey()) { AP.i = i; apUI(); return askTeamKey(() => apLoad(i, true), false, 'Play'); }
+  if (!off && !teamKey()) { AP.i = i; apUI(); return askTeamKey(() => apLoad(i, true, at), false, 'Play'); }
   if (LP.id !== r.id) { LP.a = LP.b = null; clearInterval(LP.timer); LP.timer = 0; } // [v4.05 by Claude]
   const tok = ++AP.tok;
-  AP.i = i; AP.loading = !!play; AP.failed = false;
+  AP.i = i; AP.failed = false; AP.loading = !!play;
+  if (AP.fb && AP.fb.id !== r.id) AP.fb = null; // 다른 곡으로 가면 이 기기의 실패 기억은 놓는다
+  const s = recSemis(r), fb = !!(AP.fb && AP.fb.id === r.id && AP.fb.semis === s);
+  AP.mode = (s && !fb) ? 'wk' : 'el'; // [v4.77 by Pickle] 세미톤이 있으면 키 변환 엔진, 없거나(as recorded로 떨어진 경우) 0이면 기존 <audio> 스트림
+  apWkStop(); apElClear(); // 이전 노래의 엔진·스트림을 모두 놓는다
+  AP.seekAt = 0;
+  apMeta();
+  if (AP.mode === 'wk') apWkStart(r, tok, !!play, at); else apElStart(r, tok, !!play, at, off);
+  apUI();
+}
+async function apElStart(r, tok, play, at, off){
+  const u = recUrl(r);
   const old = AP.blob; AP.blob = '';
   if (off && play) { AE.src = SILENT; const p = AE.play(); if (p) p.catch(() => {}); } // keeps the tap's permission to play while the copy is read
-  apMeta(); apUI();
+  apUI();
   let src = '';
   if (off) {
     const res = await offGet(u);
     if (tok !== AP.tok) return;
     if (res) { try { const b = await res.blob(); if (tok !== AP.tok) return; src = AP.blob = URL.createObjectURL(b); } catch (e) {} }
-    if (!src) { delete OFF.idx[u]; offSave(); if (!teamKey()) { AP.loading = false; apUI(); return askTeamKey(() => apLoad(i, true), false, 'Play'); } }
+    if (!src) { delete OFF.idx[u]; offSave(); if (!teamKey()) { AP.loading = false; apUI(); return askTeamKey(() => apLoad(AP.i, true), false, 'Play'); } }
   }
   if (old) URL.revokeObjectURL(old);
+  AP.seekAt = at > 0 ? at : 0; // [v4.77 by Pickle] 키 변환에서 원래대로 돌아왔을 때 듣던 자리에서 이어 재생(loadedmetadata 때 적용)
   AE.src = src || keyed(u);
   if (play) { const p = AE.play(); if (p) p.catch(e => { if (tok === AP.tok && e && e.name === 'NotAllowedError') { AP.loading = false; apUI(); } }); }
   else { AP.loading = false; try { AE.load(); } catch (e) {} }
   apUI();
 }
+/* [v4.77 by Pickle] Now Playing 키 변환 로딩 — 코드차트 audWk와 같은 순서(오디오 잠금 → 노드 준비 → 파일 받기 → 디코드 → 스테레오 Int16 전송 → ratio/seek/play)로 같은 스테레오 WSOLA 엔진(pitch-worklet.js)을 쓴다. 실패(device/decode/timeout)하면 코드차트처럼 as recorded로 돌아간다. */
+async function apWkStart(r, tok, play, at){
+  if (AUD.cur) { try { audStop(); } catch (e) {} } // 코드차트 기록 재생이 노드를 잡고 있으면 놓는다
+  const wk = AP.wk = {id: r.id, loading: true, ready: false, playing: false, want: !!play, sec: at || 0, tAt: performance.now(), dur: 0, semis: recSemis(r), pct: -1, pc: -1};
+  AP.loading = !!play;
+  apUI();
+  const live = () => tok === AP.tok && AP.wk === wk && apCur() === r;
+  const back = () => {
+    if (!live()) return;
+    AP.wk = null; AP.fb = {id: r.id, semis: recSemis(r)}; // 같은 세미톤에서는 다시 시도하지 않고 as recorded로 재생
+    toast('The key couldn\u2019t change on this device, so it plays as recorded', 3600);
+    apLoad(AP.i, !!play, at || 0);
+  };
+  try {
+    if (!audCtx()) throw audErr('device'); // 탭 안에서 동기 호출: 폰의 오디오 권한을 잡아 둔다
+    await audWait(AUD.ctx.resume ? AUD.ctx.resume() : Promise.resolve(), 4000, 'device');
+    if (!live()) return;
+    const node = await audWait(audNode(), 8000, 'device');
+    if (!live()) return;
+    node.port.postMessage({type: 'pause'}); node.port.postMessage({type: 'unload'});
+    const buf = await apFetchRec(r, p => {
+      if (!live()) return;
+      const pc = Math.floor(p * 100);
+      if (pc !== wk.pc) { wk.pc = pc; wk.pct = p; apUI(); }
+    });
+    if (!live()) return;
+    wk.pct = 2; apUI(); // preparing
+    let ab;
+    try { ab = await audWait(audDecode(AUD.ctx, buf, true), AUD_LIMIT, 'timeout'); }
+    catch (e) { throw audErr(e && e.code === 'timeout' ? 'timeout' : 'decode'); }
+    if (!live()) return;
+    const len = ab.length, sr = ab.sampleRate, nch = Math.min(2, ab.numberOfChannels), ch = [];
+    for (let c = 0; c < nch; c++) {
+      const f = ab.getChannelData(c), a = new Int16Array(len);
+      for (let i = 0; i < len; i++) { const v = f[i]; a[i] = v >= 1 ? 32767 : v <= -1 ? -32767 : (v * 32767) | 0; }
+      ch.push(a);
+    }
+    ab = null;
+    const sNow = recSemis(r);
+    node.port.postMessage({type: 'ratio', ratio: Math.pow(2, sNow / 12)});
+    node.port.postMessage({type: 'load', ch, len, sr}, ch.map(a => a.buffer));
+    if (at > 0) node.port.postMessage({type: 'seek', sec: at});
+    Object.assign(wk, {loading: false, ready: true, dur: len / sr, sec: at || 0, tAt: performance.now(), semis: sNow});
+    AP.loading = false;
+    if (wk.want && live()) { wk.playing = true; node.port.postMessage({type: 'play'}); }
+    apMeta(); apPos(); apUI();
+  } catch (e) {
+    if (!live()) return;
+    const code = e && e.code;
+    if (code === 'device' || code === 'decode' || code === 'timeout') return back();
+    AP.wk = null; AP.loading = false;
+    if (code === 'missing') { toast(`No recording found for ${r.title}`); if (AP.auto && AP.i < AP.q.length - 1) return apLoad(AP.i + 1, true); }
+    else if (code === 'auth') toast('This recording can\u2019t play right now. Please try again later.');
+    else toast('The recording didn\u2019t load. Check the internet connection.');
+    apUI();
+  }
+}
+/* [v4.77 by Pickle] 키 변환 엔진에서 오는 메시지(0.2초 time, ended) — 코드차트 audMsg와 같은 형식. 재생수는 Audio 탭과 같은 'ae' 세션으로 세고, A-B 루프가 켜져 있으면 끝에서 A로 돌아가 이어 재생한다. */
+function apWkMsg(d){
+  const w = AP.wk, r = apCur();
+  if (!w || !r || w.id !== r.id || !w.ready) return;
+  if (d.type === 'time') {
+    if (!w.playing) return;
+    w.sec = Math.min(w.dur, d.sec); w.tAt = performance.now();
+    lpTick(); apTime(); playMark('ae', r.id, w.sec); apPos();
+  } else if (d.type === 'ended') {
+    w.playing = false; w.sec = w.dur; w.tAt = performance.now();
+    if (lpOn()) { lpJump(); if (AUD.node) { w.tAt = performance.now(); w.playing = true; AUD.node.port.postMessage({type: 'play'}); } apUI(); return; }
+    playEnd('ae', r.id);
+    if (AP.auto && AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); else apUI();
+  }
+}
+/* [v4.77 by Pickle] 키 변환 스텝퍼의 −/+·Original 되돌리기 — state.asemis(wtc.v1)에 곡별로 저장하고(코드차트 #aKey 시트의 setS와 같은 규칙), 지금 재생 중인 소리에 바로 반영한다. */
+function apRatioUpdate(){
+  const r = apCur(); if (!r) return;
+  const s = recSemis(r);
+  const fb = !!(AP.fb && AP.fb.id === r.id && AP.fb.semis === s);
+  if (AP.wk) {
+    const w = AP.wk;
+    if (!s) { // 0으로 되돌림: 같은 자리에서 <audio> 스트림으로 (코드차트 audRatio의 wk→el 전환과 같은 동작)
+      const at = w.ready ? apWkTime() : (w.sec || 0), play = w.ready ? !!w.playing : !!w.want;
+      apLoad(AP.i, play, at);
+    } else if (w.ready) { // 재생 중 실시간 ratio 변경(다시 받지 않음) — 코드차트 audRatio와 같다
+      if (w.semis !== s && AUD.node) { w.semis = s; AUD.node.port.postMessage({type: 'ratio', ratio: Math.pow(2, s / 12)}); }
+    } else { w.semis = s; } // 로딩 중이면 다 받은 뒤 latest s로 ratio를 보낸다
+    return;
+  }
+  if (!s || fb) return; // 0이거나 이 기기에서 방금 as recorded로 떨어진 같은 세미톤이면 그대로
+  const at = apCurrentTime(), play = apPlaying() || !!AP.loading;
+  apLoad(AP.i, play, at);
+}
+function apSetRecSemis(r, v){
+  if (!r) return;
+  v = Math.max(-12, Math.min(12, Math.round(Number(v) || 0)));
+  const s = chartOf(r);
+  state.asemis = state.asemis || {};
+  if (state.akeys) { if (state.akeys[r.id] !== undefined) delete state.akeys[r.id]; if (s && state.akeys[s.id] !== undefined) delete state.akeys[s.id]; }
+  const k = recSemKey(r);
+  if (v) state.asemis[k] = v; else delete state.asemis[k];
+  if (AP.fb && AP.fb.id === r.id && AP.fb.semis !== v) AP.fb = null; // 키를 바꾸면 키 변환 엔진을 다시 시도
+  save();
+  apRatioUpdate();
+  apUI();
+}
+function apKeyStep(d){
+  const r = apCur(); if (!r) return;
+  const s = recSemis(r), v = Math.max(-12, Math.min(12, s + d));
+  if (v !== s) apSetRecSemis(r, v);
+}
+function apPauseNow(){
+  if (AP.wk) {
+    const w = AP.wk; if (!w.ready || !w.playing) return;
+    w.sec = apWkTime(); w.tAt = performance.now(); w.playing = false;
+    if (AUD.node) AUD.node.port.postMessage({type: 'pause'});
+    apUI(); return;
+  }
+  try { AE.pause(); } catch (e) {}
+}
 function apToggle(){
-  if (!apCur()) return;
+  const r = apCur(); if (!r) return;
+  if (AP.wk) { // [v4.77 by Pickle] 키 변환 엔진 재생/멈춤
+    const w = AP.wk;
+    if (!w.ready) { if (w.loading) { w.want = true; AP.loading = true; apUI(); } return; }
+    if (!w.playing) {
+      if (AUD.cur && AUD.cur.playing) audPause();
+      audCtx();
+      if (w.sec >= w.dur - 0.05) { w.sec = 0; if (AUD.node) AUD.node.port.postMessage({type: 'seek', sec: 0}); }
+      w.tAt = performance.now();
+      if (AUD.node) AUD.node.port.postMessage({type: 'play'});
+      w.playing = true; apUI();
+    } else apPauseNow();
+    return;
+  }
   if (AE.paused) {
     if (AP.failed || !AE.src || AE.src === SILENT) return apLoad(AP.i, true);
     if (AE.ended || (isFinite(AE.duration) && AE.currentTime >= AE.duration - 0.2)) AE.currentTime = 0;
@@ -5301,20 +5568,27 @@ function apToggle(){
     const p = AE.play(); if (p) p.catch(() => {});
   } else AE.pause();
 }
-function apSkip(d){ if (!apCur() || !isFinite(AE.duration)) return; AE.currentTime = Math.max(0, Math.min(AE.duration - 0.25, AE.currentTime + d)); apTime(); apPos(); }
-function apPrev(){ if (!apCur()) return; if (AE.currentTime > 3 || AP.i === 0) { AE.currentTime = 0; if (AE.paused) apToggle(); apTime(); } else apLoad(AP.i - 1, true); }
+function apSkip(d){ if (!apCur() || !apHasMedia()) return; apSeekTo(apCurrentTime() + d); }
+function apPrev(){
+  if (!apCur()) return;
+  if (apCurrentTime() > 3 || AP.i === 0) { apSeekTo(0); if (!apPlaying()) apToggle(); apTime(); }
+  else apLoad(AP.i - 1, true);
+}
 function apNext(){ if (AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); }
 function apStop(){
   lpClear(); // [v4.05 by Claude]
-  AP.tok++; AE.pause(); AE.removeAttribute('src'); try { AE.load(); } catch (e) {}
+  AP.tok++;
+  apWkStop(); // [v4.77 by Pickle] 키 변환 엔진 버퍼도 놓는다
+  try { AE.pause(); } catch (e) {}
+  AE.removeAttribute('src'); try { AE.load(); } catch (e) {}
   if (AP.blob) { URL.revokeObjectURL(AP.blob); AP.blob = ''; }
-  AP.q = []; AP.i = -1; AP.loading = false; AP.failed = false; AP.plId = null;
+  AP.q = []; AP.i = -1; AP.loading = false; AP.failed = false; AP.plId = null; AP.fb = null; AP.seekAt = 0; AP.mode = 'el';
   const ms = navigator.mediaSession; if (ms) { try { ms.metadata = null; ms.playbackState = 'none'; } catch (e) {} }
   if (!$('np').classList.contains('hidden')) npClose();
   apUI();
 }
 async function apFail(){
-  const r = apCur(); if (!r || !AE.src || AE.src === SILENT) return;
+  const r = apCur(); if (!r || AP.wk || !AE.src || AE.src === SILENT) return; /* [v4.77 by Pickle] 키 변환 엔진 재생 중에는 <audio> 오류를 무시 */
   const tok = AP.tok; AP.loading = false; AP.failed = true; apUI();
   if (AE.src.startsWith('blob:')) { toast('This recording can\u2019t play on this device'); return; }
   let st = -1; const ac = window.AbortController ? new AbortController() : null;
@@ -5325,17 +5599,19 @@ async function apFail(){
   else if (st === -1) toast('The song didn\u2019t load. Check the internet connection.');
   else toast('This recording can\u2019t play on this device');
 }
-AE.addEventListener('playing', () => { AP.loading = false; apUI(); });
-AE.addEventListener('waiting', () => { if (!AE.paused) { AP.loading = true; apUI(); } });
-['play', 'pause', 'loadedmetadata', 'durationchange'].forEach(ev => AE.addEventListener(ev, () => { if (AE.src === SILENT) return; apUI(); }));
-AE.addEventListener('timeupdate', () => { if (AE.src !== SILENT) { lpTick(); apTime(); const r = apCur(); if (r) playMark('ae', r.id, AE.currentTime); } }); // [v3.94 by Claude] 7:00에 1회 카운트
+/* [v4.77 by Pickle] <audio>(AE) 이벤트는 키 변환 엔진(AP.wk)으로 재생 중일 때는 모두 지나간다 — 이때 AE는 비어 있고, 엔진의 시간·종료는 apWkMsg가 처리한다. */
+AE.addEventListener('playing', () => { if (AP.wk) return; AP.loading = false; apUI(); });
+AE.addEventListener('waiting', () => { if (!AP.wk && !AE.paused) { AP.loading = true; apUI(); } });
+['play', 'pause', 'loadedmetadata', 'durationchange'].forEach(ev => AE.addEventListener(ev, () => { if (AP.wk || AE.src === SILENT) return; apUI(); }));
+AE.addEventListener('loadedmetadata', () => { if (AP.wk) return; if (AP.seekAt && isFinite(AE.duration)) { const t = AP.seekAt; AP.seekAt = 0; try { AE.currentTime = Math.max(0, Math.min(t, AE.duration - 0.05)); } catch (e) {} } }); // [v4.77 by Pickle] 키 변환 → 원래 키로 돌아올 때 듣던 자리로
+AE.addEventListener('timeupdate', () => { if (AP.wk || AE.src === SILENT) return; lpTick(); apTime(); const r = apCur(); if (r) playMark('ae', r.id, AE.currentTime); }); // [v3.94 by Claude] 7:00에 1회 카운트
 AE.addEventListener('ended', () => {
-  if (AE.src === SILENT) return;
+  if (AP.wk || AE.src === SILENT) return;
   if (lpOn()) { lpJump(); const p = AE.play(); if (p) p.catch(() => {}); return; } // [v4.05 by Claude]
   const done = apCur(); if (done) playEnd('ae', done.id); /* [v3.94 by Claude] 7:00에 이미 셌으면 다시 세지 않음 */ // [v3.92 by Pickle] Audio 탭·Playlists 탭 재생이 끝까지 완료되면 그 곡의 총 재생수 +1 (다음 곡으로 넘어가기 전에 현재 곡 기준으로 1회)
   if (AP.auto && AP.i < AP.q.length - 1) apLoad(AP.i + 1, true); else apUI();
 });
-AE.addEventListener('error', () => { if (AE.src && AE.src !== SILENT) apFail(); });
+AE.addEventListener('error', () => { if (AP.wk) return; if (AE.src && AE.src !== SILENT) apFail(); });
 
 /* lock screen and headphone controls */
 function apMeta(){
@@ -5348,24 +5624,26 @@ function apMeta(){
   } catch (e) {}
   const set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
   const many = AP.q.length > 1;
-  set('play', () => { if (AE.paused) apToggle(); });
-  set('pause', () => { if (!AE.paused) AE.pause(); });
+  /* [v4.77 by Pickle] 잠금화면·이어폰 버튼도 AE(<audio>)와 키 변환 엔진(AP.wk) 모두에서 동작하도록 공통 도우미를 쓴다 */
+  set('play', () => { if (!apPlaying()) apToggle(); });
+  set('pause', () => { if (apPlaying()) apToggle(); });
   set('stop', () => apStop());
   set('previoustrack', many ? () => apPrev() : null);
   set('nexttrack', many ? () => apNext() : null);
   set('seekbackward', many ? null : d => apSkip(-((d && d.seekOffset) || 5)));
   set('seekforward', many ? null : d => apSkip((d && d.seekOffset) || 5));
-  set('seekto', d => { if (d && isFinite(d.seekTime)) { if (d.fastSeek && 'fastSeek' in AE) AE.fastSeek(d.seekTime); else AE.currentTime = d.seekTime; apTime(); apPos(); } });
+  set('seekto', d => { if (d && isFinite(d.seekTime)) { if (!AP.wk && d.fastSeek && 'fastSeek' in AE) { AE.fastSeek(d.seekTime); apTime(); apPos(); } else apSeekTo(d.seekTime); } });
 }
 function apPos(){
   const ms = navigator.mediaSession; if (!ms) return;
-  try { ms.playbackState = !apCur() ? 'none' : AE.paused ? 'paused' : 'playing'; } catch (e) {}
-  try { if (ms.setPositionState && isFinite(AE.duration) && AE.duration > 0) ms.setPositionState({duration: AE.duration, playbackRate: AE.playbackRate || 1, position: Math.min(AE.currentTime, AE.duration)}); } catch (e) {}
+  try { ms.playbackState = !apCur() ? 'none' : apPlaying() ? 'playing' : 'paused'; } catch (e) {}
+  const d = apDuration(), t = apCurrentTime();
+  try { if (ms.setPositionState && isFinite(d) && d > 0) ms.setPositionState({duration: d, playbackRate: AE.playbackRate || 1, position: Math.min(t, d)}); } catch (e) {}
 }
 
 /* mini player and now playing */
 function apUI(){
-  const r = apCur(), playing = !!r && !AE.paused && AE.src !== SILENT;
+  const r = apCur(), playing = !!r && apPlaying(); /* [v4.77 by Pickle] 키 변환 엔진 재생도 apPlaying()으로 같은 ‘재생 중’ 표시 */
   const home = !$('home').classList.contains('hidden');
   const showMini = !!r && home && $('np').classList.contains('hidden');
   const mini = $('mini');
@@ -5394,7 +5672,7 @@ function apUI(){
   NPV.tick(); // v2.74: the cover visualizer runs only while sound plays on a visible Now Playing screen
 }
 function apTime(){
-  const d = isFinite(AE.duration) ? AE.duration : 0, t = AE.src === SILENT ? 0 : AE.currentTime || 0;
+  const d = apDuration(), t = apCurrentTime(); /* [v4.77 by Pickle] AE(<audio>)와 키 변환 엔진(AP.wk) 공통 시간/길이 */
   $('miBar').style.width = d ? (t / d * 100).toFixed(2) + '%' : '0%';
   if ($('np').classList.contains('hidden')) return;
   const s = $('npSeek');
@@ -5407,15 +5685,16 @@ const NPD = {drag: false};
 const LP = {id: null, a: null, b: null, last: 0, timer: 0};
 function lpClear(){ LP.a = LP.b = null; clearInterval(LP.timer); LP.timer = 0; lpUI(); }
 function lpOn(){ const r = apCur(); return !!(r && LP.id === r.id && LP.a !== null && LP.b !== null); }
-function lpJump(){ AE.currentTime = LP.a; LP.last = LP.a; apTime(); apPos(); }
+/* [v4.77 by Pickle] A-B 루프도 AE 스트림과 키 변환 엔진(AP.wk) 모두에서 동작하도록 공통 도우미(apSeekTo/apCurrentTime/apDuration/apPlaying) 사용 */
+function lpJump(){ apSeekTo(LP.a); LP.last = LP.a; }
 function lpTick(){
-  if (!lpOn() || AE.paused || AE.src === SILENT) return;
-  const t = AE.currentTime;
+  if (!lpOn() || !apPlaying() || !apHasMedia()) return;
+  const t = apCurrentTime();
   if (t >= LP.b && LP.last < LP.b + 0.05) return lpJump(); // reaching or passing B goes back to A
   LP.last = t;
 }
 function lpUI(){
-  const r = apCur(), d = AE.duration;
+  const r = apCur(), d = apDuration();
   if (!r || LP.id !== r.id) { LP.a = LP.b = null; clearInterval(LP.timer); LP.timer = 0; }
   const has = LP.a !== null, on = has && LP.b !== null, ok = has && isFinite(d) && d > 0;
   $('lpWrap').parentElement.classList.toggle('lp', has);
@@ -5428,14 +5707,14 @@ function lpUI(){
   btn.classList.toggle('on', has); btn.disabled = !(r && isFinite(d) && d > 0);
 }
 function lpPress(){
-  const r = apCur(), d = AE.duration; if (!r || !isFinite(d) || AE.src === SILENT) return;
+  const r = apCur(), d = apDuration(); if (!r || !isFinite(d) || !apHasMedia()) return;
   if (LP.id !== r.id) { LP.a = LP.b = null; }
-  const t = AE.currentTime;
+  const t = apCurrentTime();
   if (LP.a === null) { LP.id = r.id; LP.a = Math.min(t, d - 1.3); toast('Start set. Press again where the loop ends.'); }
   else if (LP.b === null) {
     let a = LP.a, b = Math.min(t, d - 0.3); if (b < a) { const x = a; a = b; b = x; }
     LP.a = a; LP.b = Math.min(Math.max(b, a + 1), d - 0.3);
-    LP.timer = setInterval(lpTick, 40); lpJump(); if (AE.paused) apToggle();
+    LP.timer = setInterval(lpTick, 40); lpJump(); if (!apPlaying()) apToggle();
   } else return lpClear();
   lpUI();
 }
@@ -5445,7 +5724,7 @@ function lpPress(){
     const h = $(id); let drag = false;
     h.addEventListener('pointerdown', e => { drag = true; h.setPointerCapture(e.pointerId); e.preventDefault(); });
     h.addEventListener('pointermove', e => {
-      const d = AE.duration; if (!drag || !isFinite(d)) return;
+      const d = apDuration(); if (!drag || !isFinite(d)) return;
       const box = $('npSeek').getBoundingClientRect(), v = Math.max(0, Math.min(1, (e.clientX - box.left - 8) / (box.width - 16))) * d;
       if (id === 'lpA') LP.a = Math.max(0, Math.min(v, (LP.b === null ? d - 0.3 : LP.b) - 1));
       else LP.b = Math.min(d - 0.3, Math.max(v, LP.a + 1));
@@ -5453,10 +5732,40 @@ function lpPress(){
     });
     ['pointerup', 'pointercancel'].forEach(ev => h.addEventListener(ev, () => {
       if (!drag) return; drag = false;
-      if (lpOn() && (id === 'lpA' || AE.currentTime < LP.a || AE.currentTime >= LP.b)) lpJump(); else apTime();
+      if (lpOn() && (id === 'lpA' || apCurrentTime() < LP.a || apCurrentTime() >= LP.b)) lpJump(); else apTime();
     }));
   });
 })();
+/* [v4.77 by Pickle] Now Playing 키 캡슐의 글자·상태 갱신 — 코드차트 키 시트의 읽기 표시와 같은 정보를 작게 보여 준다.
+   - 키 정보가 있으면(차트 연결 녹음은 recKey, 없으면 AUDIO.keys): 세미톤 0이면 "키 + Original", 바뀌면 "바뀐 키 + +n st".
+   - 키 정보가 없으면: 0이면 "Original", 바뀌면 "+n st"/"−n st".
+   - 키 변환 엔진으로 받는 중이면 지금 고른 키를 보여 주고 작은 글씨에 "Loading n%"/"Getting it ready…"(코드차트 #aNote와 같은 문구).
+   - 기기에서 키 변환에 실패해 as recorded로 재생 중이면 실제 들리는 대로 원래 키 + "as recorded"를 보여 준다.
+   - 키가 바뀐 동안(.moved)에는 따뜻한 강조색만 은은하게 쓰고, ±12에 닿으면 −/+ 버튼을 잠근다(코드차트 스텝퍼와 같은 -12..+12 범위). */
+function npKeyUI(r){
+  const box = $('npKey'); if (!box) return;
+  if (!r) { box.classList.remove('moved'); return; }
+  const s = recSemis(r), base = recBaseKey(r);
+  const fb = !!(AP.fb && AP.fb.id === r.id && AP.fb.semis === s);
+  const w = AP.wk && AP.wk.id === r.id ? AP.wk : null;
+  let val, sub;
+  if (w && w.loading) {
+    val = base ? (s ? shiftKeyName(base, s) : base) : (s ? stLabel(s) : 'Original');
+    sub = w.pct > 1 ? 'Getting it ready\u2026' : w.pct >= 0 ? 'Loading ' + Math.round(w.pct * 100) + '%' : 'Loading\u2026';
+  } else if (fb) { val = base || 'Original'; sub = 'as recorded'; }
+  else if (!s) { val = base || 'Original'; sub = base ? 'Original' : ''; }
+  else if (base) { val = shiftKeyName(base, s); sub = stLabel(s); }
+  else { val = stLabel(s); sub = ''; }
+  $('npKeyVal').textContent = val;
+  const subEl = $('npKeySub'); subEl.textContent = sub; subEl.hidden = !sub;
+  $('npKeyLab').textContent = (!fb && s) ? 'Reset' : 'Key'; /* [v4.77 by Pickle] 키가 바뀐 동안 작은 라벨을 RESET으로 바꿔 가운데를 한 번 누르면 Original로 되돌아간다는 것을 알 수 있게 한다 */
+  box.classList.toggle('moved', !fb && !!s);
+  $('npKeyDown').disabled = s <= -12;
+  $('npKeyUp').disabled = s >= 12;
+  const mid = $('npKeyMid');
+  mid.setAttribute('aria-label', 'Key ' + val + (sub ? ', ' + sub : '') + (s && !fb ? '. Tap to reset to original.' : ''));
+  box.setAttribute('aria-label', 'Recording key: ' + val + (sub ? ', ' + sub : ''));
+}
 function npUI(r, playing){
   const np = $('np'); if (np.classList.contains('hidden')) return;
   if (!r) return;
@@ -5471,9 +5780,10 @@ function npUI(r, playing){
   $('npT').textContent = r.title;
   const tt = $('npTT'); if (tt.dataset.t !== r.title) { tt.dataset.t = r.title; const sp = npSplit(r.title, r); $('npT1').textContent = sp[0]; $('npT2').textContent = sp[1]; $('npT2').hidden = !sp[1]; } npFit();
   const pp = $('npPP'); pp.classList.toggle('on', playing || AP.loading); pp.classList.toggle('ld', !!AP.loading); pp.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-  $('npPrev').disabled = AP.i <= 0 && !(AE.currentTime > 3);
+  $('npPrev').disabled = AP.i <= 0 && !(apCurrentTime() > 3); /* [v4.77 by Pickle] 키 변환 엔진 재생 중에도 앞 곡 로직이 맞도록 apCurrentTime() 사용 */
   $('npNext').disabled = AP.i >= AP.q.length - 1;
   npTags();
+  npKeyUI(r); /* [v4.77 by Pickle] 키 캡슐(현재 키/세미톤/로딩 진행률) 갱신 */
   lpUI(); // [v4.05 by Claude]
   npVizMask(); // [v3.87 by Pickle] 제목·태그가 정해진 뒤 .np-top/.np-side 실제 경계로 전체 배경 비주얼라이저의 페이드 위치를 다시 맞춘다
   // v3.78: no Up next list on Now Playing (user: "다음 곡 표시 안되도 된다"); a playlist looks like the Audio tab. Next/previous buttons and lock-screen controls still follow the playlist.
@@ -5615,6 +5925,10 @@ $('npFw').onclick = () => apSkip(5);
 $('npPrev').onclick = () => apPrev();
 $('npNext').onclick = () => apNext();
 $('npMore').onclick = () => { const r = apCur(); if (r) recMore(r); };
+/* [v4.77 by Pickle] Now Playing 키 변환 스텝퍼 이벤트 — 코드차트의 −/+ 세미톤 스텝퍼(v4.74~v4.75)와 같이 한 번에 1세미톤(-12..+12)씩 바꾸고, 가운데를 누르면 코드차트 키 시트의 Reset (Original)처럼 0으로 한 번에 되돌린다. 바꿀 때마다 state.asemis에 곡별로 저장되고 재생 중인 소리에 바로 반영된다. */
+$('npKeyDown').onclick = e => { e.stopPropagation(); apKeyStep(-1); };
+$('npKeyUp').onclick = e => { e.stopPropagation(); apKeyStep(1); };
+$('npKeyMid').onclick = e => { e.stopPropagation(); const r = apCur(); if (r && recSemis(r)) apSetRecSemis(r, 0); };
 /* [v3.87 by Pickle] 정사각 아트가 없어져 탭 영역을 바꿈: 예전에는 #npArt(정사각 커버)를 누르면 모양이 바뀌었다. 이제 .np-top/.np-side(정보·버튼) 밖의 빈 배경(.np-artwrap, .np-main, .np-in, #np)을 누르면 비주얼라이저 모양이 바뀐다. */
 $('np').addEventListener('click', e => {
   if (e.target.closest('.np-side,.np-top,button,input,a')) return;
@@ -5629,14 +5943,15 @@ $('npTags').addEventListener('click', e => {
 $('npNextBox').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) apLoad(+b.dataset.jump, true); });
 (() => {
   const s = $('npSeek');
-  const show = () => { s.style.setProperty('--v', (s.value / 10) + '%'); if (isFinite(AE.duration)) $('npCur').textContent = fmtT(s.value / 1000 * AE.duration); };
+  /* [v4.77 by Pickle] 시크바도 AE(<audio>)와 키 변환 엔진(AP.wk) 공통 도우미(apDuration/apSeekTo) 사용 */
+  const show = () => { s.style.setProperty('--v', (s.value / 10) + '%'); const d = apDuration(); if (d > 0) $('npCur').textContent = fmtT(s.value / 1000 * d); };
   s.addEventListener('pointerdown', () => { NPD.drag = true; });
   s.addEventListener('input', () => { NPD.drag = true; show(); });
-  s.addEventListener('change', () => { if (isFinite(AE.duration)) AE.currentTime = s.value / 1000 * AE.duration; NPD.drag = false; apTime(); apPos(); });
+  s.addEventListener('change', () => { const d = apDuration(); if (d > 0) apSeekTo(s.value / 1000 * d); NPD.drag = false; apTime(); apPos(); });
   ['pointerup', 'pointercancel'].forEach(ev => s.addEventListener(ev, () => setTimeout(() => { NPD.drag = false; }, 0)));
 })();
 document.addEventListener('keydown', e => {
-  if ($('np').classList.contains('hidden') || $('sheetHost').dataset.open || e.target.closest('input,textarea,select')) return;
+  if ($('np').classList.contains('hidden') || $('sheetHost').dataset.open || e.target.closest('input,textarea,select,button')) return; /* [v4.77 by Pickle] 버튼에 포커스가 있을 때는 스페이스가 그 버튼의 클릭(예: 키 스텝퍼 −/+)으로만 가게 한다 */
   if (e.key === ' ') { e.preventDefault(); apToggle(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); apSkip(-5); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); apSkip(5); }

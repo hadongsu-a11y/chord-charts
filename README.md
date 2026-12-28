@@ -8,7 +8,7 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `VERSION` - the app version string shown at the top of this list (v4.76) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 --> <!-- [v4.12 by Pickle] 현재 앱 버전 문자열을 v4.12로 갱신 --> <!-- [v4.13 by Pickle] 현재 앱 버전 문자열을 v4.13로 갱신 -->
+- `VERSION` - the app version string shown at the top of this list (v4.77) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 --> <!-- [v4.12 by Pickle] 현재 앱 버전 문자열을 v4.12로 갱신 --> <!-- [v4.13 by Pickle] 현재 앱 버전 문자열을 v4.13로 갱신 -->
 - `pitch-worklet.js` - the AudioWorklet that plays a recording with a live key change (WSOLA; stereo)
 - `icons/` - app icons (192, 512, maskable 512, Apple 180)
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
@@ -33,7 +33,7 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-28 01:27 UTC, app version v4.76 (Audio tab favorites: a star at the end of each recording title marks it in `state.afavs`, kept on the phone only in localStorage `wtc.v1` and not synced with Link with leader; starred recordings sit at the top under ★ Favorites, the rest under All tracks; by Pickle), cache version `4.76-10d200dce5`. <!-- [v3.92 by Pickle] 캐시 버전 = index.html sha256 앞 10자 --> <!-- [v4.12 by Pickle] 곡별 메모(Note) 기능 추가(v4.12): 캐시 버전과 빌드 줄을 index.html 새 sha256 앞 10자로 갱신 --> <!-- [v4.76 by Pickle] Audio 탭 즐겨찾기(v4.76): 빌드 줄과 캐시 버전을 새 index.html sha256 앞 10자로 갱신 --> <!-- [v4.13 by Pickle] 메모 동기화(v4.13): 빌드 줄과 캐시 버전을 새 index.html sha256 앞 10자로 갱신 -->
+Build 2026-12-28 01:43 UTC, app version v4.77 (Audio tab Now Playing key transpose: a glass -/+ semitone stepper under the song title changes the recording's key live through the same stereo WSOLA engine (pitch-worklet.js) the chord chart uses, stores each recording's semitones in localStorage `wtc.v1` `state.asemis` like the chart, and resetting to Original is one tap on the centre; Audio and Playlist Now Playing share the same layout; by Pickle), cache version `4.77-a9da542eec`. <!-- [v3.92 by Pickle] 캐시 버전 = index.html sha256 앞 10자 --> <!-- [v4.12 by Pickle] 곡별 메모(Note) 기능 추가(v4.12): 캐시 버전과 빌드 줄을 index.html 새 sha256 앞 10자로 갱신 --> <!-- [v4.76 by Pickle] Audio 탭 즐겨찾기(v4.76): 빌드 줄과 캐시 버전을 새 index.html sha256 앞 10자로 갱신 --> <!-- [v4.13 by Pickle] 메모 동기화(v4.13): 빌드 줄과 캐시 버전을 새 index.html sha256 앞 10자로 갱신 -->
 
 <!-- [v3.97 by Claude] 현재 앱 버전 문자열을 v3.97로 갱신 -->
 
@@ -186,3 +186,5 @@ Build 2026-12-28 01:27 UTC, app version v4.76 (Audio tab favorites: a star at th
 <!-- [v4.75 by Claude] 현재 앱 버전 문자열을 v4.75로 갱신 -->
 
 <!-- [v4.76 by Pickle] 현재 앱 버전 문자열을 v4.76로 갱신 (Audio 탭 즐겨찾기 추가) -->
+
+<!-- [v4.77 by Pickle] 현재 앱 버전 문자열을 v4.77로 갱신 (Audio Now Playing 키 변환 스텝퍼 추가) -->

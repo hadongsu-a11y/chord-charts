@@ -1,6 +1,6 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '4.76'; // [v4.76 by Pickle] Audio 탭 즐겨찾기 추가 — Audio 목록 곡 제목 끝 별표(.favbtn, data-afav)로 state.afavs(wtc.v1 localStorage 전용, Link with leader 동기화 대상 아님)에 녹음 id 저장, ★ Favorites / All tracks 섹션 분리(Charts와 동일한 .sec-hd)
-const VERSION = '4.76-10d200dce5'; // [v4.76 by Pickle] index.html sha256 앞 10자
+const APP_VERSION = '4.77'; // [v4.77 by Pickle] Audio 메뉴 Now Playing 키 변환 스텝퍼 추가 — 코드차트의 −/+ 세미톤 스텝퍼(v4.74~v4.75)와 같은 동작, 기존 스테레오 WSOLA pitch-worklet.js 엔진 그대로, state.asemis/state.akeys 그대로 활용
+const VERSION = '4.77-a9da542eec'; // [v4.77 by Pickle] index.html sha256 앞 10자
 const CACHE = 'chord-charts-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/how-great-thou-art.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json', './nota/worthy-is-the-lamb.json'];
 
