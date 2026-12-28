@@ -966,6 +966,23 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-mk b{position:absolute;left:0;top:0;transform:translateX(-50%);height:14px;min-width:14px;padding:0 4px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pacc) 45%,var(--cardline));background:var(--card);color:var(--pacc);font:800 9px/12px var(--hfont);letter-spacing:.02em;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 #viewPractice .pr-mk i{position:absolute;left:0;top:12px;bottom:0;width:2px;transform:translateX(-50%);border-radius:2px;background:var(--pacc);opacity:.85}
 
+/* [v5.05 by Pickle] Song Library 시트 헤더 — 왼쪽 'Song Library' 제목, 오른쪽 Reset·Done 버튼을 375px 좁은 화면에서도 1줄로 정렬. Reset은 이번 시트 세션에서 Add로 바꾼 연습 리스트를 시트를 열기 직전 스냅샷으로 되돌린다(바뀐 게 없으면 비활성). Done은 시트를 닫고 Practice 화면으로 돌아간다(스크림/뒤로 제스처로 닫는 기존 동작은 그대로). v5.04 원래 보라(--hero1/--hero2)·흰 카드·다크 톤 그대로. */
+.sheet .libhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;min-height:36px}
+.sheet .libhead h2{flex:1 1 auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .libbtns{flex:none;display:flex;align-items:center;gap:8px}
+.sheet .libbtn{min-height:36px;padding:0 15px;border-radius:999px;border:1px solid color-mix(in srgb,var(--hero2) 24%,var(--cardline));background:var(--card);color:var(--hero2);font:800 13.5px/1 var(--hfont);white-space:nowrap;box-shadow:0 1px 2px rgba(20,20,50,.06);transition:transform .1s,opacity .15s}
+.sheet .libbtn:active:not(:disabled){transform:scale(.95)}
+.sheet .libbtn:disabled{opacity:.38}
+.sheet .libbtn.primary{border-color:transparent;background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--hero2) 30%,transparent)}
+@supports (color:light-dark(#000,#fff)){.sheet .libbtn:not(.primary){color:light-dark(var(--hero2),#c9b5ff);border-color:light-dark(color-mix(in srgb,var(--hero2) 24%,var(--cardline)),rgba(201,181,255,.34))}}
+@media (max-width:359px){.sheet .libhead{gap:6px}.sheet .libbtn{padding:0 11px;font-size:12.5px}}
+/* [v5.05 by Pickle] 검색 중(.sheet.srching)에도 헤더(Reset·Done)가 맨 위에 남도록 sticky 헤더로 두고 검색창은 그 바로 아래에 고정한다(예전 규칙 .sheet.srching h2{display:none}은 이 시트에서만 되돌린다). 검색 중에는 시트 손잡이(::before)를 숨겨 노치 영역을 헤더가 덮는다. */
+.sheet.srching:has(.libhead)::before{display:none}
+.sheet.srching .libhead{position:sticky;top:0;z-index:4;background:var(--card);margin:-10px -16px 0;padding:calc(var(--safe-t) + 10px) 16px 10px}
+.sheet.srching .libhead h2{display:block}
+.sheet.srching .libhead ~ .searchwrap{top:calc(var(--safe-t) + 46px);padding-top:10px}
+.sheet.srching .libhead ~ .searchwrap svg{top:calc(10px + (100% - 20px) / 2)}
+
 /* [v5.00 by Pickle] Practice에서 Chart 버튼으로 연 코드차트 화면(#player.prac)의 하단 미니 연습 바(#pracBar) — 이때만 표시한다. 차트 페이지는 바 높이만큼 줄여(#player bottom) 페이지 나눔이 바를 가리지 않는다. */
 body.pracopen #player{bottom:calc(env(safe-area-inset-bottom) + 56px);--safe-b:0px}
 #pracBar{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:6px calc(var(--safe-r) + 10px) calc(env(safe-area-inset-bottom) + 6px) calc(var(--safe-l) + 10px);background:var(--bg);border-top:1px solid var(--line)}
@@ -1043,7 +1060,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.01 by Pickle] Practice 탭 사용자 UI의 'R2 Library' 문구를 'Song Library'로 변경(버튼·라이브러리 시트 제목·불러온 곡 표시): 앱 버전 표시 v5.01 갱신 -->
     <!-- [v5.02 by Pickle] Practice 탭 A-B 루프 카드를 재생 카드 안으로 합치고, Practice의 Song Library 재생을 Audio 탭과 같은 wtc.plays 재생 횟수에 반영: 앱 버전 표시 v5.02 갱신 -->
     <!-- [v5.04 by Pickle] Practice v5.03 컬러 코딩 전부 제거(원래 v5.02 디자인으로 완전 복귀) + Song Library 'Add'로 최대 10곡 연습 리스트(순서 ↑/↓·삭제 ×·곡별 키/속도/루프/Natural Tone 자동 기억): 앱 버전 표시 v5.04 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.04</span></p>
+    <!-- [v5.05 by Pickle] Song Library 시트 헤더에 Reset·Done 버튼 추가(세션 스냅샷으로 되돌리기 / 시트 닫고 Practice로 돌아가기) + 10곡이 꽉 찼을 때 화면에 계속 남던 'Max 10 songs. Remove one to add more.' 문구 제거(Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트): 앱 버전 표시 v5.05 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.05</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -5458,7 +5476,7 @@ function prQueueRender(){
 function prQueueAdd(rec){
   if (!rec || !rec.id) return false;
   if (PR.queue.includes(rec.id)) { toast('Already in the Practice List'); return false; }
-  if (PR.queue.length >= PR_MAX) { const m = 'Max 10 songs. Remove one to add more.'; prMsg(m, true); toast(m, 2600); return false; }
+  if (PR.queue.length >= PR_MAX) { toast('Max 10 songs. Remove one to add more.', 2600); return false; } /* [v5.05 by Pickle] 10곡이 꽉 차 있어도 화면에 문구를 계속 남기지 않는다(prMsg 인라인 표시 제거) — Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트 */
   const wasEmpty = PR.queue.length === 0;
   PR.queue.push(rec.id);
   prQSave();
@@ -5870,10 +5888,14 @@ async function prLoadFile(file){
 /* ---------- Song Library sheet (same catalog as the Audio tab) [v5.01 by Pickle] 제목 R2 Library → Song Library ---------- */
 function prOpenLib(){
   prUnlock();
-  const html = `<h2>Song Library</h2><div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pracLibQ" class="search" type="search" placeholder="Search recordings" autocomplete="off"></div><p class="note" id="pracLibSt">Loading…</p><ul class="list" id="pracLibList"></ul>`;
+  /* [v5.05 by Pickle] 시트를 연 순간의 연습 리스트(PR.queue)와 선택 곡(PR.selected)을 세션 스냅샷으로 기억한다. Reset은 이 스냅샷으로 되돌려 이번 시트 세션에서 Add한 곡을 전부 취소하고(저장 wtc.prac.queue와 시트의 Add/Added·Practice 리스트 UI까지 즉시), Done은 시트를 닫고 Practice 화면으로 돌아간다. */
+  const snapQ = PR.queue.slice(), snapSel = PR.selected;
+  const html = `<div class="libhead"><h2>Song Library</h2><div class="libbtns"><button type="button" class="libbtn" id="pracLibReset" disabled>Reset</button><button type="button" class="libbtn primary" id="pracLibDone">Done</button></div></div><div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pracLibQ" class="search" type="search" placeholder="Search recordings" autocomplete="off"></div><p class="note" id="pracLibSt">Loading…</p><ul class="list" id="pracLibList"></ul>`;
   const close = openSheet(html);
   const sheet = $('sheetHost').querySelector('.sheet');
   searchHold($('pracLibQ'), sheet);
+  const changed = () => PR.selected !== snapSel || PR.queue.length !== snapQ.length || PR.queue.some((id, i) => id !== snapQ[i]); // [v5.05 by Pickle] 시트 연 뒤 바뀐 게 있는지(스냅샷과 비교)
+  const syncReset = () => { const b = $('pracLibReset'); if (b) b.disabled = !changed(); };
   const draw = () => {
     const st = $('pracLibSt'); if (!st) return; // 시트가 닫혔으면 그만
     const q = ($('pracLibQ').value || '').trim().toLowerCase();
@@ -5884,6 +5906,7 @@ function prOpenLib(){
       return `<li><button class="addrow${added ? ' added' : ''}" data-pr="${esc(r.id)}" style="--a:${accOf(r.id)}"><span class="mono">${esc(recMono(r))}</span><span class="t"><b>${esc(r.title)}</b></span><span class="plus">${added ? 'Added' : 'Add'}</span></button></li>`;
     }).join('') : '<li class="empty">No recordings found.</li>';
     st.textContent = list.length + (q ? ' of ' + all.length : '') + ' recording' + (list.length === 1 ? '' : 's');
+    syncReset();
   };
   $('pracLibQ').addEventListener('input', draw);
   $('pracLibList').addEventListener('click', e => {
@@ -5891,6 +5914,21 @@ function prOpenLib(){
     const r = recFind(b.dataset.pr); if (!r) return;
     if (prQueueAdd(r)) draw(); // [v5.04 by Pickle] 시트를 연 채로 최대 10곡까지 추가 — 추가한 곡은 Added로 바뀐다
   });
+  $('pracLibReset').addEventListener('click', () => { // [v5.05 by Pickle] Reset: 이번 세션에서 Add한 변경을 모두 되돌려 시트를 열기 직전 상태로 복원
+    if (!changed()) return;
+    PR.queue = snapQ.slice();
+    prQSave();
+    if (PR.selected !== snapSel) { // 리스트가 비어 있다가 첫 곡을 추가해 자동 선택된 경우 등 — 선택·설정을 스냅샷으로 되돌린다
+      if (PR.audio || PR.playing) prStopAudio();
+      PR.selected = snapSel;
+      if (snapSel) prApplySong(snapSel);
+      else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; }
+    }
+    prMsg('', false);
+    prRender();
+    draw(); // 시트 안 Add/Added 표시와 Reset 버튼 활성 상태를 즉시 갱신
+  });
+  $('pracLibDone').addEventListener('click', () => { close(); }); // [v5.05 by Pickle] Done: 시트를 닫고 Practice 화면으로
   const drawDone = () => { try { draw(); } catch (e) {} };
   draw(); /* [v5.00 by Pickle] 저장된 목록을 먼저 보여 주고, 서버 카탈로그를 새로 받아(force) 바뀐 파일명·새 곡까지 반영한다 */
   catLoad(true).then(drawDone, drawDone);
