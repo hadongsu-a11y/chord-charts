@@ -870,6 +870,7 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-tcol .pr-rnd{flex:none}
 #viewPractice .pr-tl{justify-content:flex-end}
 #viewPractice .pr-tr{justify-content:flex-start}
+/* [v5.11 by Pickle] 오른쪽 열(.pr-tr)의 +5s 오른쪽에 '다음 곡'(#pracNext, ⏭)이 들어가 오른쪽 열도 왼쪽 [⏮][−5s]와 같은 2버튼([+5s][⏭])이 된다 — 5버튼 줄 완성: ⏮ −5s ▶ +5s ⏭. 격자(minmax(0,1fr) auto minmax(0,1fr))·간격·버튼 크기 규칙은 v5.10 그대로라 CSS 값 변경 없음(320px에서도 오른쪽 내용 44+5+44=93px ≤ 1fr 열 95px, 왼쪽과 같은 여유 2px). ▶는 계속 50.0000% 정중앙. */
 #viewPractice .pr-rnd{width:52px;height:52px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--pacc) 22%,var(--cardline));background:color-mix(in srgb,var(--pacc) 7%,var(--card));color:var(--pacc);display:grid;place-items:center;transition:transform .1s}
 #viewPractice .pr-rnd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #viewPractice .pr-rnd svg text{fill:currentColor;stroke:none;font:800 10.5px/1 -apple-system,sans-serif}
@@ -1104,7 +1105,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.06 by Pickle] Practice KEY 박스: 오디오 자체의 키 감지(0 KB 추가 다운로드, 코드차트 키 미참조) + +/− 방향별 샵(#)/플랫(b) 이명동음 변조 키 표시 + 가운데 탭 → 원키 선택 시트(수동 보정·Re-detect·Reset to 0 st·Return to Original Key): 앱 버전 표시 v5.06 갱신 -->
     <!-- [v5.07 by Pickle] Chord Chart 키 시트의 −/+ 세미톤 스텝퍼(.kstep)를 12키 직접 선택 그리드(#sheetHost .k12, 6×2)로 교체 — 선택 키 흰색 알약·보라 글씨 강조, 차트 키 'chart'·원곡 키 'orig' 캡션, 누르면 조옮김·저장 후 시트 닫힘, Reset 버튼 유지: 앱 버전 표시 v5.07 갱신 -->
     <!-- [v5.10 by Pickle] Practice 재생 줄을 좌우 대칭 3열 격자로 바꿔 ▶(#pracPlay)을 카드 가로 정중앙(50%)에 고정 — 왼쪽 열 [⏮][−5s], 가운데 ▶, 오른쪽 열 [+5s]로 ±5s가 ▶ 양옆에 같은 간격으로 대칭 · <!-- [v5.09 by Pickle] Practice 재생 줄 맨 왼쪽에 '처음으로' 버튼(#pracStart, ⏮) 추가 → ⏮ · −5s · ▶ · +5s 차례 · 'Changed key' 줄(#pracKeyOut)을 원키 박스(#pracKeyVal) 바로 아래 가운데로 이동 · [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.09 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.10</span></p>
+    <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.11</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1218,6 +1220,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         <div class="pr-times"><span id="pracCur">0:00</span><span id="pracDur">0:00</span></div>
         <!-- [v5.09 by Pickle] 재생 줄: 맨 왼쪽에 '처음으로'(#pracStart, ⏮ — 세로 막대 + 왼쪽 삼각형, 기존 .pr-rnd 원형 버튼과 같은 스타일)을 −5s 왼쪽에 추가. 누르면 prRestart()가 0:00으로 되돌린다(A-B 루프 중이어도 곧바로 A로 튕기지 않게 PR.loopHold로 잠시 풀어 둠). 순서: ⏮ · −5s · ▶ · +5s -->
         <!-- [v5.10 by Pickle] 재생 줄을 좌우 대칭 3열 격자로 재배치: 왼쪽 열(.pr-tcol.pr-tl)에 [⏮ #pracStart][−5s #pracBk](끝을 가운데로 맞춤), 가운데 열에 [#pracPlay ▶] — 카드 가로 정중앙(50%) —, 오른쪽 열(.pr-tcol.pr-tr)에 [+5s #pracFw](시작을 가운데로 맞춤). ▶ 기준으로 −5s/+5s가 같은 간격으로 양옆에 서고 ⏮은 왼쪽 바깥에 붙는다. 버튼 ID·동작·역할은 v5.09 그대로. -->
+        <!-- [v5.11 by Pickle] 재생 줄 오른쪽 열(.pr-tcol.pr-tr)의 +5s(#pracFw) 오른쪽에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — #pracStart(⏮)의 좌우 거울 SVG(오른쪽 삼각형 + 오른쪽 세로 막대, stroke 2.3) · aria-label/title="Next song" · 5버튼 줄 완성: [⏮ #pracStart][−5s #pracBk] · [#pracPlay ▶] · [+5s #pracFw][⏭ #pracNext]. 누르면 prNextSong()이 Practice List(PR.queue)의 다음 곡으로 넘어가고(마지막이면 첫 곡으로 wrap), 0~1곡이거나 Open File 단독 재생이면 disabled. -->
         <div class="pr-trans">
           <div class="pr-tcol pr-tl">
             <button id="pracStart" class="pr-rnd" type="button" aria-label="Restart from beginning" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 5.2v13.6"/><path d="M19.2 5.6v12.8a.85.85 0 0 1-1.31.72l-9.9-6.4a.85.85 0 0 1 0-1.44l9.9-6.4a.85.85 0 0 1 1.31.72z"/></svg></button>
@@ -1226,6 +1229,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
           <button id="pracPlay" class="pr-play" type="button" aria-label="Play" disabled><svg class="pr-ipl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="pr-ipa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
           <div class="pr-tcol pr-tr">
             <button id="pracFw" class="pr-rnd" type="button" aria-label="Forward 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23.8 10.5A10 10 0 1 0 26 16.5"/><path d="M23.4 4.8l.4 5.9-5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
+            <button id="pracNext" class="pr-rnd" type="button" aria-label="Next song" title="Next song" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 5.2v13.6"/><path d="M4.8 5.6v12.8a.85.85 0 0 0 1.31.72l9.9-6.4a.85.85 0 0 0 0-1.44l-9.9-6.4a.85.85 0 0 0-1.31.72z"/></svg></button>
           </div>
         </div>
         <!-- [v5.02 by Pickle] A-B 루프 통합 줄: Set A → Set B(최소 0.2초 뒤) → Clear. 루프 중에는 B 버튼과 시크바 구간이 강조된다. -->
@@ -5533,6 +5537,7 @@ function prQueueRender(){
   const q = PR.queue;
   card.classList.toggle('hidden', !q.length);
   const cnt = $('pracQCount'); if (cnt) cnt.textContent = q.length + ' / ' + PR_MAX;
+  const nb = $('pracNext'); if (nb) nb.disabled = !prNextId(); // [v5.11 by Pickle] 리스트 곡 추가/삭제·순서 변경·선택 변경 때마다 '다음 곡' 버튼 활성 상태 갱신
   const ul = $('pracQueue'); if (!ul) return;
   ul.innerHTML = q.map((id, i) => {
     const r = recFind(id), s = prSongSet(id), parts = [];
@@ -5599,6 +5604,19 @@ function prSelectSong(id){
     if (rec) { prUnlock(); prLoadRec(rec); }
     else toast('That recording is not in the library right now.');
   }
+}
+/* [v5.11 by Pickle] '다음 곡' 버튼(#pracNext, ⏭) — Practice List(PR.queue)에서 현재 곡(PR.selected) 다음 곡의 id를 돌려준다. 2곡 이상이고 현재 곡이 리스트 안에 있을 때만 다음 곡이 있고, 마지막 곡이면 0번(첫 곡)으로 돌아간다(wrap). 0~1곡이거나 Open File 단독 재생처럼 현재 곡이 리스트에 없으면(PR.selected=null) null → 버튼 비활성. */
+function prNextId(){
+  const q = PR.queue;
+  if (q.length < 2) return null;
+  const i = q.indexOf(PR.selected);
+  if (i < 0) return null;
+  return q[(i + 1) % q.length];
+}
+function prNextSong(){
+  const id = prNextId();
+  if (!id) return; // 0~1곡·Open File 단독 등 — 눌러도 아무 일 없음
+  prSelectSong(id); // [v5.11 by Pickle] 기존 리스트 곡 전환 함수 그대로: 현재 곡 설정 저장 → 정지(엔진·디코드 정리, loopHold 해제) → 다음 곡 선택·곡별 설정(키·속도·A-B 루프·Natural Tone) 복원 → 재생 중이었으면 새 곡을 불러 자동 재생, 멈춰 있었으면 선택만
 }
 
 /* ---------- inline message (no red banner) + toast ---------- */
@@ -6336,6 +6354,7 @@ function prRenderPlay(){
   if ($('pracStart')) $('pracStart').disabled = dis; // [v5.09 by Pickle] '처음으로' 버튼도 −5s/+5s와 같은 조건으로 잠금
   if ($('pracBk')) $('pracBk').disabled = dis;
   if ($('pracFw')) $('pracFw').disabled = dis;
+  if ($('pracNext')) $('pracNext').disabled = !prNextId(); // [v5.11 by Pickle] '다음 곡' 버튼은 Practice List에 2곡 이상이고 현재 곡이 리스트 안에 있을 때만 활성(오디오 로드 전·정지 중에도 다음 곡 선택은 넘길 수 있다)
 }
 function prRenderTransport(force){
   const a = PR.audio;
@@ -6486,6 +6505,7 @@ $('pracPlay').onclick = prTogglePlay;
 $('pracStart').onclick = prRestart; // [v5.09 by Pickle] 처음으로 (0:00)
 $('pracBk').onclick = () => prSkip(-5);
 $('pracFw').onclick = () => prSkip(5);
+$('pracNext').onclick = prNextSong; // [v5.11 by Pickle] 다음 곡 — Practice List의 다음 곡(마지막 곡이면 첫 곡으로), 0~1곡·Open File 단독이면 비활성
 (() => {
   const s = $('pracSeek');
   s.addEventListener('input', () => { if (!PR.audio) return; PR.drag = true; PR.dragPos = parseFloat(s.value) / 1000 * PR.audio.dur; prRenderTransport(false); const c = $('pracCur'); if (c) c.textContent = fmtT(PR.dragPos); });
