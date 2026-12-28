@@ -863,7 +863,8 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-seekn:disabled{opacity:.5}
 #viewPractice .pr-times{display:flex;justify-content:space-between;margin:0 2px 10px;font:700 12px/1 var(--hfont);color:var(--sub);font-variant-numeric:tabular-nums}
 #viewPractice .pr-times span:first-child{color:var(--ink)}
-#viewPractice .pr-trans{display:flex;align-items:center;justify-content:center;gap:24px}
+/* [v5.09 by Pickle] 재생 줄에 '처음으로'(#pracStart)가 들어가 버튼 4개가 되어, 한 줄 간격을 24px→20px로 살짝 줄여 375px 폭에서도 넘침·줄바꿈 없이 가운데 정렬을 유지한다(⏮ · −5s · ▶ · +5s). */
+#viewPractice .pr-trans{display:flex;align-items:center;justify-content:center;gap:20px}
 #viewPractice .pr-rnd{width:52px;height:52px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--pacc) 22%,var(--cardline));background:color-mix(in srgb,var(--pacc) 7%,var(--card));color:var(--pacc);display:grid;place-items:center;transition:transform .1s}
 #viewPractice .pr-rnd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #viewPractice .pr-rnd svg text{fill:currentColor;stroke:none;font:800 10.5px/1 -apple-system,sans-serif}
@@ -899,12 +900,13 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-stepv b small{font:700 10px/1 var(--hfont);color:var(--sub);margin-left:2px}
 #viewPractice .pr-stepv i{font:700 10px/1.15 var(--hfont);font-style:normal;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* [v5.08 by Pickle] Practice KEY 박스 아래 'Changed key' 별도 줄 — 키를 바꿨을 때(semi≠0)만 보인다(#pracKeyOut). 원키 박스(.pr-stepv)는 늘 오디오 원키를 그대로 보여 주고, 바뀐 키와 세미톤(+2 st / −1 st)만 이 줄에 따로 표시한다. 색은 기존 '바뀜' 강조와 같은 --pacc2 토큰만 은은하게 쓴다. v5.06의 .pr-stepv.moved(중앙 박스 강조)는 이 별도 줄로 옮겨 제거. */
-#viewPractice .pr-keyout{display:flex;align-items:center;gap:6px;min-height:34px;margin-top:6px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--pacc2) 42%,var(--cardline));background:color-mix(in srgb,var(--pacc2) 10%,var(--card));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+/* [v5.09 by Pickle] 'Changed key' 줄(#pracKeyOut)을 .pr-step 격자의 2열(원키 박스 #pracKeyVal 바로 아래)·2행으로 옮겨, 박스 정중앙 밑에 compact한 알약으로 가운데 정렬한다. 예전처럼 .pr-step 바깥의 전체 폭 줄에서 값이 오른쪽 끝(margin-left:auto)으로 밀리지 않는다. 색·표시 규칙(샵/플랫·minor m·--pacc2)은 v5.08 그대로. */
+#viewPractice .pr-keyout{grid-column:2;justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pacc2) 42%,var(--cardline));background:color-mix(in srgb,var(--pacc2) 10%,var(--card));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 #viewPractice .pr-keyout .pr-ko-l{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:800 10px/1 var(--hfont);letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
-#viewPractice .pr-keyout b{flex:none;margin-left:auto;font:800 17px/1 var(--hfont);color:var(--pacc2)}
-#viewPractice .pr-keyout .pr-ko-off{flex:none;font:800 12px/1 var(--hfont);color:var(--pacc2)}
+#viewPractice .pr-keyout b{flex:none;font:800 16px/1 var(--hfont);color:var(--pacc2)}
+#viewPractice .pr-keyout .pr-ko-off{flex:none;font:700 11px/1 var(--hfont);color:var(--pacc2)}
 #viewPractice .pr-keyout .pr-ko-off:empty{display:none}
-@media (max-width:359px){#viewPractice .pr-keyout{padding:0 10px}#viewPractice .pr-keyout .pr-ko-l{letter-spacing:.06em}}
+@media (max-width:359px){#viewPractice .pr-keyout{padding:0 9px;gap:5px}#viewPractice .pr-keyout .pr-ko-l{letter-spacing:.05em}}
 #viewPractice .pr-spdval{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pacc) 22%,var(--cardline));background:color-mix(in srgb,var(--pacc) 6%,var(--card));color:var(--ink);font:800 13px/1 var(--hfont);font-variant-numeric:tabular-nums}
 #viewPractice .pr-spdval.moved{color:var(--pacc2);border-color:color-mix(in srgb,var(--pacc2) 45%,var(--cardline));background:color-mix(in srgb,var(--pacc2) 11%,var(--card))}
 #viewPractice .pr-speed{--p:.5;-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;margin:0;background:transparent}
@@ -952,7 +954,7 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-seg.pr-seg2 button b{font:800 13px/1 var(--hfont)}
 #viewPractice .pr-seg.pr-seg2 button small{font:700 10px/1 var(--hfont);color:var(--sub)}
 #viewPractice .pr-seg.pr-seg2 button.on small{color:var(--pacc);opacity:.85}
-@media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-engbtn .pr-pl{display:none}#viewPractice .pr-form .pr-pl{font-size:9px;letter-spacing:.05em}#viewPractice .pr-seg button{padding:0 10px}}
+@media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-trans{gap:10px}#viewPractice .pr-rnd{width:46px;height:46px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-engbtn .pr-pl{display:none}#viewPractice .pr-form .pr-pl{font-size:9px;letter-spacing:.05em}#viewPractice .pr-seg button{padding:0 10px}}
 
 /* [v5.04 by Pickle] Practice 10곡 연습 리스트 — v5.02 원래 .pr-card 톤(흰색/다크 유리 카드, 얇은 테두리, 보라색 --pacc 선택 강조만 은은하게) 그대로. 0곡이면 카드 자체를 hidden으로 숨긴다. 행마다 곡 선택 버튼 + ↑/↓ 순서 이동 + × 삭제 버튼을 따로 두어 모바일에서도 오작동 없이 누르기 쉽게 한다. */
 #viewPractice .pr-qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -1093,8 +1095,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.05 by Pickle] Song Library 시트 헤더에 Reset·Done 버튼 추가(세션 스냅샷으로 되돌리기 / 시트 닫고 Practice로 돌아가기) + 10곡이 꽉 찼을 때 화면에 계속 남던 'Max 10 songs. Remove one to add more.' 문구 제거(Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트): 앱 버전 표시 v5.05 갱신 -->
     <!-- [v5.06 by Pickle] Practice KEY 박스: 오디오 자체의 키 감지(0 KB 추가 다운로드, 코드차트 키 미참조) + +/− 방향별 샵(#)/플랫(b) 이명동음 변조 키 표시 + 가운데 탭 → 원키 선택 시트(수동 보정·Re-detect·Reset to 0 st·Return to Original Key): 앱 버전 표시 v5.06 갱신 -->
     <!-- [v5.07 by Pickle] Chord Chart 키 시트의 −/+ 세미톤 스텝퍼(.kstep)를 12키 직접 선택 그리드(#sheetHost .k12, 6×2)로 교체 — 선택 키 흰색 알약·보라 글씨 강조, 차트 키 'chart'·원곡 키 'orig' 캡션, 누르면 조옮김·저장 후 시트 닫힘, Reset 버튼 유지: 앱 버전 표시 v5.07 갱신 -->
-    <!-- [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.08 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.08</span></p>
+    <!-- [v5.09 by Pickle] Practice 재생 줄 맨 왼쪽에 '처음으로' 버튼(#pracStart, ⏮) 추가 → ⏮ · −5s · ▶ · +5s 차례 · 'Changed key' 줄(#pracKeyOut)을 원키 박스(#pracKeyVal) 바로 아래 가운데로 이동 · [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.09 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.09</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1206,7 +1208,9 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
           <input id="pracSeek" class="pr-seekn" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the recording" disabled>
         </div>
         <div class="pr-times"><span id="pracCur">0:00</span><span id="pracDur">0:00</span></div>
+        <!-- [v5.09 by Pickle] 재생 줄: 맨 왼쪽에 '처음으로'(#pracStart, ⏮ — 세로 막대 + 왼쪽 삼각형, 기존 .pr-rnd 원형 버튼과 같은 스타일)을 −5s 왼쪽에 추가. 누르면 prRestart()가 0:00으로 되돌린다(A-B 루프 중이어도 곧바로 A로 튕기지 않게 PR.loopHold로 잠시 풀어 둠). 순서: ⏮ · −5s · ▶ · +5s -->
         <div class="pr-trans">
+          <button id="pracStart" class="pr-rnd" type="button" aria-label="Restart from beginning" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 5.2v13.6"/><path d="M19.2 5.6v12.8a.85.85 0 0 1-1.31.72l-9.9-6.4a.85.85 0 0 1 0-1.44l9.9-6.4a.85.85 0 0 1 1.31.72z"/></svg></button>
           <button id="pracBk" class="pr-rnd" type="button" aria-label="Back 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.2 10.5A10 10 0 1 1 6 16.5"/><path d="M8.6 4.8l-.4 5.9 5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
           <button id="pracPlay" class="pr-play" type="button" aria-label="Play" disabled><svg class="pr-ipl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="pr-ipa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
           <button id="pracFw" class="pr-rnd" type="button" aria-label="Forward 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23.8 10.5A10 10 0 1 0 26 16.5"/><path d="M23.4 4.8l.4 5.9-5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
@@ -1233,9 +1237,9 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
               <button id="pracKeyDn" class="pr-stepb" type="button" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
               <button id="pracKeyVal" class="pr-stepv" type="button" aria-label="Original key"><b><span id="pracKeyNum">0</span><small id="pracKeyUnit">st</small></b><i id="pracKeySub">Original</i></button>
               <button id="pracKeyUp" class="pr-stepb" type="button" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+              <!-- [v5.09 by Pickle] 변경된 키(#pracKeyOut)를 .pr-step 격자의 2열·2행 자리(원키 박스 #pracKeyVal 바로 밑)로 옮김 — CSS grid-column:2 + justify-self:center로 원키 박스 밑에 가운데 정렬. semi≠0일 때만 보이고 0 st면 숨김(v5.08 규칙 그대로). -->
+              <div class="pr-keyout hidden" id="pracKeyOut" role="status" aria-live="polite"><span class="pr-ko-l">Changed key</span><b id="pracKeyOutVal"></b><span class="pr-ko-off" id="pracKeyOutOff"></span></div>
             </div>
-            <!-- [v5.08 by Pickle] 변경된 키 별도 줄: 원키 박스(.pr-stepv)는 그대로 두고, semi≠0일 때만 이 줄이 나타나 바뀐 키와 세미톤을 따로 보여 준다(0 st면 숨김). -->
-            <div class="pr-keyout hidden" id="pracKeyOut" role="status" aria-live="polite"><span class="pr-ko-l">Changed key</span><b id="pracKeyOutVal"></b><span class="pr-ko-off" id="pracKeyOutOff"></span></div>
           </div>
           <div>
             <div class="pr-labrow"><span class="pr-lab">Speed</span><button id="pracSpdVal" class="pr-spdval" type="button" aria-label="Speed, tap for 1.00x">1.00x</button></div>
@@ -5442,7 +5446,7 @@ const PR = {
   ctx: null, mod: null, wasm: null,
   audio: null, // {ch:[Int16Array,Int16Array], sr, len, dur, name, rec, kind:'r2'|'file'}
   engine: 'rb-r3', formant: true, r3win: PR_IOS ? 'short' : 'standard', // 기본: High, Natural Tone ON, 아이폰·모바일=Mobile(short) / 맥·데스크톱=Studio(standard)
-  semis: 0, speed: 1, loopA: null, loopB: null,
+  semis: 0, speed: 1, loopA: null, loopB: null, loopHold: false, // [v5.09 by Pickle] loopHold=true면 A-B 루프 범위는 그대로 두고 엔진·위치 계산에서만 잠시 루프를 풀어 '처음으로'(0:00)에서 A까지 자유롭게 재생·정지하게 한다
   playing: false, posBase: 0, posAt: 0,
   active: null, seq: 0, building: false,
   loading: false, drag: false, dragPos: 0,
@@ -5488,7 +5492,7 @@ function prSongSet(id){
 }
 function prApplySong(id){
   const s = prSongSet(id);
-  PR.semis = s.key; PR.speed = s.speed; PR.loopA = s.loopA; PR.loopB = s.loopB; PR.formant = s.naturalTone;
+  PR.semis = s.key; PR.speed = s.speed; PR.loopA = s.loopA; PR.loopB = s.loopB; PR.formant = s.naturalTone; PR.loopHold = false; // [v5.09 by Pickle] 곡별 설정을 불러오면 '처음으로' 루프 보류를 해제
   /* [v5.06 by Pickle] 원키 상태 복원 — 수동 보정 원키가 있으면 그것, 없으면 이번 세션에서 같은 곡을 이미 감지한 키(PR.keyCache)를 쓴다. 곡을 바꾸면 새 오디오의 감지 전까지 이전 곡의 자동 감지 값은 버린다. */
   PR.detected = id && PR.keyCache[id] ? PR.keyCache[id] : null;
   PR.detecting = false;
@@ -5506,7 +5510,7 @@ function prSaveSong(){
 function prStopAudio(){ // [v5.04 by Pickle] 현재 소리를 즉시 멈추고 엔진·디코드 버퍼를 정리한다(다른 곡으로 바꾸거나 삭제할 때 두 곡이 동시에 재생되지 않게).
   PR.seq++; PR.loadSeq++;
   if (PR.active) { const old = PR.active; PR.active = null; try { old.pause(); } catch (e) {} try { old.close(); } catch (e) {} }
-  PR.playing = false; PR.building = false; PR.posBase = 0; PR.posAt = 0; PR.drag = false;
+  PR.playing = false; PR.building = false; PR.posBase = 0; PR.posAt = 0; PR.drag = false; PR.loopHold = false; // [v5.09 by Pickle] 곡 정지 시 루프 보류도 해제
   PR.audio = null;
   PR.detectSeq++; PR.detecting = false; PR.detected = null; PR.baseKey = null; // [v5.06 by Pickle] 진행 중인 키 감지 취소·이전 곡의 자동 원키 제거(수동 원키는 다음 prApplySong에서 설정에서 복원)
   prSetLoad(false);
@@ -5688,7 +5692,7 @@ function prMakeNode(){
 function prClampPos(p){
   if (!PR.audio) return 0;
   p = Math.max(0, Math.min(PR.audio.dur - 0.03, p));
-  if (PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA) {
+  if (!PR.loopHold && PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA) { // [v5.09 by Pickle] loopHold(처음으로로 잠시 루프 푼 상태)면 루프 안으로 접지 않는다
     const L = PR.loopB - PR.loopA; let u = (p - PR.loopA) % L; if (u < 0) u += L; p = PR.loopA + u;
   }
   return p;
@@ -5699,7 +5703,12 @@ function prPos(){
   if (!PR.playing) return Math.max(0, PR.posBase);
   let p = PR.posBase + ((performance.now() - PR.posAt) / 1000) * PR.speed;
   if (p > a.dur) p = a.dur;
-  if (PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA) {
+  /* [v5.09 by Pickle] '처음으로'로 0:00에서 출발한 재생(loopHold)이 A 지점에 닿으면 그때 루프를 다시 켠다 — 그 전까지는 0:00~A를 루프 없이 지나간다. */
+  if (PR.loopHold && PR.playing && PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA && p >= PR.loopA) {
+    PR.loopHold = false;
+    if (PR.active) PR.active.loop(PR.loopA, PR.loopB);
+  }
+  if (!PR.loopHold && PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA) {
     const L = PR.loopB - PR.loopA; if (p >= PR.loopB) p = PR.loopA + ((p - PR.loopA) % L);
   }
   return Math.max(0, p);
@@ -5718,7 +5727,7 @@ function prBuild(autoplay){
   return prMakeNode().then(ad => {
     if (seq !== PR.seq) { ad.close(); return; }
     ad.setBuffer(audio.ch, audio.sr);
-    ad.tempo(PR.speed); ad.pitch(PR.semis); ad.loop(PR.loopA, PR.loopB);
+    ad.tempo(PR.speed); ad.pitch(PR.semis); ad.loop(PR.loopHold ? null : PR.loopA, PR.loopHold ? null : PR.loopB); // [v5.09 by Pickle] loopHold면 엔진 루프 없이 0:00부터
     ad.connect(PR.ctx.destination);
     ad.seek(pos);
     PR.active = ad; PR.building = false;
@@ -5765,6 +5774,12 @@ function prTogglePlay(){
 function prDoSeek(p){
   if (!PR.audio) return;
   p = prClampPos(p);
+  /* [v5.09 by Pickle] '처음으로'로 루프를 잠시 풀어 둔 상태(loopHold)에서 사용자가 A 지점 이후로 시크하면 루프를 다시 켠다(loopB를 넘으면 루프 안으로 접음). A 앞이면 풀어 둔 상태를 유지. */
+  if (PR.loopHold && PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA && p >= PR.loopA) {
+    PR.loopHold = false;
+    if (p >= PR.loopB) { const L = PR.loopB - PR.loopA; p = PR.loopA + ((p - PR.loopA) % L); }
+    if (PR.active) PR.active.loop(PR.loopA, PR.loopB);
+  }
   PR.posBase = p; PR.posAt = performance.now();
   if (PR.active) PR.active.seek(p);
   prRenderTransport(true); prRenderBar();
@@ -5773,6 +5788,16 @@ function prSkip(d){
   if (!PR.audio) return;
   if (PR.playing && PR.active) prDoSeek(prPos() + d);
   else { PR.posBase = prClampPos(prPos() + d); if (PR.active) PR.active.seek(PR.posBase); prRenderTransport(true); prRenderBar(); }
+}
+/* [v5.09 by Pickle] '처음으로' 버튼(#pracStart, ⏮) — 곡을 0:00으로 되돌린다. 재생 중이면 0:00부터 이어서 재생, 멈춰 있으면 0:00에 그대로 선다(재생/정지 상태 유지). A-B 루프가 켜져 있으면 엔진이 곧바로 A로 끌어당기지 않도록 PR.loopHold=true로 루프를 잠시 풀고 엔진에도 루프 없음을 알린 뒤 seek(0). 루프 마커(A/B·구간)는 그대로 보이고, 재생이 A에 닿거나(prPos) 사용자가 A 이후로 시크하면(prDoSeek) 루프가 다시 켜진다. */
+function prRestart(){
+  if (!PR.audio || PR.building || PR.loading) return;
+  const onLoop = prLoopOn();
+  PR.loopHold = onLoop;
+  if (onLoop && PR.active) PR.active.loop(null, null);
+  PR.posBase = 0; PR.posAt = PR.playing ? performance.now() : 0;
+  if (PR.active) PR.active.seek(0);
+  prRenderTransport(true); prRenderBar();
 }
 
 /* ---------- key / speed / loop ---------- */
@@ -6065,6 +6090,7 @@ function prSetSpeed(v){
 }
 function prLoopOn(){ return PR.loopA != null && PR.loopB != null && PR.loopB > PR.loopA; }
 function prApplyLoop(restart){
+  PR.loopHold = false; // [v5.09 by Pickle] A/B를 새로 잡거나 Clear하면 '처음으로' 때 풀어 둔 루프 보류를 해제한다
   if (PR.active) PR.active.loop(PR.loopA, prLoopOn() ? PR.loopB : null);
   if (prLoopOn() && PR.audio) {
     if (restart) { PR.posBase = PR.loopA; PR.posAt = performance.now(); if (PR.active) PR.active.seek(PR.loopA); }
@@ -6124,7 +6150,7 @@ function prUseDecoded(decoded, name, rec, kind){
   }
   if (PR.active) { try { PR.active.pause(); PR.active.close(); } catch (e) {} PR.active = null; }
   PR.audio = {ch: [c0, c1], sr, len, dur: len / sr, name, rec: rec || null, kind: kind || 'file'};
-  PR.playing = false; PR.posBase = 0; PR.posAt = 0; PR.drag = false;
+  PR.playing = false; PR.posBase = 0; PR.posAt = 0; PR.drag = false; PR.loopHold = false; // [v5.09 by Pickle] 곡을 새로 불러오면 루프 보류도 초기화
   if (kind === 'r2' && rec && rec.id) { // [v5.04 by Pickle] 곡별 저장 설정 복원(key·speed·A-B 루프·Natural Tone). 저장된 루프가 있으면 그 A 지점부터 시작한다.
     if (PR.selected !== rec.id) PR.selected = rec.id;
     prApplySong(rec.id);
@@ -6294,6 +6320,7 @@ function prRenderPlay(){
   b.disabled = !can || busy;
   b.setAttribute('aria-label', PR.playing ? 'Pause' : 'Play');
   const dis = !PR.audio || busy;
+  if ($('pracStart')) $('pracStart').disabled = dis; // [v5.09 by Pickle] '처음으로' 버튼도 −5s/+5s와 같은 조건으로 잠금
   if ($('pracBk')) $('pracBk').disabled = dis;
   if ($('pracFw')) $('pracFw').disabled = dis;
 }
@@ -6443,6 +6470,7 @@ $('pracFileIn').addEventListener('change', () => {
   prLoadFile(f);
 });
 $('pracPlay').onclick = prTogglePlay;
+$('pracStart').onclick = prRestart; // [v5.09 by Pickle] 처음으로 (0:00)
 $('pracBk').onclick = () => prSkip(-5);
 $('pracFw').onclick = () => prSkip(5);
 (() => {
