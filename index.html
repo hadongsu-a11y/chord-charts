@@ -1012,7 +1012,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v4.13 by Pickle] 곡별 메모를 리더와 링크(Link with leader) 동기화에도 포함 — 같은 워커 문서에 notes·noteDel로 실어 보내고 합친다(동기화 코드는 위 SYNC 부분, 도우미는 Song note 블록): 앱 버전 표시 v4.13 갱신 -->
     <!-- [v4.76 by Pickle] Audio 탭 즐겨찾기 추가 — Audio 목록 곡 제목(.t) 끝 별표(.favbtn, data-afav)로 state.afavs(localStorage wtc.v1에만 저장, Link with leader 동기화 대상 아님)에 녹음 id를 저장한다. 검색·필터 결과에 즐겨찾기가 1곡 이상이면 맨 위 ★ Favorites 섹션과 All tracks 섹션으로 나눠 알파벳 순 표시(Charts의 .sec-hd와 동일), 0곡이면 라벨 없이 기존 목록 그대로: 앱 버전 표시 v4.76 갱신 -->
     <!-- [v5.00 by Pickle] 5번째 탭 Practice 추가 · Charts 탭 오디오 기능 제거 · Audio/Playlists Now Playing 루프(A-B)·키 변환(v4.77 .np-key) 제거 · Practice에서 Chart 버튼으로 연 차트의 하단 미니 연습 바(#pracBar) 추가: 앱 버전 표시 v5.00 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.00</span></p>
+    <!-- [v5.01 by Pickle] Practice 탭 사용자 UI의 'R2 Library' 문구를 'Song Library'로 변경(버튼·라이브러리 시트 제목·불러온 곡 표시): 앱 버전 표시 v5.01 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.01</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1095,7 +1096,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <div class="pr-card">
         <!-- [v5.00 by Pickle] 음원: R2 Library(기존 카탈로그 93곡, Audio 탭과 같은 서버) / Open File(기기 파일, 메모리에서만 디코드·업로드 0B) -->
         <div class="pr-srcrow">
-          <button id="pracLib" class="pr-srcbtn primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9 6.5 6.5 0 0 0-12.6 1.8A3.8 3.8 0 0 0 6 19h11.5z"/></svg>R2 Library</button>
+          <button id="pracLib" class="pr-srcbtn primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9 6.5 6.5 0 0 0-12.6 1.8A3.8 3.8 0 0 0 6 19h11.5z"/></svg>Song Library</button>
           <button id="pracFile" class="pr-srcbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 14v-5M9.5 11.5 12 9l2.5 2.5"/></svg>Open File</button>
         </div>
         <input id="pracFileIn" type="file" accept="audio/*" class="hidden">
@@ -5656,10 +5657,10 @@ async function prLoadFile(file){
   } catch (e) { prSetLoad(false); prErr(e); }
 }
 
-/* ---------- R2 Library sheet (same catalog as the Audio tab) ---------- */
+/* ---------- Song Library sheet (same catalog as the Audio tab) [v5.01 by Pickle] 제목 R2 Library → Song Library ---------- */
 function prOpenLib(){
   prUnlock();
-  const html = `<h2>R2 Library</h2><div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pracLibQ" class="search" type="search" placeholder="Search recordings" autocomplete="off"></div><p class="note" id="pracLibSt">Loading…</p><ul class="list" id="pracLibList"></ul>`;
+  const html = `<h2>Song Library</h2><div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pracLibQ" class="search" type="search" placeholder="Search recordings" autocomplete="off"></div><p class="note" id="pracLibSt">Loading…</p><ul class="list" id="pracLibList"></ul>`;
   const close = openSheet(html);
   const sheet = $('sheetHost').querySelector('.sheet');
   searchHold($('pracLibQ'), sheet);
@@ -5787,7 +5788,7 @@ function prRenderBar(){
 function prRender(){
   const a = PR.audio;
   $('pracName').textContent = a ? a.name : 'No recording yet';
-  $('pracKind').textContent = a ? (a.kind === 'r2' ? 'R2 Library' : 'Device file · not uploaded') : '';
+  $('pracKind').textContent = a ? (a.kind === 'r2' ? 'Song Library' : 'Device file · not uploaded') : ''; /* [v5.01 by Pickle] Song Library 표시 */
   $('pracTitle').textContent = a ? a.name : 'Choose a song';
   $('pracMeta').textContent = a ? (a.sr / 1000).toFixed(1) + ' kHz · ' + fmtT(a.dur) : '';
   prRenderPlay(); prRenderTransport(true); prRenderKey(); prRenderSpeed(); prRenderLoop(); prRenderEngine(); prRenderChart(); prRenderBar();

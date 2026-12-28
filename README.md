@@ -8,7 +8,7 @@ the home screen, and works offline after one visit while online.
 - `index.html` - the whole app, with every song inside it
 - `manifest.webmanifest` - name, colours and icons for the home screen
 - `sw.js` - keeps a copy on the phone so the app works offline
-- `VERSION` - the app version string shown at the top of this list (v5.00) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 --> <!-- [v4.12 by Pickle] 현재 앱 버전 문자열을 v4.12로 갱신 --> <!-- [v4.13 by Pickle] 현재 앱 버전 문자열을 v4.13로 갱신 -->
+- `VERSION` - the app version string shown at the top of this list (v5.01) <!-- [v3.84 by Pickle] VERSION 파일 추가: 현재 앱 버전 문자열(v3.84)만 담는 평문 파일. GitHub Pages 배포 확인용 https://hadongsu-a11y.github.io/chord-charts/VERSION 으로 읽을 수 있다 --> <!-- [v3.85 by Pickle] 현재 앱 버전 문자열을 v3.85로 갱신 --> <!-- [v3.86 by Pickle] 현재 앱 버전 문자열을 v3.86로 갱신 --> <!-- [v3.87 by Pickle] 현재 앱 버전 문자열을 v3.87로 갱신 --> <!-- [v3.88 by Pickle] 현재 앱 버전 문자열을 v3.88로 갱신 --> <!-- [v3.91 by Pickle] 현재 앱 버전 문자열을 v3.91로 갱신 --> <!-- [v3.92 by Pickle] 현재 앱 버전 문자열을 v3.92로 갱신 --> <!-- [v3.93 by Claude] 현재 앱 버전 문자열을 v3.93로 갱신 --> <!-- [v3.94 by Claude] 현재 앱 버전 문자열을 v3.94로 갱신 --> <!-- [v3.95 by Claude] 현재 앱 버전 문자열을 v3.95로 갱신 --> <!-- [v3.96 by Claude] 현재 앱 버전 문자열을 v3.96로 갱신 --> <!-- [v4.12 by Pickle] 현재 앱 버전 문자열을 v4.12로 갱신 --> <!-- [v4.13 by Pickle] 현재 앱 버전 문자열을 v4.13로 갱신 -->
 - `rubberband.wasm` - Rubber Band Library 4.0.0 single-thread WASM (260,995 bytes, GPL-2.0-or-later, unmodified; loaded only in the Practice tab)
 - `rubberband-processor.js` - the AudioWorklet for the Practice tab (Rubber Band High/Standard engine, A-B loop range, fades; GPL-2.0)
 - `LICENSE-RUBBERBAND.txt` - GPL-2.0 licence text for the Rubber Band files above
@@ -36,7 +36,7 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-28 06:45 UTC, app version v5.00 (Practice tab added as the 5th tab: practice-only player with the Rubber Band engine (easy labels High / Standard, Mode Mobile / Studio, Natural Tone), key -/+ 12 st, speed 0.50-1.50x, A-B loop, R2 Library / Open File, and a Chart button that opens the chord chart while practice audio keeps playing under a slim mini practice bar; audio removed from the Charts tab; A-B loop and key transpose removed from Audio/Playlists Now Playing; Rubber Band WASM/worklet lazy-loaded only in Practice; by Pickle), cache version `5.00-34c673c68e`. <!-- [v5.00 by Pickle] 캐시 버전 = index.html sha256 앞 10자 -->
+Build 2026-12-28 03:07 UTC, app version v5.01 (Practice tab: the R2 Library label is renamed Song Library on the library button, the library sheet title and the loaded-song label; by Pickle), cache version `5.01-06ec35b433`. <!-- [v5.00 by Pickle] 캐시 버전 = index.html sha256 앞 10자 --> <!-- [v5.01 by Pickle] Practice 탭 R2 Library 문구를 Song Library로 변경, 빌드 줄·캐시 버전을 새 index.html sha256 앞 10자로 갱신 -->
 
 <!-- [v3.97 by Claude] 현재 앱 버전 문자열을 v3.97로 갱신 -->
 
@@ -193,3 +193,5 @@ Build 2026-12-28 06:45 UTC, app version v5.00 (Practice tab added as the 5th tab
 <!-- [v4.77 by Pickle] 현재 앱 버전 문자열을 v4.77로 갱신 (Audio Now Playing 키 변환 스텝퍼 추가) -->
 
 <!-- [v5.00 by Pickle] 현재 앱 버전 문자열을 v5.00로 갱신 (Practice 탭 추가·Charts 오디오 제거·Audio 루프/키 변환 제거) -->
+
+<!-- [v5.01 by Pickle] 현재 앱 버전 문자열을 v5.01로 갱신 (Practice 탭 R2 Library → Song Library 문구 변경) -->
