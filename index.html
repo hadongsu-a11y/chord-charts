@@ -864,7 +864,12 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-times{display:flex;justify-content:space-between;margin:0 2px 10px;font:700 12px/1 var(--hfont);color:var(--sub);font-variant-numeric:tabular-nums}
 #viewPractice .pr-times span:first-child{color:var(--ink)}
 /* [v5.09 by Pickle] 재생 줄에 '처음으로'(#pracStart)가 들어가 버튼 4개가 되어, 한 줄 간격을 24px→20px로 살짝 줄여 375px 폭에서도 넘침·줄바꿈 없이 가운데 정렬을 유지한다(⏮ · −5s · ▶ · +5s). */
-#viewPractice .pr-trans{display:flex;align-items:center;justify-content:center;gap:20px}
+/* [v5.10 by Pickle] 재생 줄을 좌우 대칭 3열 격자(minmax(0,1fr) auto minmax(0,1fr))로 바꿔 ▶(#pracPlay)을 카드 가로 정중앙(50%)에 고정한다. 왼쪽 열(.pr-tl, justify-content:flex-end)은 [⏮][−5s], 오른쪽 열(.pr-tr, justify-content:flex-start)은 [+5s] — ▶ 양옆으로 −5s와 +5s가 같은 column-gap 간격으로 대칭으로 서고 ⏮은 그 왼쪽 바깥에 붙는다. 좌우 열은 모두 1fr이라 언제나 같은 너비이므로 ▶의 중심 = 격자 내용 상자의 중심 = 카드의 정중앙이다. 단추가 눌려 찌그러지지 않게 .pr-tcol .pr-rnd는 flex:none. */
+#viewPractice .pr-trans{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px}
+#viewPractice .pr-tcol{display:flex;align-items:center;gap:10px;min-width:0}
+#viewPractice .pr-tcol .pr-rnd{flex:none}
+#viewPractice .pr-tl{justify-content:flex-end}
+#viewPractice .pr-tr{justify-content:flex-start}
 #viewPractice .pr-rnd{width:52px;height:52px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--pacc) 22%,var(--cardline));background:color-mix(in srgb,var(--pacc) 7%,var(--card));color:var(--pacc);display:grid;place-items:center;transition:transform .1s}
 #viewPractice .pr-rnd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #viewPractice .pr-rnd svg text{fill:currentColor;stroke:none;font:800 10.5px/1 -apple-system,sans-serif}
@@ -954,7 +959,10 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-seg.pr-seg2 button b{font:800 13px/1 var(--hfont)}
 #viewPractice .pr-seg.pr-seg2 button small{font:700 10px/1 var(--hfont);color:var(--sub)}
 #viewPractice .pr-seg.pr-seg2 button.on small{color:var(--pacc);opacity:.85}
-@media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-trans{gap:10px}#viewPractice .pr-rnd{width:46px;height:46px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-engbtn .pr-pl{display:none}#viewPractice .pr-form .pr-pl{font-size:9px;letter-spacing:.05em}#viewPractice .pr-seg button{padding:0 10px}}
+/* [v5.10 by Pickle] 재생 줄 3열 격자의 간격을 화면 폭에 맞춰 조금씩 줄여, 왼쪽 열(⏮ + −5s)이 1fr 열 안에 항상 들어가게 한다(넘침·줄바꿈 없음). 기본(≥390px) column-gap 12·열 안 gap 10 / ≤389px 8·8 / ≤374px .pr-rnd 48px / ≤359px column-gap 5·열 안 gap 5·.pr-rnd 44px·.pr-play 62px. */
+@media (max-width:389px){#viewPractice .pr-trans{column-gap:8px}#viewPractice .pr-tcol{gap:8px}}
+@media (max-width:374px){#viewPractice .pr-rnd{width:48px;height:48px}}
+@media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-trans{column-gap:5px}#viewPractice .pr-tcol{gap:5px}#viewPractice .pr-rnd{width:44px;height:44px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-engbtn .pr-pl{display:none}#viewPractice .pr-form .pr-pl{font-size:9px;letter-spacing:.05em}#viewPractice .pr-seg button{padding:0 10px}}
 
 /* [v5.04 by Pickle] Practice 10곡 연습 리스트 — v5.02 원래 .pr-card 톤(흰색/다크 유리 카드, 얇은 테두리, 보라색 --pacc 선택 강조만 은은하게) 그대로. 0곡이면 카드 자체를 hidden으로 숨긴다. 행마다 곡 선택 버튼 + ↑/↓ 순서 이동 + × 삭제 버튼을 따로 두어 모바일에서도 오작동 없이 누르기 쉽게 한다. */
 #viewPractice .pr-qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -1095,8 +1103,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.05 by Pickle] Song Library 시트 헤더에 Reset·Done 버튼 추가(세션 스냅샷으로 되돌리기 / 시트 닫고 Practice로 돌아가기) + 10곡이 꽉 찼을 때 화면에 계속 남던 'Max 10 songs. Remove one to add more.' 문구 제거(Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트): 앱 버전 표시 v5.05 갱신 -->
     <!-- [v5.06 by Pickle] Practice KEY 박스: 오디오 자체의 키 감지(0 KB 추가 다운로드, 코드차트 키 미참조) + +/− 방향별 샵(#)/플랫(b) 이명동음 변조 키 표시 + 가운데 탭 → 원키 선택 시트(수동 보정·Re-detect·Reset to 0 st·Return to Original Key): 앱 버전 표시 v5.06 갱신 -->
     <!-- [v5.07 by Pickle] Chord Chart 키 시트의 −/+ 세미톤 스텝퍼(.kstep)를 12키 직접 선택 그리드(#sheetHost .k12, 6×2)로 교체 — 선택 키 흰색 알약·보라 글씨 강조, 차트 키 'chart'·원곡 키 'orig' 캡션, 누르면 조옮김·저장 후 시트 닫힘, Reset 버튼 유지: 앱 버전 표시 v5.07 갱신 -->
-    <!-- [v5.09 by Pickle] Practice 재생 줄 맨 왼쪽에 '처음으로' 버튼(#pracStart, ⏮) 추가 → ⏮ · −5s · ▶ · +5s 차례 · 'Changed key' 줄(#pracKeyOut)을 원키 박스(#pracKeyVal) 바로 아래 가운데로 이동 · [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.09 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.09</span></p>
+    <!-- [v5.10 by Pickle] Practice 재생 줄을 좌우 대칭 3열 격자로 바꿔 ▶(#pracPlay)을 카드 가로 정중앙(50%)에 고정 — 왼쪽 열 [⏮][−5s], 가운데 ▶, 오른쪽 열 [+5s]로 ±5s가 ▶ 양옆에 같은 간격으로 대칭 · <!-- [v5.09 by Pickle] Practice 재생 줄 맨 왼쪽에 '처음으로' 버튼(#pracStart, ⏮) 추가 → ⏮ · −5s · ▶ · +5s 차례 · 'Changed key' 줄(#pracKeyOut)을 원키 박스(#pracKeyVal) 바로 아래 가운데로 이동 · [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.09 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.10</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1209,11 +1217,16 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         </div>
         <div class="pr-times"><span id="pracCur">0:00</span><span id="pracDur">0:00</span></div>
         <!-- [v5.09 by Pickle] 재생 줄: 맨 왼쪽에 '처음으로'(#pracStart, ⏮ — 세로 막대 + 왼쪽 삼각형, 기존 .pr-rnd 원형 버튼과 같은 스타일)을 −5s 왼쪽에 추가. 누르면 prRestart()가 0:00으로 되돌린다(A-B 루프 중이어도 곧바로 A로 튕기지 않게 PR.loopHold로 잠시 풀어 둠). 순서: ⏮ · −5s · ▶ · +5s -->
+        <!-- [v5.10 by Pickle] 재생 줄을 좌우 대칭 3열 격자로 재배치: 왼쪽 열(.pr-tcol.pr-tl)에 [⏮ #pracStart][−5s #pracBk](끝을 가운데로 맞춤), 가운데 열에 [#pracPlay ▶] — 카드 가로 정중앙(50%) —, 오른쪽 열(.pr-tcol.pr-tr)에 [+5s #pracFw](시작을 가운데로 맞춤). ▶ 기준으로 −5s/+5s가 같은 간격으로 양옆에 서고 ⏮은 왼쪽 바깥에 붙는다. 버튼 ID·동작·역할은 v5.09 그대로. -->
         <div class="pr-trans">
-          <button id="pracStart" class="pr-rnd" type="button" aria-label="Restart from beginning" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 5.2v13.6"/><path d="M19.2 5.6v12.8a.85.85 0 0 1-1.31.72l-9.9-6.4a.85.85 0 0 1 0-1.44l9.9-6.4a.85.85 0 0 1 1.31.72z"/></svg></button>
-          <button id="pracBk" class="pr-rnd" type="button" aria-label="Back 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.2 10.5A10 10 0 1 1 6 16.5"/><path d="M8.6 4.8l-.4 5.9 5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
+          <div class="pr-tcol pr-tl">
+            <button id="pracStart" class="pr-rnd" type="button" aria-label="Restart from beginning" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 5.2v13.6"/><path d="M19.2 5.6v12.8a.85.85 0 0 1-1.31.72l-9.9-6.4a.85.85 0 0 1 0-1.44l9.9-6.4a.85.85 0 0 1 1.31.72z"/></svg></button>
+            <button id="pracBk" class="pr-rnd" type="button" aria-label="Back 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.2 10.5A10 10 0 1 1 6 16.5"/><path d="M8.6 4.8l-.4 5.9 5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
+          </div>
           <button id="pracPlay" class="pr-play" type="button" aria-label="Play" disabled><svg class="pr-ipl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="pr-ipa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
-          <button id="pracFw" class="pr-rnd" type="button" aria-label="Forward 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23.8 10.5A10 10 0 1 0 26 16.5"/><path d="M23.4 4.8l.4 5.9-5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
+          <div class="pr-tcol pr-tr">
+            <button id="pracFw" class="pr-rnd" type="button" aria-label="Forward 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23.8 10.5A10 10 0 1 0 26 16.5"/><path d="M23.4 4.8l.4 5.9-5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
+          </div>
         </div>
         <!-- [v5.02 by Pickle] A-B 루프 통합 줄: Set A → Set B(최소 0.2초 뒤) → Clear. 루프 중에는 B 버튼과 시크바 구간이 강조된다. -->
         <div class="pr-loop">
