@@ -470,6 +470,15 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;b
 .kreset:active:not(:disabled){transform:scale(.98);background:color-mix(in srgb,var(--hero2) 8%,var(--home))}
 .kreset:disabled{opacity:.4;cursor:default}
 @media (max-width:359px){.kstep{grid-template-columns:58px minmax(0,1fr) 58px;gap:8px}.ksb{width:58px;height:58px;border-radius:19px}.kread b{font-size:38px}.kout .kkey{font-size:34px}}
+/* [v5.07 by Pickle] Chord Chart 키 시트의 12키 선택 그리드 — 기존 −/+ 스텝퍼(.kstep)를 대신한다. 기존 규칙은 그대로 두고 #sheetHost .k12* 로만 새로 스코프해 다른 시트·화면·전역 CSS에 영향을 주지 않는다. 보라 .ktune 패널 안 6×2 배열: 375px 폭에서 칸 너비 약 46px·높이 46px(터치 >= 44px), 선택한 키는 흰색 알약 + 보라(--hero2) 글씨, 차트 키는 작은 'chart', 원곡 키(song.orig)는 'orig' 캡션. */
+#sheetHost .k12{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:18px 0 14px}
+#sheetHost .k12b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:2px 0;border-radius:13px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:#fff;font:800 16px/1 var(--hfont);white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:transform .1s,background .15s,border-color .15s,color .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#sheetHost .k12b small{font:800 8px/1 var(--hfont);letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+#sheetHost .k12b:active{transform:scale(.93);background:rgba(255,255,255,.26)}
+#sheetHost .k12b.on{background:#fff;border-color:#fff;color:var(--hero2);box-shadow:0 6px 16px rgba(8,4,36,.32),inset 0 1px 0 #fff}
+#sheetHost .k12b.on small{opacity:.8}
+#sheetHost .k12b:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:359px){#sheetHost .k12{gap:5px}#sheetHost .k12b{min-height:42px;font-size:14px}}
 @media (max-width:520px){.atop:has(.atime:not(:empty)) .alab{display:none}}
 /* while the controls are hidden, a small sign in the bottom strip shows the recording is on (no taps, covers nothing) */
 .fa{flex:none;display:inline-flex;align-items:flex-end;gap:2px;margin-right:auto;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
@@ -1078,7 +1087,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.04 by Pickle] Practice v5.03 컬러 코딩 전부 제거(원래 v5.02 디자인으로 완전 복귀) + Song Library 'Add'로 최대 10곡 연습 리스트(순서 ↑/↓·삭제 ×·곡별 키/속도/루프/Natural Tone 자동 기억): 앱 버전 표시 v5.04 갱신 -->
     <!-- [v5.05 by Pickle] Song Library 시트 헤더에 Reset·Done 버튼 추가(세션 스냅샷으로 되돌리기 / 시트 닫고 Practice로 돌아가기) + 10곡이 꽉 찼을 때 화면에 계속 남던 'Max 10 songs. Remove one to add more.' 문구 제거(Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트): 앱 버전 표시 v5.05 갱신 -->
     <!-- [v5.06 by Pickle] Practice KEY 박스: 오디오 자체의 키 감지(0 KB 추가 다운로드, 코드차트 키 미참조) + +/− 방향별 샵(#)/플랫(b) 이명동음 변조 키 표시 + 가운데 탭 → 원키 선택 시트(수동 보정·Re-detect·Reset to 0 st·Return to Original Key): 앱 버전 표시 v5.06 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.06</span></p>
+    <!-- [v5.07 by Pickle] Chord Chart 키 시트의 −/+ 세미톤 스텝퍼(.kstep)를 12키 직접 선택 그리드(#sheetHost .k12, 6×2)로 교체 — 선택 키 흰색 알약·보라 글씨 강조, 차트 키 'chart'·원곡 키 'orig' 캡션, 누르면 조옮김·저장 후 시트 닫힘, Reset 버튼 유지: 앱 버전 표시 v5.07 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.07</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -2638,18 +2648,19 @@ window.addEventListener('popstate', e => {
 });
 $('prevSong').onclick = e => { e.stopPropagation(); if (P.idx > 0) { P.idx--; build(0); } };
 $('nextSong').onclick = e => { e.stopPropagation(); if (P.idx < P.items.length - 1) { P.idx++; build(0); } };
-// v4.74: the chart key is a -/+ semitone stepper, like the recording key sheet; the chart behind follows every tap
+/* [v5.07 by Pickle] Chart key — the −/+ semitone stepper is replaced by a direct 12-key picker.
+   - The sheet keeps the purple .ktune panel, the .krec chip and the .kout current-key readout, but .kstep is now a 6×2 grid of the song's 12 keys (#cKeys .k12b), built from keyList(song.key): C Db D Eb E F F# G Ab A Bb B (minors keep the m, e.g. Cm C#m … Bm).
+   - The selected key is highlighted (.on: white pill, purple text); the chart's own key carries a small 'chart' caption and song.orig (if a different key) carries 'orig'.
+   - Tapping a key does exactly what the stepper did (it.key, setlist item in setlist mode or state.keys[song.id] in song mode, save(), build(P.page) so chords and the notation sheet transpose) and then closes the sheet; Reset (song.key) puts the chart key back.
+   - Styles are scoped to #sheetHost .k12* only; Practice's own key buttons (.prk-*) and all other tabs are untouched. */
 $('pKey').onclick = e => {
   e.stopPropagation(); if (!P) return;
-  const song = curSong(), it = P.items[P.idx], base = keyRoot(song.key), list = keyList(song.key);
+  const song = curSong(), it = P.items[P.idx], base = keyRoot(song.key), list = keyList(song.key), origR = song.orig ? keyRoot(song.orig).r : -1;
+  const keysHtml = list.map((k, i) => `<button class="k12b" type="button" data-k="${esc(k)}" aria-pressed="false">${esc(k)}${i === base.r ? '<small>chart</small>' : (i === origR ? '<small>orig</small>' : '')}</button>`).join('');
   const close = openSheet(`<h2>Chart key \u00b7 ${esc(song.title)}</h2>
     <div class="ktune" id="cTune">
       <span class="krec">Chart in <b>${esc(song.key)}</b>${song.orig ? ` \u00b7 original <b>${esc(song.orig)}</b>` : ''}</span>
-      <div class="kstep">
-        <button class="ksb" type="button" data-d="-1" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-        <div class="kread" aria-live="polite"><b id="cNum"></b><small>Semitones</small></div>
-        <button class="ksb" type="button" data-d="1" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-      </div>
+      <div class="k12" id="cKeys" role="group" aria-label="Choose chart key">${keysHtml}</div>
       <div class="kout">
         <span class="klab">Key</span>
         <b class="kkey" id="cKey" aria-live="polite"></b>
@@ -2660,11 +2671,15 @@ $('pKey').onclick = e => {
   const tune = document.getElementById('cTune'), rst = document.getElementById('cReset');
   const semis = () => { const s = shiftOf(song.key, it.key || song.key); return s > 6 ? s - 12 : s; };
   const draw = () => {
-    const s = semis();
-    document.getElementById('cNum').textContent = s > 0 ? '+' + s : String(s);
-    document.getElementById('cKey').textContent = it.key || song.key;
+    const cur = it.key || song.key, s = semis();
+    document.getElementById('cKey').textContent = cur;
     document.getElementById('cSub').textContent = s ? semisLabel(s) : 'As written';
     tune.classList.toggle('moved', !!s); rst.disabled = !s;
+    tune.querySelectorAll('.k12b').forEach(b => {
+      const on = b.dataset.k === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   };
   const setKey = k => {
     it.key = k;
@@ -2673,11 +2688,10 @@ $('pKey').onclick = e => {
     save(); draw(); build(P.page);
   };
   tune.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-d]'); if (!b || !P) return;
-    const s = semis() + Number(b.dataset.d), i = ((base.r + s) % 12 + 12) % 12;
-    setKey(i === base.r ? song.key : list[i]);
+    const b = ev.target.closest('.k12b'); if (!b || !P) return;
+    setKey(b.dataset.k); close();
   });
-  rst.addEventListener('click', () => { if (P && semis()) setKey(song.key); });
+  rst.addEventListener('click', () => { if (P && semis()) setKey(song.key); close(); });
   draw();
 };
 ['ctl', 'bctl'].forEach(id => $(id).addEventListener('pointerup', e => e.stopPropagation()));
