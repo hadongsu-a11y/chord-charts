@@ -982,6 +982,22 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 .sheet.srching .libhead h2{display:block}
 .sheet.srching .libhead ~ .searchwrap{top:calc(var(--safe-t) + 46px);padding-top:10px}
 .sheet.srching .libhead ~ .searchwrap svg{top:calc(10px + (100% - 20px) / 2)}
+/* [v5.06 by Pickle] Practice 원키(Original Key) 시트 — KEY 박스 가운데를 탭하면 열린다. Detected 표시·12음 Major/Minor 버튼·Return to Original Key (0 st)·Re-detect·Reset to 0 st. 전부 #sheetHost .prk-* 로만 스코프해 다른 시트·화면·전역 CSS에는 영향을 주지 않는다. 색·라운드는 기존 --hero1/--hero2/--card/--ink/--sub/--cardline 토큰만 쓴다. */
+#sheetHost .prk-st{margin:0 0 4px;font:800 14px/1.35 var(--hfont);color:var(--ink)}
+#sheetHost .prk-note{margin:0 0 4px;font:600 12px/1.4 var(--hfont);color:var(--sub)}
+#sheetHost .prk-note:last-of-type{margin-bottom:12px}
+#sheetHost .prk-ret{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:10px 0 14px;padding:0 12px;border:0;border-radius:14px;background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;font:800 15px/1.2 var(--hfont);box-shadow:0 4px 14px color-mix(in srgb,var(--hero2) 30%,transparent);transition:transform .1s}
+#sheetHost .prk-ret:active{transform:scale(.97)}
+#sheetHost .prk-sec + .prk-sec{margin-top:10px}
+#sheetHost .prk-lab{font:800 10.5px/1 var(--hfont);letter-spacing:.12em;text-transform:uppercase;color:var(--sub);margin:0 2px 6px}
+#sheetHost .prk-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#sheetHost .prk-k{min-height:44px;padding:0 2px;border-radius:12px;border:1px solid var(--cardline);background:color-mix(in srgb,var(--ink) 4%,var(--card));color:var(--ink);font:800 14px/1 var(--hfont);white-space:nowrap;transition:transform .1s,background .15s,border-color .15s}
+#sheetHost .prk-k:active{transform:scale(.94)}
+#sheetHost .prk-k.on{border-color:color-mix(in srgb,var(--hero2) 55%,var(--cardline));background:color-mix(in srgb,var(--hero2) 13%,var(--card));color:var(--hero2)}
+@supports (color:light-dark(#000,#fff)){#sheetHost .prk-k.on{color:light-dark(var(--hero2),#c9b5ff)}}
+#sheetHost .prk-foot{display:flex;gap:8px;margin-top:14px}
+#sheetHost .prk-foot .libbtn{flex:1;min-height:44px}
+@media (max-width:359px){#sheetHost .prk-k{font-size:12.5px;min-height:40px}}
 
 /* [v5.00 by Pickle] Practice에서 Chart 버튼으로 연 코드차트 화면(#player.prac)의 하단 미니 연습 바(#pracBar) — 이때만 표시한다. 차트 페이지는 바 높이만큼 줄여(#player bottom) 페이지 나눔이 바를 가리지 않는다. */
 body.pracopen #player{bottom:calc(env(safe-area-inset-bottom) + 56px);--safe-b:0px}
@@ -1061,7 +1077,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.02 by Pickle] Practice 탭 A-B 루프 카드를 재생 카드 안으로 합치고, Practice의 Song Library 재생을 Audio 탭과 같은 wtc.plays 재생 횟수에 반영: 앱 버전 표시 v5.02 갱신 -->
     <!-- [v5.04 by Pickle] Practice v5.03 컬러 코딩 전부 제거(원래 v5.02 디자인으로 완전 복귀) + Song Library 'Add'로 최대 10곡 연습 리스트(순서 ↑/↓·삭제 ×·곡별 키/속도/루프/Natural Tone 자동 기억): 앱 버전 표시 v5.04 갱신 -->
     <!-- [v5.05 by Pickle] Song Library 시트 헤더에 Reset·Done 버튼 추가(세션 스냅샷으로 되돌리기 / 시트 닫고 Practice로 돌아가기) + 10곡이 꽉 찼을 때 화면에 계속 남던 'Max 10 songs. Remove one to add more.' 문구 제거(Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트): 앱 버전 표시 v5.05 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.05</span></p>
+    <!-- [v5.06 by Pickle] Practice KEY 박스: 오디오 자체의 키 감지(0 KB 추가 다운로드, 코드차트 키 미참조) + +/− 방향별 샵(#)/플랫(b) 이명동음 변조 키 표시 + 가운데 탭 → 원키 선택 시트(수동 보정·Re-detect·Reset to 0 st·Return to Original Key): 앱 버전 표시 v5.06 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.06</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1192,12 +1209,13 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
 
       <div class="pr-card">
         <!-- [v5.00 by Pickle] Key 스텝퍼(−/+ ±12 st, 가운데 탭 → Original)와 Speed(0.50~1.50x 슬라이더 + 0.75/1.00/1.25 프리셋, 가운데 값 탭 → 1.00x) -->
+        <!-- [v5.06 by Pickle] KEY 박스 가운데(#pracKeyVal): 오디오 키 감지가 되면 큰 글씨가 현재 울리는 키(A 등), 부제가 '+2 st · from G' / '≈ Detected · 87%' / 'Manual'. 가운데를 탭하면 원키 선택 시트가 열리고(기존의 0 st 즉시 복귀 대신), 시트 맨 위 'Return to Original Key (0 st)' 버튼으로 한 번에 0 st로 돌아간다. 감지 전(오디오 없음)에는 기존처럼 '0 st / Original'. unit(#pracKeyUnit)은 감지 전 'st' 표시용이고 키 글씨일 때는 비운다. -->
         <div class="pr-grid">
           <div>
             <div class="pr-lab">Key</div>
             <div class="pr-step">
               <button id="pracKeyDn" class="pr-stepb" type="button" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-              <button id="pracKeyVal" class="pr-stepv" type="button" aria-label="Original key"><b><span id="pracKeyNum">0</span><small>st</small></b><i id="pracKeySub">Original</i></button>
+              <button id="pracKeyVal" class="pr-stepv" type="button" aria-label="Original key"><b><span id="pracKeyNum">0</span><small id="pracKeyUnit">st</small></b><i id="pracKeySub">Original</i></button>
               <button id="pracKeyUp" class="pr-stepb" type="button" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
           </div>
@@ -5394,6 +5412,7 @@ const PR_OPT = {ProcessRealTime: 0x1, WindowShort: 0x100000, FormantPreserved: 0
 const PR_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PR_VER = '5.00';
 /* [v5.04 by Pickle] Practice 10곡 연습 리스트 — localStorage 영구 저장 키. wtc.prac.queue는 Song Library(catalog recording id) 배열(최대 10곡), wtc.prac.settings는 곡 id별 {key, speed, loopA, loopB, naturalTone}. 기기 안에서만 저장하며 리더 싱크 대상이 아니다. */
+/* [v5.06 by Pickle] wtc.prac.settings의 곡별 항목에 baseKey {pc:0~11, mode:'maj'|'min', manual:true}를 함께 저장할 수 있다 — 사용자가 원키 시트에서 직접 고친 원키만 저장하고(자동 감지는 저장하지 않음), Open File은 메모리에만 둔다. */
 const PR_MAX = 10;
 const PR_QKEY = 'wtc.prac.queue';
 const PR_SKEY = 'wtc.prac.settings';
@@ -5405,7 +5424,8 @@ const PR = {
   playing: false, posBase: 0, posAt: 0,
   active: null, seq: 0, building: false,
   loading: false, drag: false, dragPos: 0,
-  queue: [], selected: null, settings: {}, loadSeq: 0 // [v5.04 by Pickle] queue=연습 리스트 id 배열, selected=선택된 곡 id, settings=곡별 저장 설정, loadSeq=늦게 끝난 로드 결과를 버리는 토큰
+  queue: [], selected: null, settings: {}, loadSeq: 0, // [v5.04 by Pickle] queue=연습 리스트 id 배열, selected=선택된 곡 id, settings=곡별 저장 설정, loadSeq=늦게 끝난 로드 결과를 버리는 토큰
+  baseKey: null, detected: null, detecting: false, detectSeq: 0, keyCache: {}, keySheetRefresh: null // [v5.06 by Pickle] baseKey=현재 원키 {pc,mode,manual,conf?,gap?}, detected=이 오디오의 자동 감지 결과, detecting=감지 중, detectSeq=늦게 끝난 감지 결과를 버리는 토큰, keyCache=이번 세션에서 감지한 곡 id별 결과, keySheetRefresh=원키 시트가 열려 있으면 내용 갱신
 };
 /* [v5.04 by Pickle] 저장된 연습 리스트·곡별 설정을 읽고, 앱을 다시 열면 가장 위(첫 번째) 곡을 자동 선택한다. 오디오 엔진·wasm은 여기서 전혀 내려받지 않는다(Play를 누를 때만 지연 로드). */
 PR.queue = prQRead();
@@ -5439,16 +5459,25 @@ function prSongSet(id){
   if (out.loopA == null) out.loopB = null; // [v5.04 by Pickle] Set A만 해 둔 loopA 하나도 그대로 기억한다(마커 A 표시용). B가 A보다 0.2초 이내면 B만 버린다.
   else if (out.loopB != null && out.loopB - out.loopA < 0.2) out.loopB = null;
   if (typeof o.naturalTone === 'boolean') out.naturalTone = o.naturalTone;
+  /* [v5.06 by Pickle] 사용자가 직접 고친 원키(수동 보정)만 저장돼 있다. {pc:0~11, mode:'maj'|'min', manual:true} */
+  if (o.baseKey && typeof o.baseKey === 'object' && typeof o.baseKey.pc === 'number' && o.baseKey.pc >= 0 && o.baseKey.pc <= 11) out.baseKey = {pc: Math.round(o.baseKey.pc), mode: o.baseKey.mode === 'min' ? 'min' : 'maj', manual: true};
+  else out.baseKey = null;
   return out;
 }
 function prApplySong(id){
   const s = prSongSet(id);
   PR.semis = s.key; PR.speed = s.speed; PR.loopA = s.loopA; PR.loopB = s.loopB; PR.formant = s.naturalTone;
+  /* [v5.06 by Pickle] 원키 상태 복원 — 수동 보정 원키가 있으면 그것, 없으면 이번 세션에서 같은 곡을 이미 감지한 키(PR.keyCache)를 쓴다. 곡을 바꾸면 새 오디오의 감지 전까지 이전 곡의 자동 감지 값은 버린다. */
+  PR.detected = id && PR.keyCache[id] ? PR.keyCache[id] : null;
+  PR.detecting = false;
+  PR.baseKey = s.baseKey ? {pc: s.baseKey.pc, mode: s.baseKey.mode, manual: true} : (PR.detected ? prAutoBase(PR.detected) : null);
 }
 function prSelRec(){ return PR.selected ? recFind(PR.selected) : null; }
 function prSaveSong(){
   if (!PR.selected) return;
-  PR.settings[PR.selected] = {key: PR.semis, speed: PR.speed, loopA: PR.loopA, loopB: PR.loopB, naturalTone: PR.formant};
+  const so = {key: PR.semis, speed: PR.speed, loopA: PR.loopA, loopB: PR.loopB, naturalTone: PR.formant};
+  if (PR.baseKey && PR.baseKey.manual) so.baseKey = {pc: PR.baseKey.pc, mode: PR.baseKey.mode, manual: true}; // [v5.06 by Pickle] 수동 보정 원키만 곡별 저장(자동 감지는 저장하지 않는다)
+  PR.settings[PR.selected] = so;
   prSSave();
   prQueueRender();
 }
@@ -5457,6 +5486,7 @@ function prStopAudio(){ // [v5.04 by Pickle] 현재 소리를 즉시 멈추고 �
   if (PR.active) { const old = PR.active; PR.active = null; try { old.pause(); } catch (e) {} try { old.close(); } catch (e) {} }
   PR.playing = false; PR.building = false; PR.posBase = 0; PR.posAt = 0; PR.drag = false;
   PR.audio = null;
+  PR.detectSeq++; PR.detecting = false; PR.detected = null; PR.baseKey = null; // [v5.06 by Pickle] 진행 중인 키 감지 취소·이전 곡의 자동 원키 제거(수동 원키는 다음 prApplySong에서 설정에서 복원)
   prSetLoad(false);
 }
 function prQueueRender(){
@@ -5467,7 +5497,10 @@ function prQueueRender(){
   const ul = $('pracQueue'); if (!ul) return;
   ul.innerHTML = q.map((id, i) => {
     const r = recFind(id), s = prSongSet(id), parts = [];
-    if (s.key) parts.push((s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ' st');
+    /* [v5.06 by Pickle] 원키가 알려져 있으면(수동 보정 또는 이번 세션 감지) '+2 st' 대신 실제 울리는 키를 'A (+2)'처럼 보여 준다(원키 그대로면 'G'). 모르면 기존 '+2 st'. */
+    const bk = s.baseKey || PR.keyCache[id] || null;
+    if (bk) { const nm = prKeyLabel(bk.pc, bk.mode, s.key); parts.push(s.key ? nm + ' (' + (s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ')' : nm); }
+    else if (s.key) parts.push((s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ' st');
     if (Math.abs(s.speed - 1) > 0.005) parts.push(s.speed.toFixed(2) + 'x');
     const title = r ? r.title : id, on = id === PR.selected;
     return `<li class="pr-qrow${on ? ' on' : ''}"><button class="pr-qmain" type="button" data-qsel="${esc(id)}" aria-pressed="${on}"><span class="pr-qt"><b>${esc(title)}</b>${parts.length ? `<small>\u00b7 ${esc(parts.join(' \u00b7 '))}</small>` : ''}</span></button><button class="pr-qb" type="button" data-qmv="up" data-qid="${esc(id)}" aria-label="Move ${esc(title)} up"${i === 0 ? ' disabled' : ''}>↑</button><button class="pr-qb" type="button" data-qmv="down" data-qid="${esc(id)}" aria-label="Move ${esc(title)} down"${i === q.length - 1 ? ' disabled' : ''}>↓</button><button class="pr-qb pr-qdel" type="button" data-qdel="${esc(id)}" aria-label="Remove ${esc(title)}">×</button></li>`;
@@ -5499,7 +5532,7 @@ function prQueueRemove(id){
     const next = PR.queue.length ? PR.queue[0] : null;
     PR.selected = next;
     if (next) prApplySong(next);
-    else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; }
+    else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; PR.baseKey = null; PR.detected = null; PR.detecting = false; PR.detectSeq++; } // [v5.06 by Pickle] 리스트가 비면 원키 상태도 초기화
     prMsg('', false);
   }
   prRender();
@@ -5728,6 +5761,277 @@ function prSetSemis(v){
   prRenderKey(); prRenderBar();
   prSaveSong(); // [v5.04 by Pickle] 곡별 키 저장
 }
+
+/* ---------- [v5.06 by Pickle] audio key detection + original key sheet ---------- */
+/* [[v5.06-DETECT-START]] [v5.06 by Pickle] 오디오 키 감지 (Audio Key Detection) — 0 KB 추가 다운로드, 외부 WASM 없음.
+   - Practice에서 이미 decodeAudioData()로 메모리에 올린 PR.audio(Int16 채널 + sr)만 분석한다. 코드 차트의 키(song.key / state.keys)는 절대 참조하지 않는다 — 실제 재생되는 오디오 자체의 키만 본다.
+   - 곡의 15%~85% 구간에서 최대 84프레임(약 60초)을 균등 샘플링 → 다운믹스·박스 다운샘플(≈11 kHz) → Hann 창 8192-point FFT → 스펙트럼 피크로 튜닝 오차(±50 cent) 추정 → 12음 크로마그램 누적 → Krumhansl-Schmuckler + Temperley 프로파일 상관계수로 24개(메이저·마이너 × 12) 키 중 1위를 찾는다.
+   - 무음 프레임은 건너뛰고, 각 프레임 크로마는 합이 1이 되게 정규화해 더한다. 메인 스레드를 막지 않도록 setTimeout으로 한 번에 실행한다. */
+const PR_KEY_UP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']; // [v5.06 by Pickle] + 방향: 샵(#) 스케일
+const PR_KEY_DN = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];  // [v5.06 by Pickle] − 방향: 플랫(b) 스케일
+const PR_KEY_BASE = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']; // [v5.06 by Pickle] 0 st(원키) 표기 — 찬양에서 흔한 키 철자(F#는 샵, 나머지 검은 건반은 플랫)
+const PR_PROF = { // [v5.06 by Pickle] Krumhansl-Schmuckler(1982) + Temperley(2007) 키 프로파일 (tonic부터 12음)
+  ksMaj: [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
+  ksMin: [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
+  tMaj:  [5.0, 2.0, 3.5, 2.0, 4.5, 4.0, 2.0, 4.5, 2.0, 3.5, 1.5, 4.0],
+  tMin:  [5.0, 2.0, 3.5, 4.5, 2.0, 4.0, 2.0, 4.5, 3.5, 2.0, 1.5, 4.0]
+};
+/* [v5.06 by Pickle] 이명동음 규칙: +로 올리면 샵 스케일(PR_KEY_UP), −로 내리면 플랫 스케일(PR_KEY_DN), 0 st는 원키 표기(PR_KEY_BASE). 마이너는 뒤에 m 유지. */
+function prKeyLabel(pc, mode, semis){
+  const s = Math.round(semis || 0);
+  const arr = s > 0 ? PR_KEY_UP : s < 0 ? PR_KEY_DN : PR_KEY_BASE;
+  const p = ((((pc | 0) + s) % 12) + 12) % 12;
+  return arr[p] + (mode === 'min' ? 'm' : '');
+}
+function prKeyFullName(pc, mode, semis){
+  const l = prKeyLabel(pc, mode, semis);
+  return mode === 'min' ? l.slice(0, -1) + ' minor' : l + ' major';
+}
+/* [v5.06 by Pickle] 8192-point radix-2 FFT (bit-reversal + twiddle 캐시). Float64Array re/im를 제자리에서 변환한다. */
+let PR_FFTC = null;
+function prFftPlan(N){
+  if (PR_FFTC && PR_FFTC.N === N) return PR_FFTC;
+  const rev = new Uint16Array(N), cos = new Float64Array(N >> 1), sin = new Float64Array(N >> 1);
+  const lg = Math.round(Math.log(N) / Math.LN2);
+  for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < lg; b++) r = (r << 1) | ((i >> b) & 1); rev[i] = r; }
+  for (let i = 0; i < (N >> 1); i++) { const a = -2 * Math.PI * i / N; cos[i] = Math.cos(a); sin[i] = Math.sin(a); }
+  PR_FFTC = {N: N, rev: rev, cos: cos, sin: sin};
+  return PR_FFTC;
+}
+function prFft(re, im, plan){
+  const N = plan.N, rev = plan.rev, cos = plan.cos, sin = plan.sin;
+  for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let size = 2; size <= N; size <<= 1) {
+    const half = size >> 1, step = N / size;
+    for (let i = 0; i < N; i += size) {
+      for (let k = 0, tw = 0; k < half; k++, tw += step) {
+        const a = i + k, b = a + half, wr = cos[tw], wi = sin[tw];
+        const br = re[b], bi = im[b];
+        const xr = br * wr - bi * wi, xi = br * wi + bi * wr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi;
+        re[a] += xr; im[a] += xi;
+      }
+    }
+  }
+}
+/* [v5.06 by Pickle] 피어슨 상관계수 — 길이 12 크로마 x, 키 프로파일 prof */
+function prPearson(x, prof){
+  let mx = 0, my = 0;
+  for (let i = 0; i < 12; i++) { mx += x[i]; my += prof[i]; }
+  mx /= 12; my /= 12;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < 12; i++) { const a = x[i] - mx, b = prof[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  const d = Math.sqrt(sxx * syy);
+  return d > 0 ? sxy / d : 0;
+}
+/* [v5.06 by Pickle] 오디오 키 감지 본체. audio = {ch:[Int16Array, Int16Array], sr, len} → {pc, mode, corr, conf, gap, tuning, frames, chroma} | null */
+function prDetectKey(audio){
+  if (!audio || !audio.ch || !audio.ch[0] || !audio.len || !audio.sr) return null;
+  const L = audio.ch[0], R = audio.ch[1] || audio.ch[0], len = audio.len, sr = audio.sr, dur = len / sr;
+  if (dur < 1.5) return null;
+  const dec = Math.max(1, Math.round(sr / 11025)); // 44100→4(11025 Hz), 48000→4(12000 Hz)
+  const fs = sr / dec;
+  const N = 8192, plan = prFftPlan(N);
+  const fDur = N / fs;
+  const start = 0.15 * dur, end = 0.85 * dur, span = Math.max(0, end - start);
+  const MAXF = 84;
+  const hop = Math.max(fDur * 0.75, span / MAXF);
+  const count = Math.max(1, Math.min(MAXF, Math.floor(span / hop) + 1));
+  const win = new Float64Array(N);
+  for (let n = 0; n < N; n++) win[n] = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / (N - 1));
+  const re = new Float64Array(N), im = new Float64Array(N), mag = new Float64Array(N >> 1);
+  const kMin = Math.max(2, Math.floor(55 * N / fs));            // ≈ A1 (55 Hz)
+  const kMax = Math.min((N >> 1) - 2, Math.ceil(2000 * N / fs)); // ≈ 2 kHz
+  const frames = [];
+  for (let fi = 0; fi < count; fi++) {
+    const s0 = Math.floor((start + fi * hop) * sr);
+    let e = 0;
+    for (let n = 0; n < N; n++) {
+      const o = s0 + n * dec;
+      let x = 0;
+      if (dec === 1) { if (o < len) x = (L[o] + R[o]) * 0.5; }
+      else if (o + dec <= len) { let a = 0; for (let j = 0; j < dec; j++) a += L[o + j] + R[o + j]; x = a / (2 * dec); }
+      else if (o < len) { let a = 0, c = 0; for (let j = 0; j < dec && o + j < len; j++) { a += L[o + j] + R[o + j]; c += 2; } x = c ? a / c : 0; }
+      x /= 32768;
+      e += x * x;
+      re[n] = x * win[n]; im[n] = 0;
+    }
+    const rms = Math.sqrt(e / N);
+    if (rms < 0.002) continue; // 무음 프레임 제외
+    prFft(re, im, plan);
+    let maxMag = 0;
+    for (let k = kMin - 1; k <= kMax + 1 && k < (N >> 1); k++) { const m = re[k] * re[k] + im[k] * im[k]; mag[k] = m; if (m > maxMag) maxMag = m; }
+    if (!(maxMag > 0)) continue;
+    const peakTh = maxMag * 0.01;
+    // 1) 튜닝 추정: 스펙트럼 피크의 midi 소수부를 ±50 cent(5 cent×20칸) 히스토그램으로 누적
+    const hist = new Float64Array(20);
+    for (let k = kMin; k <= kMax && k < (N >> 1) - 1; k++) {
+      const m = mag[k];
+      if (m < peakTh || m <= mag[k - 1] || m < mag[k + 1]) continue;
+      const a = mag[k - 1], c = mag[k + 1], den = a - 2 * m + c;
+      const p = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
+      const f = (k + p) * fs / N;
+      if (f < 55 || f > 2000) continue;
+      const midi = 69 + 12 * Math.log(f / 440) / Math.LN2;
+      const dev = midi - Math.round(midi);
+      let bi = Math.floor((dev + 0.5) * 20); if (bi < 0) bi = 0; if (bi > 19) bi = 19;
+      hist[bi] += Math.sqrt(m);
+    }
+    let tune = 0, bestH = 0, bestI = 0;
+    for (let i = 0; i < 20; i++) {
+      const v = hist[(i + 19) % 20] + 2 * hist[i] + hist[(i + 1) % 20];
+      if (v > bestH) { bestH = v; bestI = i; }
+    }
+    if (bestH > 0) tune = ((bestI + 0.5) / 20 - 0.5);
+    // 2) 스펙트럼 피크를 12음 피치클래스로 모아 프레임 크로마그램(합=1 정규화)
+    const ch = new Float64Array(12);
+    for (let k = kMin; k <= kMax && k < (N >> 1) - 1; k++) {
+      const m = mag[k];
+      if (m < peakTh || m <= mag[k - 1] || m < mag[k + 1]) continue;
+      const a = mag[k - 1], c = mag[k + 1], den = a - 2 * m + c;
+      const p = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
+      const f = (k + p) * fs / N;
+      if (f < 55 || f > 2000) continue;
+      const midi = 69 + 12 * Math.log(f / 440) / Math.LN2 - tune;
+      const pc = ((Math.round(midi) % 12) + 12) % 12;
+      ch[pc] += Math.sqrt(m);
+    }
+    let cs = 0; for (let i = 0; i < 12; i++) cs += ch[i];
+    if (cs <= 0) continue;
+    for (let i = 0; i < 12; i++) ch[i] /= cs;
+    frames.push({rms: rms, ch: ch, tune: tune});
+  }
+  if (frames.length < 3) return null;
+  let maxR = 0; for (const fr of frames) if (fr.rms > maxR) maxR = fr.rms;
+  const gate = Math.max(0.002, maxR * 0.06); // 상대적 무음 게이트
+  const chroma = new Float64Array(12); let used = 0, tuneSum = 0;
+  for (const fr of frames) {
+    if (fr.rms < gate) continue;
+    used++; tuneSum += fr.tune;
+    for (let i = 0; i < 12; i++) chroma[i] += fr.ch[i];
+  }
+  if (used < 3) return null;
+  let csum = 0; for (let i = 0; i < 12; i++) csum += chroma[i];
+  if (!(csum > 0)) return null;
+  for (let i = 0; i < 12; i++) chroma[i] /= csum;
+  // 3) 24개 키(12음 × maj/min) 상관계수 — K-S와 Temperley 평균
+  const rank = [];
+  for (let pc = 0; pc < 12; pc++) {
+    const x = new Array(12);
+    for (let i = 0; i < 12; i++) x[i] = chroma[(pc + i) % 12];
+    const maj = 0.5 * (prPearson(x, PR_PROF.ksMaj) + prPearson(x, PR_PROF.tMaj));
+    const min = 0.5 * (prPearson(x, PR_PROF.ksMin) + prPearson(x, PR_PROF.tMin));
+    rank.push({pc: pc, mode: 'maj', score: maj});
+    rank.push({pc: pc, mode: 'min', score: min});
+  }
+  rank.sort(function(a, b){ return b.score - a.score; });
+  const best = rank[0], second = rank[1];
+  const corr = Math.max(0, Math.min(1, best.score));
+  return {
+    pc: best.pc, mode: best.mode, corr: Math.round(best.score * 1000) / 1000,
+    conf: Math.round(corr * 100), gap: Math.round((best.score - second.score) * 1000) / 1000,
+    tuning: tuneSum / used, frames: used, second: {pc: second.pc, mode: second.mode, corr: Math.round(second.score * 1000) / 1000},
+    chroma: Array.prototype.slice.call(chroma, 0)
+  };
+}
+/* [[v5.06-DETECT-END]] */
+function prAutoBase(d){ // [v5.06 by Pickle] 자동 감지 결과를 원키 표시용 객체로
+  return d ? {pc: d.pc, mode: d.mode, manual: false, conf: d.conf, gap: d.gap} : null;
+}
+function prKickDetect(){ // [v5.06 by Pickle] 현재 PR.audio의 키를 자동 감지한다(이번 세션에 이미 감지한 Song Library 곡은 캐시를 바로 적용). setTimeout으로 메인 스레드를 막지 않고, 곡이 바뀌면 detectSeq로 늦게 끝난 결과를 버린다.
+  PR.detectSeq++;
+  const seq = PR.detectSeq, audio = PR.audio;
+  PR.detected = null; PR.detecting = false;
+  if (!audio) { prRenderKey(); if (PR.keySheetRefresh) { try { PR.keySheetRefresh(); } catch (e) {} } return; }
+  const rec = audio.rec;
+  if (rec && rec.id && PR.keyCache[rec.id]) {
+    PR.detected = PR.keyCache[rec.id];
+    if (!PR.baseKey || !PR.baseKey.manual) PR.baseKey = prAutoBase(PR.detected);
+    prRenderKey(); prRenderBar(); prQueueRender();
+    if (PR.keySheetRefresh) { try { PR.keySheetRefresh(); } catch (e) {} }
+    return;
+  }
+  if (!PR.baseKey || !PR.baseKey.manual) PR.baseKey = null; // 새 오디오의 감지 전에는 이전 자동 원키를 지운다
+  PR.detecting = true;
+  prRenderKey();
+  if (PR.keySheetRefresh) { try { PR.keySheetRefresh(); } catch (e) {} }
+  setTimeout(() => {
+    if (seq !== PR.detectSeq || audio !== PR.audio) return;
+    let res = null;
+    try { res = prDetectKey(audio); } catch (e) { try { console.warn('[practice key]', e); } catch (e2) {} res = null; }
+    if (seq !== PR.detectSeq || audio !== PR.audio) return;
+    PR.detecting = false;
+    if (res) {
+      PR.detected = res;
+      if (rec && rec.id) PR.keyCache[rec.id] = res;
+      if (!PR.baseKey || !PR.baseKey.manual) PR.baseKey = prAutoBase(res);
+    }
+    prRenderKey(); prRenderBar(); prQueueRender();
+    if (PR.keySheetRefresh) { try { PR.keySheetRefresh(); } catch (e) {} }
+  }, 60);
+}
+function prReDetect(){ // [v5.06 by Pickle] 수동 보정 원키를 지우고 오디오에서 다시 감지한다
+  if (PR.baseKey && PR.baseKey.manual) PR.baseKey = null;
+  const rec = (PR.audio && PR.audio.rec) || prSelRec();
+  if (rec && rec.id) delete PR.keyCache[rec.id];
+  if (PR.selected) prSaveSong(); // settings에서 수동 baseKey 제거 저장
+  if (PR.audio) { prKickDetect(); return; }
+  PR.detected = (PR.selected && PR.keyCache[PR.selected]) || null;
+  if (!PR.baseKey && PR.detected) PR.baseKey = prAutoBase(PR.detected);
+  prRenderKey(); prRenderBar(); prQueueRender();
+}
+function prSetBaseKey(pc, mode){ // [v5.06 by Pickle] 사용자가 시트에서 고른 수동 원키 — 곡별로 wtc.prac.settings에 저장(Open File은 메모리에만)
+  pc = Math.round(pc);
+  if (!(pc >= 0 && pc <= 11)) return;
+  PR.baseKey = {pc: pc, mode: mode === 'min' ? 'min' : 'maj', manual: true};
+  prSaveSong();
+  prRenderKey(); prRenderBar();
+  if (PR.keySheetRefresh) { try { PR.keySheetRefresh(); } catch (e) {} }
+}
+function prKeySheetBody(){ // [v5.06 by Pickle] 원키 선택 시트 내용 — 감지 결과·수동 원키·Return to Original Key (0 st)·12음 Major/Minor·Re-detect·Reset to 0 st
+  const bk = PR.baseKey, dt = PR.detected, v = PR.semis, hasAudio = !!PR.audio;
+  let det;
+  if (dt) det = 'Detected: ' + prKeyFullName(dt.pc, dt.mode, 0) + ' · ' + dt.conf + '% confidence';
+  else if (PR.detecting) det = 'Detected: analysing the audio…';
+  else det = hasAudio ? 'Detected: no clear key' : 'Detected: load a song to detect';
+  let h = `<p class="prk-st" id="prkSt">${esc(det)}</p>`;
+  if (dt) h += `<p class="prk-note">1st–2nd gap ${Number(dt.gap || 0).toFixed(2)} · tuning ${dt.tuning >= 0 ? '+' : '\u2212'}${Math.abs(Math.round((dt.tuning || 0) * 100))} cent</p>`;
+  if (bk) h += `<p class="prk-note">Original key in use: <b>${esc(prKeyFullName(bk.pc, bk.mode, 0))}</b> (${bk.manual ? 'manual' : 'detected'})</p>`;
+  h += '<p class="prk-note">The key comes from the audio itself, not from the chart. Tap the key you hear to correct it for this song.</p>';
+  if (v !== 0) h += '<button type="button" class="prk-ret" id="prkReturn">Return to Original Key (0 st)</button>';
+  h += '<div class="prk-sec"><div class="prk-lab">Major</div><div class="prk-grid">';
+  for (let pc = 0; pc < 12; pc++) h += `<button type="button" class="prk-k${bk && bk.mode === 'maj' && bk.pc === pc ? ' on' : ''}" data-prk="${pc}:maj">${esc(PR_KEY_BASE[pc])}</button>`;
+  h += '</div></div><div class="prk-sec"><div class="prk-lab">Minor</div><div class="prk-grid">';
+  for (let pc = 0; pc < 12; pc++) h += `<button type="button" class="prk-k${bk && bk.mode === 'min' && bk.pc === pc ? ' on' : ''}" data-prk="${pc}:min">${esc(PR_KEY_BASE[pc] + 'm')}</button>`;
+  h += '</div></div>';
+  h += `<div class="prk-foot"><button type="button" class="libbtn" id="prkRedetect">Re-detect</button><button type="button" class="libbtn" id="prkReset0"${v === 0 ? ' disabled' : ''}>Reset to 0 st</button></div>`;
+  return h;
+}
+function prOpenKeySheet(){ // [v5.06 by Pickle] KEY 박스 가운데 탭 → 원키 선택 시트. 기존의 '탭하면 0 st 복귀'는 시트 맨 위 Return to Original Key (0 st) 버튼이 맡는다.
+  prUnlock();
+  const host = $('sheetHost');
+  if (host.dataset.open) clearSheet();
+  const html = `<div class="libhead"><h2>Original Key</h2><div class="libbtns"><button type="button" class="libbtn primary" id="prkDone">Done</button></div></div><div id="prkBody">${prKeySheetBody()}</div>`;
+  const close = openSheet(html);
+  const sheet = host.querySelector('.sheet');
+  const refresh = () => { const b = $('prkBody'); if (b) b.innerHTML = prKeySheetBody(); };
+  PR.keySheetRefresh = refresh;
+  sheet.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#prkDone')) { close(); return; }
+    if (t.closest('#prkReturn')) { if (PR.semis) { prSetSemis(0); toast('Key back to Original'); } close(); return; }
+    if (t.closest('#prkReset0')) { if (PR.semis) { prSetSemis(0); toast('Key back to Original'); refresh(); } return; }
+    if (t.closest('#prkRedetect')) { prReDetect(); toast(PR.audio ? 'Re-detecting the key…' : 'Load a song first'); refresh(); return; }
+    const kb = t.closest('[data-prk]');
+    if (kb) {
+      const pp = kb.dataset.prk.split(':');
+      const pc = parseInt(pp[0], 10), mode = pp[1] === 'min' ? 'min' : 'maj';
+      prSetBaseKey(pc, mode);
+      toast('Original key · ' + prKeyLabel(pc, mode, 0));
+      close();
+    }
+  });
+}
 function prSetSpeed(v){
   const p = prPos();
   v = Math.round(Math.max(0.5, Math.min(1.5, v)) * 100) / 100;
@@ -5806,9 +6110,11 @@ function prUseDecoded(decoded, name, rec, kind){
     if (prLoopOn()) PR.posBase = PR.loopA;
   } else { // Open File은 리스트 밖 단독 재생 — 기본값으로 시작하고 곡별 설정에 저장하지 않는다
     PR.loopA = null; PR.loopB = null; PR.semis = 0; PR.speed = 1; PR.formant = true;
+    PR.baseKey = null; PR.detected = null; PR.detecting = false; // [v5.06 by Pickle] Open File은 원키도 메모리에만
   }
   prMsg('', false);
   prRender();
+  prKickDetect(); // [v5.06 by Pickle] 오디오가 메모리에 올라온 순간 자동으로 키 감지 시작(코드차트 키는 보지 않는다)
   return prBuild(true);
 }
 function prDecode(arrayBuffer, name, rec, kind, seq){
@@ -5873,6 +6179,7 @@ async function prLoadFile(file){
   prStopAudio();
   PR.selected = null; // [v5.04 by Pickle] Open File은 연습 리스트와 무관한 단독 재생 — 리스트 선택을 해제해 충돌하지 않게 한다
   PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true;
+  PR.baseKey = null; PR.detected = null; PR.detecting = false; // [v5.06 by Pickle] 새 파일의 키 감지 전까지 이전 원키 제거
   prMsg('', false);
   prRender();
   const seq = ++PR.loadSeq;
@@ -5922,7 +6229,7 @@ function prOpenLib(){
       if (PR.audio || PR.playing) prStopAudio();
       PR.selected = snapSel;
       if (snapSel) prApplySong(snapSel);
-      else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; }
+      else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; PR.baseKey = null; PR.detected = null; PR.detecting = false; PR.detectSeq++; } // [v5.06 by Pickle] 리스트가 비면 원키 상태도 초기화
     }
     prMsg('', false);
     prRender();
@@ -5981,12 +6288,29 @@ function prRenderTransport(force){
   if (force || durEl.textContent !== td) durEl.textContent = td;
 }
 function prRenderKey(){
-  const v = PR.semis;
-  $('pracKeyNum').textContent = (v > 0 ? '+' : '') + v;
-  $('pracKeySub').textContent = v === 0 ? 'Original' : semisLabel(v);
-  const box = $('pracKeyVal');
+  const v = PR.semis, num = $('pracKeyNum'), unit = $('pracKeyUnit'), sub = $('pracKeySub'), box = $('pracKeyVal');
+  const bk = PR.baseKey;
+  const showBase = !!bk && (!!PR.audio || !!bk.manual); // [v5.06 by Pickle] 오디오가 없으면(재생 전) 기존처럼 0 st / Original — 수동 보정 원키는 로드 전에도 표시
+  if (showBase) {
+    /* [v5.06 by Pickle] 큰 글씨 = 지금 울리는 키(+면 샵, −면 플랫, 0이면 원키), 부제 = '+2 st · from G' / '≈ Detected · 87%' / 'Original · Manual' */
+    const name = prKeyLabel(bk.pc, bk.mode, v);
+    num.textContent = name;
+    if (unit) unit.textContent = '';
+    if (v === 0) {
+      sub.textContent = bk.manual ? 'Original · Manual' : '≈ Detected' + (typeof bk.conf === 'number' ? ' · ' + bk.conf + '%' : '');
+    } else {
+      const baseName = prKeyLabel(bk.pc, bk.mode, 0);
+      const st = (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' st';
+      sub.textContent = st + ' · from ' + baseName + (!bk.manual && typeof bk.conf === 'number' ? ' · ' + bk.conf + '%' : '');
+    }
+    box.setAttribute('aria-label', name + (v === 0 ? ', original key' : ', ' + semisLabel(v) + ' from ' + prKeyLabel(bk.pc, bk.mode, 0)) + '. Tap to change the original key.');
+  } else {
+    num.textContent = (v > 0 ? '+' : '') + v;
+    if (unit) unit.textContent = 'st';
+    sub.textContent = v === 0 ? (PR.detecting ? 'Detecting\u2026' : 'Original') : semisLabel(v);
+    box.setAttribute('aria-label', v === 0 ? 'Original key' : semisLabel(v) + '. Tap to change the original key.');
+  }
   box.classList.toggle('moved', v !== 0);
-  box.setAttribute('aria-label', v === 0 ? 'Original key' : semisLabel(v) + '. Tap to return to Original.');
   $('pracKeyDn').disabled = v <= -12; $('pracKeyUp').disabled = v >= 12;
 }
 function prRenderSpeed(){
@@ -6032,7 +6356,12 @@ function prRenderBar(){
   const a = PR.audio;
   $('prbT').textContent = a ? a.name : 'Practice';
   const t = a ? prPos() : 0, d = a ? a.dur : 0;
-  const st = PR.semis ? ' · ' + (PR.semis > 0 ? '+' : '\u2212') + Math.abs(PR.semis) + ' st' : '';
+  /* [v5.06 by Pickle] 미니 연습 바에도 현재 키를 보여 준다 — 예: '· A (+2)' (원키 그대로면 '· G'), 원키를 모르면 기존 '· +2 st' */
+  let st = '';
+  if (PR.baseKey && (PR.audio || PR.baseKey.manual)) {
+    const kn = prKeyLabel(PR.baseKey.pc, PR.baseKey.mode, PR.semis);
+    st = ' · ' + kn + (PR.semis ? ' (' + (PR.semis > 0 ? '+' : '\u2212') + Math.abs(PR.semis) + ')' : '');
+  } else if (PR.semis) st = ' · ' + (PR.semis > 0 ? '+' : '\u2212') + Math.abs(PR.semis) + ' st';
   const sp = Math.abs(PR.speed - 1) > 0.005 ? ' · ' + PR.speed.toFixed(2) + 'x' : '';
   const lp = prLoopOn() ? ' · Loop' : '';
   $('prbS').textContent = a ? fmtT(t) + ' / ' + fmtT(d) + st + sp + lp : 'No recording loaded';
@@ -6091,7 +6420,7 @@ $('pracFw').onclick = () => prSkip(5);
 })();
 $('pracKeyDn').onclick = () => { prUnlock(); prSetSemis(PR.semis - 1); };
 $('pracKeyUp').onclick = () => { prUnlock(); prSetSemis(PR.semis + 1); };
-$('pracKeyVal').onclick = () => { if (PR.semis) { prUnlock(); prSetSemis(0); toast('Key back to Original'); } };
+$('pracKeyVal').onclick = prOpenKeySheet; // [v5.06 by Pickle] 가운데 키 박스 탭 → 원키 선택 시트(기존의 0 st 즉시 복귀는 시트 맨 위 'Return to Original Key (0 st)' 버튼이 맡는다)
 $('pracSpeed').addEventListener('input', () => { prUnlock(); prSetSpeed(parseFloat($('pracSpeed').value)); });
 $('pracSpdVal').onclick = () => { if (Math.abs(PR.speed - 1) > 0.005) { prUnlock(); prSetSpeed(1); toast('Speed 1.00x'); } };
 $('pracPresets').addEventListener('click', e => { const b = e.target.closest('[data-spd]'); if (!b) return; prUnlock(); prSetSpeed(parseFloat(b.dataset.spd)); });
