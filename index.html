@@ -938,6 +938,76 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-seg.pr-seg2 button b{font:800 13px/1 var(--hfont)}
 #viewPractice .pr-seg.pr-seg2 button small{font:700 10px/1 var(--hfont);color:var(--sub)}
 #viewPractice .pr-seg.pr-seg2 button.on small{color:var(--pacc);opacity:.85}
+/* [v5.03 by Pickle] Practice 탭 시맨틱 컬러 코딩 — 4개 카드(음원=슬레이트 블루, 재생=시그니처 에메랄드, Key·Speed=바이올렛/시안 서브패널, Engine=뉴트럴 슬레이트)와 A-B 루프(웜 앰버)를 색으로 구분한다. 모든 규칙은 #viewPractice / .pr-* 안에만 두며 전역 토큰·다른 탭은 건드리지 않는다. 색은 기존처럼 light-dark()로 라이트/다크 대비를 맞추고, 틴트·테두리는 color-mix(in srgb, 색, var(--card)/var(--cardline))로 두 모드에서 자연스럽게 섞이게 했다. HTML은 각 카드/서브패널에 클래스(pr-c-src, pr-c-play, pr-c-ctl, pr-sub-key, pr-sub-spd, pr-c-eng)만 추가했다. */
+#viewPractice{--pr-blue:#3b82f6;--pr-blue1:#2b70ea;--pr-blue2:#1d4ed8;--pr-bluei:#1d4ed8;--pr-emb:#10b981;--pr-emb1:#0b9568;--pr-emb2:#047857;--pr-embi:#047857;--pr-vio:#8b5cf6;--pr-vioi:#6d28d9;--pr-cyn:#06b6d4;--pr-cyni:#0e7490;--pr-amb:#f59e0b;--pr-ambi:#b45309;--pr-slt:#64748b;--pr-slti:#475569;--pr-onamb:#3b2400}
+@supports (color:light-dark(#000,#fff)){#viewPractice{--pr-blue:light-dark(#3b82f6,#60a5fa);--pr-blue1:light-dark(#2b70ea,#2563eb);--pr-blue2:light-dark(#1d4ed8,#1d4ed8);--pr-bluei:light-dark(#1d4ed8,#93c5fd);--pr-emb:light-dark(#10b981,#34d399);--pr-emb1:light-dark(#0b9568,#0c9468);--pr-emb2:light-dark(#047857,#04664a);--pr-embi:light-dark(#047857,#6ee7b7);--pr-vio:light-dark(#8b5cf6,#a78bfa);--pr-vioi:light-dark(#6d28d9,#c4b5fd);--pr-cyn:light-dark(#06b6d4,#22d3ee);--pr-cyni:light-dark(#0e7490,#67e8f9);--pr-amb:light-dark(#f59e0b,#fbbf24);--pr-ambi:light-dark(#b45309,#fcd34d);--pr-slt:light-dark(#64748b,#94a3b8);--pr-slti:light-dark(#475569,#cbd5e1)}}
+#viewPractice .pr-card{position:relative}
+#viewPractice .pr-card::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:var(--pr-accent,transparent);pointer-events:none}
+#viewPractice .pr-c-src::before,#viewPractice .pr-c-play::before{display:flex;align-items:center;width:max-content;margin-bottom:8px;padding:4px 9px;border-radius:999px;border:1px solid transparent;font:800 9.5px/1 var(--hfont);letter-spacing:.12em;text-transform:uppercase}
+#viewPractice .pr-c-src::before{content:"Song";color:var(--pr-bluei);background:color-mix(in srgb,var(--pr-blue) 11%,var(--card));border-color:color-mix(in srgb,var(--pr-blue) 30%,var(--cardline))}
+#viewPractice .pr-c-play::before{content:"Playback";color:var(--pr-embi);background:color-mix(in srgb,var(--pr-emb) 12%,var(--card));border-color:color-mix(in srgb,var(--pr-emb) 32%,var(--cardline))}
+/* 1) 음원 선택 카드 — 슬레이트 블루 */
+#viewPractice .pr-c-src{--pacc:var(--pr-blue);--pr-accent:linear-gradient(180deg,var(--pr-blue),var(--pr-blue2));background:linear-gradient(165deg,color-mix(in srgb,var(--pr-blue) 10%,var(--card)),var(--card) 66%);border-color:color-mix(in srgb,var(--pr-blue) 28%,var(--cardline))}
+#viewPractice .pr-c-src .pr-srcbtn{border-color:color-mix(in srgb,var(--pr-blue) 30%,var(--cardline));background:color-mix(in srgb,var(--pr-blue) 6%,var(--card));color:var(--pr-bluei);box-shadow:none}
+#viewPractice .pr-c-src .pr-srcbtn.primary{border-color:transparent;background:linear-gradient(150deg,var(--pr-blue1),var(--pr-blue2));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--pr-blue) 34%,transparent)}
+#viewPractice .pr-c-src .pr-srcbtn:active{background:color-mix(in srgb,var(--pr-blue) 14%,var(--card))}
+#viewPractice .pr-c-src .pr-srcbtn.primary:active{background:linear-gradient(150deg,var(--pr-blue1),var(--pr-blue2))}
+#viewPractice .pr-c-src .pr-now span{color:var(--pr-bluei)}
+#viewPractice .pr-c-src .pr-loadbar i{background:linear-gradient(90deg,var(--pr-blue),var(--pr-blue2))}
+/* 2) 메인 재생 카드 — 시그니처 에메랄드(테두리·글로우·재생 버튼 강조) + 웜 앰버 A-B 루프 */
+#viewPractice .pr-c-play{--pacc:var(--pr-emb);--pacc2:var(--pr-amb);--pr-accent:linear-gradient(180deg,var(--pr-emb),var(--pr-emb2));background:linear-gradient(165deg,color-mix(in srgb,var(--pr-emb) 11%,var(--card)),var(--card) 60%);border:1.5px solid color-mix(in srgb,var(--pr-emb) 42%,var(--cardline));box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--pr-emb) 14%,transparent),0 12px 26px color-mix(in srgb,var(--pr-emb) 15%,transparent)}
+#viewPractice .pr-c-play::after{width:5px}
+#viewPractice .pr-c-play .pr-meta{color:var(--pr-embi)}
+#viewPractice .pr-c-play .pr-seekfill{background:linear-gradient(90deg,var(--pr-emb),var(--pr-emb2))}
+#viewPractice .pr-c-play .pr-seekband{background:color-mix(in srgb,var(--pr-amb) 42%,transparent);border-left:2px solid var(--pr-amb);border-right:2px solid var(--pr-amb)}
+#viewPractice .pr-c-play .pr-rnd{border-color:color-mix(in srgb,var(--pr-emb) 36%,var(--cardline));background:color-mix(in srgb,var(--pr-emb) 9%,var(--card));color:var(--pr-embi)}
+#viewPractice .pr-c-play .pr-rnd:active{background:color-mix(in srgb,var(--pr-emb) 18%,var(--card))}
+#viewPractice .pr-c-play .pr-play{background:linear-gradient(150deg,var(--pr-emb1),var(--pr-emb2));box-shadow:0 10px 24px color-mix(in srgb,var(--pr-emb) 44%,transparent),0 0 0 5px color-mix(in srgb,var(--pr-emb) 14%,transparent)}
+#viewPractice .pr-c-play .pr-play:disabled{box-shadow:none}
+#viewPractice .pr-c-play .pr-play.ld::after{border-top-color:#a7f3d0;border-right-color:#a7f3d0}
+#viewPractice .pr-c-play .pr-chart{border-color:color-mix(in srgb,var(--pr-emb) 36%,var(--cardline));background:color-mix(in srgb,var(--pr-emb) 8%,var(--card));color:var(--pr-embi)}
+#viewPractice .pr-loop{--pacc:var(--pr-amb);--pacc2:var(--pr-amb);margin-top:14px;padding:11px;border:1px solid color-mix(in srgb,var(--pr-amb) 32%,var(--cardline));border-radius:16px;background:linear-gradient(165deg,color-mix(in srgb,var(--pr-amb) 13%,var(--card)),color-mix(in srgb,var(--pr-amb) 5%,var(--card)))}
+#viewPractice .pr-loop .pr-lab,#viewPractice .pr-sub-key>.pr-lab,#viewPractice .pr-sub-spd .pr-lab{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid transparent;font-size:10px;line-height:1;letter-spacing:.12em}
+#viewPractice .pr-loop .pr-lab::before,#viewPractice .pr-sub-key>.pr-lab::before,#viewPractice .pr-sub-spd .pr-lab::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#viewPractice .pr-loop .pr-lab{color:var(--pr-ambi);background:color-mix(in srgb,var(--pr-amb) 12%,var(--card));border-color:color-mix(in srgb,var(--pr-amb) 34%,var(--cardline))}
+#viewPractice .pr-loop .pr-loopinfo b{color:var(--pr-ambi)}
+#viewPractice .pr-loop .pr-lpb{border-color:color-mix(in srgb,var(--pr-amb) 34%,var(--cardline));background:color-mix(in srgb,var(--pr-amb) 8%,var(--card));color:var(--pr-ambi)}
+#viewPractice .pr-loop .pr-lpb.clr{color:var(--sub);background:color-mix(in srgb,var(--pr-amb) 5%,var(--card))}
+#viewPractice .pr-loop .pr-lpb.set{border-color:color-mix(in srgb,var(--pr-amb) 62%,var(--cardline));background:color-mix(in srgb,var(--pr-amb) 20%,var(--card));color:var(--pr-ambi)}
+#viewPractice .pr-loop .pr-lpb.on{border-color:var(--pr-amb);background:var(--pr-amb);color:var(--pr-onamb);box-shadow:0 4px 12px color-mix(in srgb,var(--pr-amb) 36%,transparent)}
+/* 3) Key & Speed 카드 — 내부를 바이올렛(Key)·시안(Speed) 서브패널로 분리 */
+#viewPractice .pr-c-ctl{--pr-accent:linear-gradient(180deg,var(--pr-vio) 0 50%,var(--pr-cyn) 50% 100%)}
+#viewPractice .pr-grid{gap:12px}
+#viewPractice .pr-sub-key,#viewPractice .pr-sub-spd{border-radius:16px;padding:12px;border:1px solid transparent}
+#viewPractice .pr-sub-key{--pacc:var(--pr-vio);--pacc2:var(--pr-vio);border-color:color-mix(in srgb,var(--pr-vio) 34%,var(--cardline));background:linear-gradient(165deg,color-mix(in srgb,var(--pr-vio) 12%,var(--card)),color-mix(in srgb,var(--pr-vio) 4%,var(--card)))}
+#viewPractice .pr-sub-spd{--pacc:var(--pr-cyn);--pacc2:var(--pr-cyn);border-color:color-mix(in srgb,var(--pr-cyn) 34%,var(--cardline));background:linear-gradient(165deg,color-mix(in srgb,var(--pr-cyn) 12%,var(--card)),color-mix(in srgb,var(--pr-cyn) 4%,var(--card)))}
+#viewPractice .pr-sub-key>.pr-lab{color:var(--pr-vioi);background:color-mix(in srgb,var(--pr-vio) 14%,var(--card));border-color:color-mix(in srgb,var(--pr-vio) 34%,var(--cardline))}
+#viewPractice .pr-sub-spd .pr-lab{color:var(--pr-cyni);background:color-mix(in srgb,var(--pr-cyn) 14%,var(--card));border-color:color-mix(in srgb,var(--pr-cyn) 34%,var(--cardline))}
+#viewPractice .pr-sub-key .pr-stepb{border-color:color-mix(in srgb,var(--pr-vio) 34%,var(--cardline));background:linear-gradient(160deg,color-mix(in srgb,var(--pr-vio) 16%,var(--card)),color-mix(in srgb,var(--pr-vio) 7%,var(--card)));color:var(--pr-vioi);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px color-mix(in srgb,var(--pr-vio) 12%,transparent)}
+#viewPractice .pr-sub-key .pr-stepb:active:not(:disabled){background:color-mix(in srgb,var(--pr-vio) 26%,var(--card))}
+#viewPractice .pr-sub-key .pr-stepv{border-color:color-mix(in srgb,var(--pr-vio) 34%,var(--cardline));background:color-mix(in srgb,var(--pr-vio) 8%,var(--card));color:var(--ink)}
+#viewPractice .pr-sub-key .pr-stepv b small,#viewPractice .pr-sub-key .pr-stepv i{color:var(--pr-vioi)}
+#viewPractice .pr-sub-key .pr-stepv.moved{border-color:color-mix(in srgb,var(--pr-vio) 68%,var(--cardline));background:color-mix(in srgb,var(--pr-vio) 22%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--pr-vio) 30%,transparent)}
+#viewPractice .pr-sub-key .pr-stepv.moved b,#viewPractice .pr-sub-key .pr-stepv.moved i{color:var(--pr-vioi)}
+#viewPractice .pr-sub-spd .pr-spdval{border-color:color-mix(in srgb,var(--pr-cyn) 38%,var(--cardline));background:color-mix(in srgb,var(--pr-cyn) 13%,var(--card));color:var(--pr-cyni)}
+#viewPractice .pr-sub-spd .pr-spdval.moved{border-color:color-mix(in srgb,var(--pr-cyn) 68%,var(--cardline));background:color-mix(in srgb,var(--pr-cyn) 24%,var(--card));color:var(--pr-cyni)}
+#viewPractice .pr-sub-spd .pr-speed::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--pr-cyn) 0,var(--pr-cyn) calc(var(--p) * 100%),color-mix(in srgb,var(--ink) 12%,transparent) calc(var(--p) * 100%))}
+#viewPractice .pr-sub-spd .pr-speed::-webkit-slider-thumb{box-shadow:0 1px 7px rgba(0,0,0,.4),0 0 0 3px color-mix(in srgb,var(--pr-cyn) 28%,transparent)}
+#viewPractice .pr-sub-spd .pr-speed::-moz-range-progress{background:var(--pr-cyn)}
+#viewPractice .pr-sub-spd .pr-speed::-moz-range-thumb{box-shadow:0 1px 7px rgba(0,0,0,.4),0 0 0 3px color-mix(in srgb,var(--pr-cyn) 28%,transparent)}
+#viewPractice .pr-sub-spd .pr-presets button{border-color:color-mix(in srgb,var(--pr-cyn) 26%,var(--cardline));background:color-mix(in srgb,var(--pr-cyn) 5%,var(--card));color:var(--sub)}
+#viewPractice .pr-sub-spd .pr-presets button.on{border-color:color-mix(in srgb,var(--pr-cyn) 68%,var(--cardline));background:color-mix(in srgb,var(--pr-cyn) 22%,var(--card));color:var(--pr-cyni);font-weight:800}
+/* 4) Engine 설정 카드 — 뉴트럴 슬레이트로 뒤로 물러나게 */
+#viewPractice .pr-c-eng{--pacc:var(--pr-slt);--pacc2:var(--pr-slt);--pr-accent:color-mix(in srgb,var(--pr-slt) 45%,transparent);background:color-mix(in srgb,var(--pr-slt) 4%,var(--card));border-color:color-mix(in srgb,var(--pr-slt) 22%,var(--cardline));box-shadow:none}
+#viewPractice .pr-c-eng .pr-pill{border-color:color-mix(in srgb,var(--pr-slt) 26%,var(--cardline));background:color-mix(in srgb,var(--pr-slt) 5%,var(--card));box-shadow:none;color:var(--ink)}
+#viewPractice .pr-c-eng .pr-pill b{color:var(--pr-slti)}
+#viewPractice .pr-c-eng .pr-pill.pr-form.on{border-color:color-mix(in srgb,var(--pr-slt) 48%,var(--cardline));background:color-mix(in srgb,var(--pr-slt) 16%,var(--card))}
+#viewPractice .pr-c-eng .pr-pill.pr-form.on b{color:var(--pr-slti)}
+#viewPractice .pr-c-eng .pr-engbtn b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#viewPractice .pr-c-eng .pr-seg{background:color-mix(in srgb,var(--pr-slt) 6%,var(--card));border-color:color-mix(in srgb,var(--pr-slt) 22%,var(--cardline))}
+#viewPractice .pr-c-eng .pr-seg button.on{color:var(--pr-slti)}
+#viewPractice .pr-c-eng .pr-seg.pr-seg2 button.on small{color:var(--pr-slti)}
+@media (max-width:420px){#viewPractice .pr-c-eng .pr-engbtn .pr-pl{display:none}}
 @media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-engbtn .pr-pl{display:none}#viewPractice .pr-form .pr-pl{font-size:9px;letter-spacing:.05em}#viewPractice .pr-seg button{padding:0 10px}}
 
 /* [v5.00 by Pickle] Practice에서 Chart 버튼으로 연 코드차트 화면(#player.prac)의 하단 미니 연습 바(#pracBar) — 이때만 표시한다. 차트 페이지는 바 높이만큼 줄여(#player bottom) 페이지 나눔이 바를 가리지 않는다. */
@@ -1016,7 +1086,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.00 by Pickle] 5번째 탭 Practice 추가 · Charts 탭 오디오 기능 제거 · Audio/Playlists Now Playing 루프(A-B)·키 변환(v4.77 .np-key) 제거 · Practice에서 Chart 버튼으로 연 차트의 하단 미니 연습 바(#pracBar) 추가: 앱 버전 표시 v5.00 갱신 -->
     <!-- [v5.01 by Pickle] Practice 탭 사용자 UI의 'R2 Library' 문구를 'Song Library'로 변경(버튼·라이브러리 시트 제목·불러온 곡 표시): 앱 버전 표시 v5.01 갱신 -->
     <!-- [v5.02 by Pickle] Practice 탭 A-B 루프 카드를 재생 카드 안으로 합치고, Practice의 Song Library 재생을 Audio 탭과 같은 wtc.plays 재생 횟수에 반영: 앱 버전 표시 v5.02 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.02</span></p>
+    <!-- [v5.03 by Pickle] Practice 탭 카드·서브패널 시멘틱 컬러 코딩(음원=블루, 재생=에메랄드+앰버 A-B 루프, Key=바이올렛, Speed=시안, Engine=뉴트럴 슬레이트): 앱 버전 표시 v5.03 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.03</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1096,7 +1167,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <!-- [v5.00 by Pickle] 5번째 메인 탭 Practice — 개인 연습 전용 화면(키 ±12 st·속도 0.50~1.50x·Natural Tone·A-B 루프·High/Standard 엔진). 리더 싱크 없음. 모든 스타일은 #viewPractice / .pr-* 로만 스코프한다. -->
   <section id="viewPractice" class="hidden">
     <div class="pr-wrap">
-      <div class="pr-card">
+      <div class="pr-card pr-c-src">
+        <!-- [v5.03 by Pickle] 시맨틱 컬러 코딩용 클래스만 추가: 음원 카드=pr-c-src(블루), 재생 카드=pr-c-play(에메랄드+앰버 루프), Key/Speed 카드=pr-c-ctl + 내부 pr-sub-key(바이올렛)/pr-sub-spd(시안), Engine 카드=pr-c-eng(뉴트럴 슬레이트). 기능·ID·JS는 그대로 -->
         <!-- [v5.00 by Pickle] 음원: R2 Library(기존 카탈로그 93곡, Audio 탭과 같은 서버) / Open File(기기 파일, 메모리에서만 디코드·업로드 0B) -->
         <div class="pr-srcrow">
           <button id="pracLib" class="pr-srcbtn primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9 6.5 6.5 0 0 0-12.6 1.8A3.8 3.8 0 0 0 6 19h11.5z"/></svg>Song Library</button>
@@ -1111,7 +1183,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         <p class="pr-msg" id="pracMsg" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="pr-card">
+      <div class="pr-card pr-c-play">
         <!-- [v5.00 by Pickle] 재생 카드: 제목·시크바(A-B 루프 구간 하이라이트)·±5s·재생. 차트가 연결된 R2 곡이면 Chord Chart 버튼이 나타나고, 누르면 Practice 오디오를 끊지 않고 차트를 함께 본다. -->
         <!-- [v5.02 by Pickle] 별도로 떨어져 있던 A-B 루프 카드를 없애고 이 재생 카드 안으로 합쳤다 — 재생 줄 아래 헤어라인(.pr-loop) 안에 A–B Loop 라벨·A/B 시간 표시와 Set A / Set B / Clear 캡슐 줄(같은 .pr-lpb 스타일). 동작과 ID(pracA·pracB·pracClr·pracAVal·pracBVal·pracBand)는 이전과 100% 같다. -->
         <div class="pr-head"><b class="pr-title" id="pracTitle">Choose a song</b><span class="pr-meta" id="pracMeta"></span></div>
@@ -1137,10 +1209,10 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         <button id="pracChart" class="pr-chart hidden" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span id="pracChartT">Chord Chart</span></button>
       </div>
 
-      <div class="pr-card">
+      <div class="pr-card pr-c-ctl">
         <!-- [v5.00 by Pickle] Key 스텝퍼(−/+ ±12 st, 가운데 탭 → Original)와 Speed(0.50~1.50x 슬라이더 + 0.75/1.00/1.25 프리셋, 가운데 값 탭 → 1.00x) -->
         <div class="pr-grid">
-          <div>
+          <div class="pr-sub-key">
             <div class="pr-lab">Key</div>
             <div class="pr-step">
               <button id="pracKeyDn" class="pr-stepb" type="button" aria-label="One semitone down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -1148,7 +1220,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
               <button id="pracKeyUp" class="pr-stepb" type="button" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
           </div>
-          <div>
+          <div class="pr-sub-spd">
             <div class="pr-labrow"><span class="pr-lab">Speed</span><button id="pracSpdVal" class="pr-spdval" type="button" aria-label="Speed, tap for 1.00x">1.00x</button></div>
             <input id="pracSpeed" class="pr-speed" type="range" min="0.50" max="1.50" step="0.01" value="1" aria-label="Playback speed">
             <div class="pr-presets" id="pracPresets"><button type="button" data-spd="0.75">0.75x</button><button type="button" data-spd="1">1.00x</button><button type="button" data-spd="1.25">1.25x</button></div>
@@ -1156,7 +1228,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         </div>
       </div>
 
-      <div class="pr-card">
+      <div class="pr-card pr-c-eng">
         <!-- [v5.00 by Pickle] 엔진 설정: 쉬운 이름만 쓴다 — High(Best quality, 기본) / Standard(Balanced), High일 때 Mode: Mobile(Smoother)/Studio(Best quality). Natural Tone은 항상 보이는 토글. 아이폰·모바일 기본은 High·Mobile, 맥·데스크톱 기본은 High·Studio. -->
         <div class="pr-engrow">
           <button id="pracEngBtn" class="pr-pill pr-engbtn" type="button" aria-expanded="false" aria-controls="prEngPanel"><span class="pr-pl">Engine</span><b id="pracEngTxt">High · Studio</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
