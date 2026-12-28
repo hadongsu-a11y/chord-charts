@@ -36,7 +36,7 @@ Phones get the new version the next time they open the app online: a small
 
 Setlists are saved on each phone, separately from the claude.ai version.
 
-Build 2026-12-28 06:45 UTC, app version v5.00 (Practice tab added as the 5th tab: practice-only player with the Rubber Band engine (easy labels High / Standard, Mode Mobile / Studio, Natural Tone), key -/+ 12 st, speed 0.50-1.50x, A-B loop, R2 Library / Open File, and a Chart button that opens the chord chart while practice audio keeps playing under a slim mini practice bar; audio removed from the Charts tab; A-B loop and key transpose removed from Audio/Playlists Now Playing; Rubber Band WASM/worklet lazy-loaded only in Practice; by Pickle), cache version `5.00-3c0ec6d179`. <!-- [v5.00 by Pickle] 캐시 버전 = index.html sha256 앞 10자 -->
+Build 2026-12-28 06:45 UTC, app version v5.00 (Practice tab added as the 5th tab: practice-only player with the Rubber Band engine (easy labels High / Standard, Mode Mobile / Studio, Natural Tone), key -/+ 12 st, speed 0.50-1.50x, A-B loop, R2 Library / Open File, and a Chart button that opens the chord chart while practice audio keeps playing under a slim mini practice bar; audio removed from the Charts tab; A-B loop and key transpose removed from Audio/Playlists Now Playing; Rubber Band WASM/worklet lazy-loaded only in Practice; by Pickle), cache version `5.00-3b01ea6281`. <!-- [v5.00 by Pickle] 캐시 버전 = index.html sha256 앞 10자 -->
 
 <!-- [v3.97 by Claude] 현재 앱 버전 문자열을 v3.97로 갱신 -->
 

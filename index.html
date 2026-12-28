@@ -936,7 +936,7 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-seg.pr-seg2 button b{font:800 13px/1 var(--hfont)}
 #viewPractice .pr-seg.pr-seg2 button small{font:700 10px/1 var(--hfont);color:var(--sub)}
 #viewPractice .pr-seg.pr-seg2 button.on small{color:var(--pacc);opacity:.85}
-@media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-seg button{padding:0 10px}}
+@media (max-width:359px){#viewPractice .pr-card{padding:12px}#viewPractice .pr-play{width:62px;height:62px}#viewPractice .pr-step{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#viewPractice .pr-pill{padding:0 11px;font-size:12.5px}#viewPractice .pr-engbtn .pr-pl{display:none}#viewPractice .pr-form .pr-pl{font-size:9px;letter-spacing:.05em}#viewPractice .pr-seg button{padding:0 10px}}
 
 /* [v5.00 by Pickle] Practice에서 Chart 버튼으로 연 코드차트 화면(#player.prac)의 하단 미니 연습 바(#pracBar) — 이때만 표시한다. 차트 페이지는 바 높이만큼 줄여(#player bottom) 페이지 나눔이 바를 가리지 않는다. */
 body.pracopen #player{bottom:calc(env(safe-area-inset-bottom) + 56px);--safe-b:0px}
@@ -5682,7 +5682,8 @@ function prOpenLib(){
     prLoadRec(r);
   });
   const drawDone = () => { try { draw(); } catch (e) {} };
-  if (!CAT.list.length) { draw(); catLoad(true).then(drawDone, drawDone); } else draw();
+  draw(); /* [v5.00 by Pickle] 저장된 목록을 먼저 보여 주고, 서버 카탈로그를 새로 받아(force) 바뀐 파일명·새 곡까지 반영한다 */
+  catLoad(true).then(drawDone, drawDone);
 }
 
 /* ---------- Chart button (catalog chartId → app chart) ---------- */
