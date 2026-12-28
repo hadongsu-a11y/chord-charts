@@ -903,6 +903,8 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-presets{display:flex;gap:6px;margin-top:4px}
 #viewPractice .pr-presets button{flex:1;min-height:34px;padding:0 4px;border-radius:11px;border:1px solid var(--cardline);background:color-mix(in srgb,var(--ink) 4%,var(--card));color:var(--sub);font:700 12px/1 var(--hfont);font-variant-numeric:tabular-nums;white-space:nowrap}
 #viewPractice .pr-presets button.on{border-color:color-mix(in srgb,var(--pacc) 45%,var(--cardline));background:color-mix(in srgb,var(--pacc) 12%,var(--card));color:var(--pacc)}
+/* [v5.02 by Pickle] A-B 루프를 재생 카드 안으로 합침 — 재생 줄 아래 헤어라인(.pr-engpanel과 같은 결)으로 구분하고 A–B Loop 라벨·시간·캡슐 버튼 줄을 그대로 둔다 */
+#viewPractice .pr-loop{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 #viewPractice .pr-loopinfo{display:inline-flex;gap:10px;font:700 11.5px/1 var(--hfont);color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
 #viewPractice .pr-loopinfo b{color:var(--ink);font-weight:800}
 #viewPractice .pr-looprow{display:flex;gap:8px;margin-top:8px}
@@ -1013,7 +1015,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v4.76 by Pickle] Audio 탭 즐겨찾기 추가 — Audio 목록 곡 제목(.t) 끝 별표(.favbtn, data-afav)로 state.afavs(localStorage wtc.v1에만 저장, Link with leader 동기화 대상 아님)에 녹음 id를 저장한다. 검색·필터 결과에 즐겨찾기가 1곡 이상이면 맨 위 ★ Favorites 섹션과 All tracks 섹션으로 나눠 알파벳 순 표시(Charts의 .sec-hd와 동일), 0곡이면 라벨 없이 기존 목록 그대로: 앱 버전 표시 v4.76 갱신 -->
     <!-- [v5.00 by Pickle] 5번째 탭 Practice 추가 · Charts 탭 오디오 기능 제거 · Audio/Playlists Now Playing 루프(A-B)·키 변환(v4.77 .np-key) 제거 · Practice에서 Chart 버튼으로 연 차트의 하단 미니 연습 바(#pracBar) 추가: 앱 버전 표시 v5.00 갱신 -->
     <!-- [v5.01 by Pickle] Practice 탭 사용자 UI의 'R2 Library' 문구를 'Song Library'로 변경(버튼·라이브러리 시트 제목·불러온 곡 표시): 앱 버전 표시 v5.01 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.01</span></p>
+    <!-- [v5.02 by Pickle] Practice 탭 A-B 루프 카드를 재생 카드 안으로 합치고, Practice의 Song Library 재생을 Audio 탭과 같은 wtc.plays 재생 횟수에 반영: 앱 버전 표시 v5.02 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.02</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1110,6 +1113,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
 
       <div class="pr-card">
         <!-- [v5.00 by Pickle] 재생 카드: 제목·시크바(A-B 루프 구간 하이라이트)·±5s·재생. 차트가 연결된 R2 곡이면 Chord Chart 버튼이 나타나고, 누르면 Practice 오디오를 끊지 않고 차트를 함께 본다. -->
+        <!-- [v5.02 by Pickle] 별도로 떨어져 있던 A-B 루프 카드를 없애고 이 재생 카드 안으로 합쳤다 — 재생 줄 아래 헤어라인(.pr-loop) 안에 A–B Loop 라벨·A/B 시간 표시와 Set A / Set B / Clear 캡슐 줄(같은 .pr-lpb 스타일). 동작과 ID(pracA·pracB·pracClr·pracAVal·pracBVal·pracBand)는 이전과 100% 같다. -->
         <div class="pr-head"><b class="pr-title" id="pracTitle">Choose a song</b><span class="pr-meta" id="pracMeta"></span></div>
         <div class="pr-seek">
           <div class="pr-seektrack"><div class="pr-seekband" id="pracBand"></div><div class="pr-seekfill" id="pracSeekFill"></div></div>
@@ -1120,6 +1124,15 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
           <button id="pracBk" class="pr-rnd" type="button" aria-label="Back 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.2 10.5A10 10 0 1 1 6 16.5"/><path d="M8.6 4.8l-.4 5.9 5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
           <button id="pracPlay" class="pr-play" type="button" aria-label="Play" disabled><svg class="pr-ipl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="pr-ipa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
           <button id="pracFw" class="pr-rnd" type="button" aria-label="Forward 5 seconds"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23.8 10.5A10 10 0 1 0 26 16.5"/><path d="M23.4 4.8l.4 5.9-5.9.3"/><text x="16" y="20.3" text-anchor="middle">5</text></svg></button>
+        </div>
+        <!-- [v5.02 by Pickle] A-B 루프 통합 줄: Set A → Set B(최소 0.2초 뒤) → Clear. 루프 중에는 B 버튼과 시크바 구간이 강조된다. -->
+        <div class="pr-loop">
+          <div class="pr-labrow"><span class="pr-lab">A–B Loop</span><span class="pr-loopinfo"><span>A <b id="pracAVal">–</b></span><span>B <b id="pracBVal">–</b></span></span></div>
+          <div class="pr-looprow">
+            <button id="pracA" class="pr-lpb" type="button">Set A</button>
+            <button id="pracB" class="pr-lpb" type="button">Set B</button>
+            <button id="pracClr" class="pr-lpb clr" type="button" disabled>Clear</button>
+          </div>
         </div>
         <button id="pracChart" class="pr-chart hidden" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span id="pracChartT">Chord Chart</span></button>
       </div>
@@ -1140,16 +1153,6 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
             <input id="pracSpeed" class="pr-speed" type="range" min="0.50" max="1.50" step="0.01" value="1" aria-label="Playback speed">
             <div class="pr-presets" id="pracPresets"><button type="button" data-spd="0.75">0.75x</button><button type="button" data-spd="1">1.00x</button><button type="button" data-spd="1.25">1.25x</button></div>
           </div>
-        </div>
-      </div>
-
-      <div class="pr-card">
-        <!-- [v5.00 by Pickle] A-B 루프: Set A → Set B(최소 0.2초 뒤) → Clear. 루프 중에는 B 버튼과 시크바 구간이 강조된다. -->
-        <div class="pr-labrow"><span class="pr-lab">A–B Loop</span><span class="pr-loopinfo"><span>A <b id="pracAVal">–</b></span><span>B <b id="pracBVal">–</b></span></span></div>
-        <div class="pr-looprow">
-          <button id="pracA" class="pr-lpb" type="button">Set A</button>
-          <button id="pracB" class="pr-lpb" type="button">Set B</button>
-          <button id="pracClr" class="pr-lpb clr" type="button" disabled>Clear</button>
         </div>
       </div>
 
@@ -1586,7 +1589,7 @@ function playLabel(n){ return `${n} ${n === 1 ? 'play' : 'plays'}`; }
    - 7분보다 짧은 곡은 7:00에 닿을 수 없으므로 피클의 규칙 그대로 끝까지 재생 완료(ended) 때 +1.
    - 재생기별(ae: Audio·Playlists 탭, ce: 코드 차트 플레이어·키 변경 엔진) 세션 표시 PLAYSES[src] = {id, done}로 같은 재생에서 두 번 세지 않는다.
      7:00에서 이미 센 곡은 ended 때 다시 세지 않고, 곡이 바뀌거나 처음(5초 이내)부터 다시 재생하면 새 재생으로 본다. */
-const PLAY_AT = 420, PLAYSES = { ae: {}, ce: {} };
+const PLAY_AT = 420, PLAYSES = { ae: {}, ce: {}, pr: {} }; /* [v5.02 by Pickle] pr: Practice 탭(Rubber Band 엔진) 재생 세션 — Audio와 같은 wtc.plays 키·같은 PLAY_AT(420초)·같은 playMark/playEnd 규칙으로 센다 */
 function playMark(src, id, sec){
   if (!id || !isFinite(sec)) return;
   const S = PLAYSES[src];
@@ -3302,6 +3305,7 @@ async function catLoad(force){
   })();
   await CAT.busy; CAT.busy = null;
   recRender(); if (homeTab === 'lists') { if (plOpen) renderPl(); else renderPls(); } heroStats();
+  try { prRenderChart(); } catch (e) {} /* [v5.02 by Pickle] 카탈로그가 새로 들어오면 Practice 재생 카드의 Chord Chart 버튼 표시를 다시 계산한다 */
   /* [v5.00 by Pickle] 차트 오디오 줄이 없어져 audSync() 호출 제거 */
 }
 // what the Audio tab lists: the server's list, or (when it can't be read) the songs kept offline
@@ -5416,8 +5420,12 @@ function prMakeNode(){
       } else if (d.type === 'position') {
         if (ad !== PR.active) return;
         if (typeof d.seconds === 'number' && isFinite(d.seconds)) { PR.posBase = d.seconds; PR.posAt = performance.now(); }
+        /* [v5.02 by Pickle] Practice 재생 횟수 통합 — Audio 탭의 timeupdate와 똑같이 playMark('pr', 곡id, 재생 위치(초))를 부른다. 조건·함수·저장 키(wtc.plays의 catalog recording id)가 Audio와 100% 같다: 7:00(420초)에 닿으면 1회, 7분보다 짧은 곡은 ended에서 1회. Song Library(R2) 곡만 세고 Open File(rec 없음)은 제외. 재생 중일 때만 부른다(일시정지 페이드 뒤·ended 뒤에 늦게 오는 position 메시지로 잘못 세지 않게). Practice 화면에는 숫자를 표시하지 않는다. */
+        if (PR.playing && PR.audio && PR.audio.kind === 'r2' && PR.audio.rec && PR.audio.rec.id) playMark('pr', PR.audio.rec.id, d.seconds);
       } else if (d.type === 'ended') {
         if (ad !== PR.active) return;
+        /* [v5.02 by Pickle] Audio 탭의 ended와 똑같이 playEnd('pr', 곡id) — 7:00에 이미 셌으면 다시 세지 않는다. Song Library(R2) 곡만. */
+        if (PR.audio && PR.audio.kind === 'r2' && PR.audio.rec && PR.audio.rec.id) playEnd('pr', PR.audio.rec.id);
         PR.playing = false; PR.posAt = 0; PR.posBase = PR.audio ? PR.audio.dur : 0;
         prRenderPlay(); prRenderBar();
       }
@@ -5690,8 +5698,9 @@ function prOpenLib(){
 /* ---------- Chart button (catalog chartId → app chart) ---------- */
 function prChartSong(){
   const a = PR.audio;
-  if (!a || a.kind !== 'r2' || !a.rec || !a.rec.chartId) return null;
-  return byId[a.rec.chartId] || null;
+  if (!a || a.kind !== 'r2' || !a.rec) return null;
+  /* [v5.02 by Pickle] 예전에는 a.rec.chartId만 봐서 catalog.json에 chartId가 있는 17곡에서만 Chord Chart 버튼이 보이고, 제목으로 차트에 연결된 53곡(예: How Great Thou Art - Kate, At The Cross, All To Us, Cornerstone, What A Beautiful Name…)에서는 숨겨졌다. Audio 탭 Now Playing의 Chord chart 알약과 똑같이 chartOf(a.rec)(chartId 우선, 없으면 audio.json titles와 제목 매칭)로 찾아 70곡 모두에서 버튼이 보이게 한다. */
+  return chartOf(a.rec) || (a.rec.chartId && byId[a.rec.chartId]) || null;
 }
 function prRenderChart(){
   const b = $('pracChart'), s = prChartSong();
