@@ -898,8 +898,13 @@ html.npon,html.npon body{background:#1a1240;background:color-mix(in srgb,var(--n
 #viewPractice .pr-stepv b{font:800 20px/1 var(--hfont);font-variant-numeric:tabular-nums;white-space:nowrap}
 #viewPractice .pr-stepv b small{font:700 10px/1 var(--hfont);color:var(--sub);margin-left:2px}
 #viewPractice .pr-stepv i{font:700 10px/1.15 var(--hfont);font-style:normal;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#viewPractice .pr-stepv.moved{background:color-mix(in srgb,var(--pacc2) 11%,var(--card));border-color:color-mix(in srgb,var(--pacc2) 45%,var(--cardline))}
-#viewPractice .pr-stepv.moved b,#viewPractice .pr-stepv.moved i{color:var(--pacc2)}
+/* [v5.08 by Pickle] Practice KEY 박스 아래 'Changed key' 별도 줄 — 키를 바꿨을 때(semi≠0)만 보인다(#pracKeyOut). 원키 박스(.pr-stepv)는 늘 오디오 원키를 그대로 보여 주고, 바뀐 키와 세미톤(+2 st / −1 st)만 이 줄에 따로 표시한다. 색은 기존 '바뀜' 강조와 같은 --pacc2 토큰만 은은하게 쓴다. v5.06의 .pr-stepv.moved(중앙 박스 강조)는 이 별도 줄로 옮겨 제거. */
+#viewPractice .pr-keyout{display:flex;align-items:center;gap:6px;min-height:34px;margin-top:6px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--pacc2) 42%,var(--cardline));background:color-mix(in srgb,var(--pacc2) 10%,var(--card));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#viewPractice .pr-keyout .pr-ko-l{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:800 10px/1 var(--hfont);letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
+#viewPractice .pr-keyout b{flex:none;margin-left:auto;font:800 17px/1 var(--hfont);color:var(--pacc2)}
+#viewPractice .pr-keyout .pr-ko-off{flex:none;font:800 12px/1 var(--hfont);color:var(--pacc2)}
+#viewPractice .pr-keyout .pr-ko-off:empty{display:none}
+@media (max-width:359px){#viewPractice .pr-keyout{padding:0 10px}#viewPractice .pr-keyout .pr-ko-l{letter-spacing:.06em}}
 #viewPractice .pr-spdval{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pacc) 22%,var(--cardline));background:color-mix(in srgb,var(--pacc) 6%,var(--card));color:var(--ink);font:800 13px/1 var(--hfont);font-variant-numeric:tabular-nums}
 #viewPractice .pr-spdval.moved{color:var(--pacc2);border-color:color-mix(in srgb,var(--pacc2) 45%,var(--cardline));background:color-mix(in srgb,var(--pacc2) 11%,var(--card))}
 #viewPractice .pr-speed{--p:.5;-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;margin:0;background:transparent}
@@ -1088,7 +1093,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.05 by Pickle] Song Library 시트 헤더에 Reset·Done 버튼 추가(세션 스냅샷으로 되돌리기 / 시트 닫고 Practice로 돌아가기) + 10곡이 꽉 찼을 때 화면에 계속 남던 'Max 10 songs. Remove one to add more.' 문구 제거(Add를 실제로 눌렀을 때만 잠깐 뜨는 토스트): 앱 버전 표시 v5.05 갱신 -->
     <!-- [v5.06 by Pickle] Practice KEY 박스: 오디오 자체의 키 감지(0 KB 추가 다운로드, 코드차트 키 미참조) + +/− 방향별 샵(#)/플랫(b) 이명동음 변조 키 표시 + 가운데 탭 → 원키 선택 시트(수동 보정·Re-detect·Reset to 0 st·Return to Original Key): 앱 버전 표시 v5.06 갱신 -->
     <!-- [v5.07 by Pickle] Chord Chart 키 시트의 −/+ 세미톤 스텝퍼(.kstep)를 12키 직접 선택 그리드(#sheetHost .k12, 6×2)로 교체 — 선택 키 흰색 알약·보라 글씨 강조, 차트 키 'chart'·원곡 키 'orig' 캡션, 누르면 조옮김·저장 후 시트 닫힘, Reset 버튼 유지: 앱 버전 표시 v5.07 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.07</span></p>
+    <!-- [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.08 갱신 -->
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.08</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1219,7 +1225,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
 
       <div class="pr-card">
         <!-- [v5.00 by Pickle] Key 스텝퍼(−/+ ±12 st, 가운데 탭 → Original)와 Speed(0.50~1.50x 슬라이더 + 0.75/1.00/1.25 프리셋, 가운데 값 탭 → 1.00x) -->
-        <!-- [v5.06 by Pickle] KEY 박스 가운데(#pracKeyVal): 오디오 키 감지가 되면 큰 글씨가 현재 울리는 키(A 등), 부제가 '+2 st · from G' / '≈ Detected · 87%' / 'Manual'. 가운데를 탭하면 원키 선택 시트가 열리고(기존의 0 st 즉시 복귀 대신), 시트 맨 위 'Return to Original Key (0 st)' 버튼으로 한 번에 0 st로 돌아간다. 감지 전(오디오 없음)에는 기존처럼 '0 st / Original'. unit(#pracKeyUnit)은 감지 전 'st' 표시용이고 키 글씨일 때는 비운다. -->
+        <!-- [v5.06 by Pickle] KEY 박스 가운데(#pracKeyVal): 오디오 키 감지가 되면 큰 글씨가 현재 울리는 키(A 등), 부제가 '+2 st · from G' / '≈ Detected · 87%' / 'Manual'. 가운데를 탭하면 원키 선택 시트가 열리고(기존의 0 st 즉시 복귀 대신), 시트 맨 위 'Return to Original Key (0 st)' 버튼으로 한 번에 0 st로 돌아간다. 감지 전(오디오 없음)에는 기존처럼 '0 st / Original'. unit(#pracKeyUnit)은 감지 전 'st' 표시용이고 키 글씨일 때는 비운다. [v5.08 by Pickle] 큰 글씨=항상 오디오 원키(키를 바꿔도 그대로), 부제='Original · ≈ 87%' / 'Original · Manual'; 바뀐 키는 아래 #pracKeyOut 별도 줄로 옮김 -->
         <div class="pr-grid">
           <div>
             <div class="pr-lab">Key</div>
@@ -1228,6 +1234,8 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
               <button id="pracKeyVal" class="pr-stepv" type="button" aria-label="Original key"><b><span id="pracKeyNum">0</span><small id="pracKeyUnit">st</small></b><i id="pracKeySub">Original</i></button>
               <button id="pracKeyUp" class="pr-stepb" type="button" aria-label="One semitone up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
+            <!-- [v5.08 by Pickle] 변경된 키 별도 줄: 원키 박스(.pr-stepv)는 그대로 두고, semi≠0일 때만 이 줄이 나타나 바뀐 키와 세미톤을 따로 보여 준다(0 st면 숨김). -->
+            <div class="pr-keyout hidden" id="pracKeyOut" role="status" aria-live="polite"><span class="pr-ko-l">Changed key</span><b id="pracKeyOutVal"></b><span class="pr-ko-off" id="pracKeyOutOff"></span></div>
           </div>
           <div>
             <div class="pr-labrow"><span class="pr-lab">Speed</span><button id="pracSpdVal" class="pr-spdval" type="button" aria-label="Speed, tap for 1.00x">1.00x</button></div>
@@ -5511,9 +5519,9 @@ function prQueueRender(){
   const ul = $('pracQueue'); if (!ul) return;
   ul.innerHTML = q.map((id, i) => {
     const r = recFind(id), s = prSongSet(id), parts = [];
-    /* [v5.06 by Pickle] 원키가 알려져 있으면(수동 보정 또는 이번 세션 감지) '+2 st' 대신 실제 울리는 키를 'A (+2)'처럼 보여 준다(원키 그대로면 'G'). 모르면 기존 '+2 st'. */
+    /* [v5.06 by Pickle] 원키가 알려져 있으면(수동 보정 또는 이번 세션 감지) '+2 st' 대신 실제 울리는 키를 'A (+2)'처럼 보여 준다(원키 그대로면 'G'). 모르면 기존 '+2 st'. [v5.08 by Pickle] 원키는 그대로 두고 바뀐 키를 따로 — 'G → A (+2)' (원키 그대로면 'G'). */
     const bk = s.baseKey || PR.keyCache[id] || null;
-    if (bk) { const nm = prKeyLabel(bk.pc, bk.mode, s.key); parts.push(s.key ? nm + ' (' + (s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ')' : nm); }
+    if (bk) { const on = prKeyLabel(bk.pc, bk.mode, 0); parts.push(s.key ? on + ' → ' + prKeyLabel(bk.pc, bk.mode, s.key) + ' (' + (s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ')' : on); }
     else if (s.key) parts.push((s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ' st');
     if (Math.abs(s.speed - 1) > 0.005) parts.push(s.speed.toFixed(2) + 'x');
     const title = r ? r.title : id, on = id === PR.selected;
@@ -6011,6 +6019,7 @@ function prKeySheetBody(){ // [v5.06 by Pickle] 원키 선택 시트 내용 — 
   let h = `<p class="prk-st" id="prkSt">${esc(det)}</p>`;
   if (dt) h += `<p class="prk-note">1st–2nd gap ${Number(dt.gap || 0).toFixed(2)} · tuning ${dt.tuning >= 0 ? '+' : '\u2212'}${Math.abs(Math.round((dt.tuning || 0) * 100))} cent</p>`;
   if (bk) h += `<p class="prk-note">Original key in use: <b>${esc(prKeyFullName(bk.pc, bk.mode, 0))}</b> (${bk.manual ? 'manual' : 'detected'})</p>`;
+  if (bk && v !== 0) h += `<p class="prk-note">Changed key in use: <b>${esc(prKeyFullName(bk.pc, bk.mode, v))}</b> (${v > 0 ? '+' : '\u2212'}${Math.abs(v)} st)</p>`; /* [v5.08 by Pickle] 바뀐 키도 원키와 따로 표시 */
   h += '<p class="prk-note">The key comes from the audio itself, not from the chart. Tap the key you hear to correct it for this song.</p>';
   if (v !== 0) h += '<button type="button" class="prk-ret" id="prkReturn">Return to Original Key (0 st)</button>';
   h += '<div class="prk-sec"><div class="prk-lab">Major</div><div class="prk-grid">';
@@ -6302,29 +6311,39 @@ function prRenderTransport(force){
   if (force || durEl.textContent !== td) durEl.textContent = td;
 }
 function prRenderKey(){
+  /* [v5.08 by Pickle] KEY 박스 가운데(#pracKeyVal)는 늘 '오디오 원키'를 그대로 보여 준다 — 키를 바꿔도 큰 글씨·부제는 바뀌지 않는다(부제: 'Original · ≈ 87%' / 'Original · Manual', 감지 전에는 '0 st / Original'). 바뀐 키(semi≠0)는 박스 아래 별도 줄(#pracKeyOut)에 'Changed key' + 바뀐 키(+면 샵, −면 플랫) + '+2 st / −1 st'로 따로 표시하고, 0 st면 그 줄을 숨긴다. v5.06의 중앙 박스 moved 강조는 이 별도 줄로 옮겼다. */
   const v = PR.semis, num = $('pracKeyNum'), unit = $('pracKeyUnit'), sub = $('pracKeySub'), box = $('pracKeyVal');
   const bk = PR.baseKey;
   const showBase = !!bk && (!!PR.audio || !!bk.manual); // [v5.06 by Pickle] 오디오가 없으면(재생 전) 기존처럼 0 st / Original — 수동 보정 원키는 로드 전에도 표시
   if (showBase) {
-    /* [v5.06 by Pickle] 큰 글씨 = 지금 울리는 키(+면 샵, −면 플랫, 0이면 원키), 부제 = '+2 st · from G' / '≈ Detected · 87%' / 'Original · Manual' */
-    const name = prKeyLabel(bk.pc, bk.mode, v);
-    num.textContent = name;
+    const baseName = prKeyLabel(bk.pc, bk.mode, 0);
+    num.textContent = baseName;
     if (unit) unit.textContent = '';
-    if (v === 0) {
-      sub.textContent = bk.manual ? 'Original · Manual' : '≈ Detected' + (typeof bk.conf === 'number' ? ' · ' + bk.conf + '%' : '');
-    } else {
-      const baseName = prKeyLabel(bk.pc, bk.mode, 0);
-      const st = (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' st';
-      sub.textContent = st + ' · from ' + baseName + (!bk.manual && typeof bk.conf === 'number' ? ' · ' + bk.conf + '%' : '');
-    }
-    box.setAttribute('aria-label', name + (v === 0 ? ', original key' : ', ' + semisLabel(v) + ' from ' + prKeyLabel(bk.pc, bk.mode, 0)) + '. Tap to change the original key.');
+    sub.textContent = bk.manual ? 'Original · Manual' : 'Original · \u2248 ' + (typeof bk.conf === 'number' ? bk.conf + '%' : 'Detected');
+    box.setAttribute('aria-label', baseName + ', original audio key. Tap to change the original key.');
   } else {
-    num.textContent = (v > 0 ? '+' : '') + v;
+    num.textContent = '0';
     if (unit) unit.textContent = 'st';
-    sub.textContent = v === 0 ? (PR.detecting ? 'Detecting\u2026' : 'Original') : semisLabel(v);
-    box.setAttribute('aria-label', v === 0 ? 'Original key' : semisLabel(v) + '. Tap to change the original key.');
+    sub.textContent = PR.detecting ? 'Detecting\u2026' : 'Original';
+    box.setAttribute('aria-label', 'Original key. Tap to change the original key.');
   }
-  box.classList.toggle('moved', v !== 0);
+  box.classList.remove('moved'); // [v5.08 by Pickle] 원키 박스는 늘 원키이므로 moved 강조 없음
+  const out = $('pracKeyOut'), outVal = $('pracKeyOutVal'), outOff = $('pracKeyOutOff');
+  if (out) {
+    const moved = v !== 0;
+    out.classList.toggle('hidden', !moved);
+    if (moved) {
+      const off = (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' st';
+      const changedName = showBase ? prKeyLabel(bk.pc, bk.mode, v) : '';
+      if (outVal) outVal.textContent = changedName || off;
+      if (outOff) outOff.textContent = changedName ? off : '';
+      out.setAttribute('aria-label', changedName ? 'Changed key ' + changedName + ', ' + semisLabel(v) + ' from ' + prKeyLabel(bk.pc, bk.mode, 0) : 'Changed key, ' + semisLabel(v));
+    } else {
+      if (outVal) outVal.textContent = '';
+      if (outOff) outOff.textContent = '';
+      out.removeAttribute('aria-label');
+    }
+  }
   $('pracKeyDn').disabled = v <= -12; $('pracKeyUp').disabled = v >= 12;
 }
 function prRenderSpeed(){
@@ -6370,11 +6389,11 @@ function prRenderBar(){
   const a = PR.audio;
   $('prbT').textContent = a ? a.name : 'Practice';
   const t = a ? prPos() : 0, d = a ? a.dur : 0;
-  /* [v5.06 by Pickle] 미니 연습 바에도 현재 키를 보여 준다 — 예: '· A (+2)' (원키 그대로면 '· G'), 원키를 모르면 기존 '· +2 st' */
+  /* [v5.06 by Pickle] 미니 연습 바에도 현재 키를 보여 준다 — 예: '· A (+2)' (원키 그대로면 '· G'), 원키를 모르면 기존 '· +2 st'. [v5.08 by Pickle] 원키는 그대로 두고 바뀐 키를 따로 — '· G → A (+2)'. */
   let st = '';
   if (PR.baseKey && (PR.audio || PR.baseKey.manual)) {
-    const kn = prKeyLabel(PR.baseKey.pc, PR.baseKey.mode, PR.semis);
-    st = ' · ' + kn + (PR.semis ? ' (' + (PR.semis > 0 ? '+' : '\u2212') + Math.abs(PR.semis) + ')' : '');
+    const on = prKeyLabel(PR.baseKey.pc, PR.baseKey.mode, 0);
+    st = ' · ' + on + (PR.semis ? ' → ' + prKeyLabel(PR.baseKey.pc, PR.baseKey.mode, PR.semis) + ' (' + (PR.semis > 0 ? '+' : '\u2212') + Math.abs(PR.semis) + ')' : '');
   } else if (PR.semis) st = ' · ' + (PR.semis > 0 ? '+' : '\u2212') + Math.abs(PR.semis) + ' st';
   const sp = Math.abs(PR.speed - 1) > 0.005 ? ' · ' + PR.speed.toFixed(2) + 'x' : '';
   const lp = prLoopOn() ? ' · Loop' : '';
