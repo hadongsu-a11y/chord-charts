@@ -1,8 +1,9 @@
 /* Kutaisi Church Chord Charts: offline copy. Written by build.py; do not edit by hand. */
-const APP_VERSION = '4.77'; // [v4.77 by Pickle] Audio 메뉴 Now Playing 키 변환 스텝퍼 추가 — 코드차트의 −/+ 세미톤 스텝퍼(v4.74~v4.75)와 같은 동작, 기존 스테레오 WSOLA pitch-worklet.js 엔진 그대로, state.asemis/state.akeys 그대로 활용
-const VERSION = '4.77-a9da542eec'; // [v4.77 by Pickle] index.html sha256 앞 10자
+const APP_VERSION = '5.00'; // [v5.00 by Pickle] Practice 탭(5번째, High/Standard 엔진·키·속도·A-B 루프·Chord Chart 동시 재생) 추가 · Charts 오디오 제거 · Audio/Playlists 루프·키 변환 제거
+const VERSION = '5.00-3c0ec6d179'; // [v5.00 by Pickle] index.html sha256 앞 10자
 const CACHE = 'chord-charts-' + VERSION;
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './pitch-worklet.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/how-great-thou-art.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json', './nota/worthy-is-the-lamb.json'];
+/* [v5.00 by Pickle] pitch-worklet.js를 ASSETS에서 제거(앱이 더 이상 WSOLA를 쓰지 않음). Practice의 rubberband.wasm·rubberband-processor.js는 이 탭에서 곡을 불러올 때만 지연 로드하므로 여기에 넣지 않는다 */
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './nota/holy-holy-holy.json', './nota/how-great-thou-art.json', './nota/i-love-you-lord.json', './nota/jesus-loves-me.json', './nota/worthy-is-the-lamb.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
