@@ -5467,7 +5467,7 @@ function prBuild(autoplay){
   if (!PR.audio) return Promise.resolve();
   const seq = ++PR.seq, audio = PR.audio;
   const wasPlaying = autoplay === undefined ? PR.playing : !!autoplay;
-  const pos = prClampPos(PR.pos());
+  const pos = prClampPos(prPos());
   const old = PR.active;
   PR.playing = false; PR.building = true; PR.posAt = 0;
   if (old) old.disconnect();
@@ -5495,15 +5495,15 @@ function prStartPlay(){
   if (!PR.audio) return;
   if (!PR.active) { prBuild(true); return; }
   pracPauseAudio();
-  if (!(PR.loopA != null && PR.loopB != null) && PR.pos() >= PR.audio.dur - 0.08) { PR.posBase = 0; PR.active.seek(0); }
-  else PR.posBase = prClampPos(PR.pos());
+  if (!(PR.loopA != null && PR.loopB != null) && prPos() >= PR.audio.dur - 0.08) { PR.posBase = 0; PR.active.seek(0); }
+  else PR.posBase = prClampPos(prPos());
   PR.posAt = performance.now();
   PR.active.play(); PR.playing = true;
   prRenderPlay(); prRenderBar();
 }
 function prPausePlayback(){
   if (!PR.playing) return;
-  const p = PR.pos();
+  const p = prPos();
   if (PR.active) PR.active.pause();
   PR.playing = false; PR.posBase = p; PR.posAt = 0;
   prRenderPlay(); prRenderBar();
@@ -5523,7 +5523,7 @@ function prDoSeek(p){
 function prSkip(d){
   if (!PR.audio) return;
   if (PR.playing && PR.active) prDoSeek(prPos() + d);
-  else { PR.posBase = prClampPos(PR.pos() + d); if (PR.active) PR.active.seek(PR.posBase); prRenderTransport(true); prRenderBar(); }
+  else { PR.posBase = prClampPos(prPos() + d); if (PR.active) PR.active.seek(PR.posBase); prRenderTransport(true); prRenderBar(); }
 }
 
 /* ---------- key / speed / loop ---------- */
@@ -5534,7 +5534,7 @@ function prSetSemis(v){
   prRenderKey(); prRenderBar();
 }
 function prSetSpeed(v){
-  const p = PR.pos();
+  const p = prPos();
   v = Math.round(Math.max(0.5, Math.min(1.5, v)) * 100) / 100;
   PR.speed = v; PR.posBase = p; PR.posAt = PR.playing ? performance.now() : 0;
   if (PR.active) PR.active.tempo(v);
@@ -5545,7 +5545,7 @@ function prApplyLoop(restart){
   if (PR.active) PR.active.loop(PR.loopA, prLoopOn() ? PR.loopB : null);
   if (prLoopOn() && PR.audio) {
     if (restart) { PR.posBase = PR.loopA; PR.posAt = performance.now(); if (PR.active) PR.active.seek(PR.loopA); }
-    else { const p = PR.pos(), cp = prClampPos(p); if (Math.abs(cp - p) > 0.01) { PR.posBase = cp; PR.posAt = PR.playing ? performance.now() : 0; if (PR.active) PR.active.seek(cp); } }
+    else { const p = prPos(), cp = prClampPos(p); if (Math.abs(cp - p) > 0.01) { PR.posBase = cp; PR.posAt = PR.playing ? performance.now() : 0; if (PR.active) PR.active.seek(cp); } }
   }
   prRenderLoop(); prRenderTransport(true);
 }
