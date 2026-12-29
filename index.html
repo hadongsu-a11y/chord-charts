@@ -1046,6 +1046,97 @@ body.pracopen #player{bottom:calc(env(safe-area-inset-bottom) + 56px);--safe-b:0
 #pracBar .prb-go{gap:2px;padding:0 12px 0 8px;color:var(--hero2);border-color:color-mix(in srgb,var(--hero2) 30%,var(--cardline))}
 @supports (color:light-dark(#000,#fff)){#pracBar .prb-go{color:light-dark(var(--hero2),#c9b5ff);border-color:light-dark(color-mix(in srgb,var(--hero2) 30%,var(--cardline)),rgba(201,181,255,.34))}}
 #pracBar .prb-go svg{width:16px;height:16px;stroke-width:2.6}
+/* [v5.22] Practice 탭 새 디자인: 진한 플레이어 카드(주인공) + 흰 카드(루프·Key·Speed·Engine), 큰 글씨와 큰 버튼, 테두리 없이 그림자로 구분 */
+#viewPractice{--sub:color-mix(in srgb,var(--ink) 66%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,var(--card));--acc:var(--pacc)}
+#viewPractice .pr-card{border:0;border-radius:24px;padding:18px 16px;box-shadow:0 1px 2px rgba(20,20,50,.08),0 10px 28px rgba(20,20,50,.10)}
+#viewPractice .pr-card + .pr-card{margin-top:14px}
+#viewPractice .pr-lab{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink)}
+#viewPractice .pr-lab::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(var(--hero1),var(--hero2))}
+/* source */
+#viewPractice .pr-c-src{padding:10px}
+#viewPractice .pr-srcrow{gap:6px;padding:5px;border-radius:18px;background:var(--soft)}
+#viewPractice .pr-srcbtn{min-height:50px;border:0;background:transparent;box-shadow:none;font-size:16px;border-radius:14px}
+#viewPractice .pr-srcbtn.primary{background:var(--card);color:var(--acc);box-shadow:0 2px 8px rgba(20,20,50,.14)}
+#viewPractice .pr-now{margin:10px 8px 2px}
+#viewPractice .pr-now b{font-size:16px}
+#viewPractice .pr-now span{font-size:14px}
+/* queue */
+#viewPractice .pr-qrow{border:0;background:var(--soft);min-height:56px}
+#viewPractice .pr-qrow.on{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+#viewPractice .pr-qt b{font-size:17px}
+#viewPractice .pr-qt small,#viewPractice .pr-qcount{font-size:14px}
+/* player: the hero */
+#viewPractice .pr-c-play{--sub:rgba(255,255,255,.82);--ink:#fff;color:#fff;background:linear-gradient(160deg,#1f2f6e,#43278a 62%,#6a2f7e);padding:22px 16px 18px}
+#viewPractice .pr-c-play .pr-head{flex-direction:column;align-items:center;gap:6px;text-align:center;margin-bottom:4px}
+#viewPractice .pr-c-play .pr-title{flex:none;max-width:100%;font-size:23px;color:#fff}
+#viewPractice .pr-c-play .pr-meta{font-size:14.5px;color:var(--sub)}
+#viewPractice .pr-c-play .pr-seek{margin-top:22px}
+#viewPractice .pr-c-play .pr-seektrack{height:9px;border-radius:5px;background:rgba(255,255,255,.24)}
+#viewPractice .pr-c-play .pr-seekfill{background:#ffb385}
+#viewPractice .pr-c-play .pr-seekn::-webkit-slider-thumb{width:24px;height:24px;margin-top:3px}
+#viewPractice .pr-c-play .pr-times{font-size:16px;color:#fff;margin-bottom:14px}
+#viewPractice .pr-c-play .pr-times span:first-child{color:#fff}
+#viewPractice .pr-c-play .pr-trans{column-gap:10px}
+#viewPractice .pr-c-play .pr-rnd{border:0;background:rgba(255,255,255,.16);color:#fff;width:52px;height:52px}
+#viewPractice .pr-c-play .pr-rnd:disabled{opacity:.5}
+#viewPractice .pr-c-play .pr-play{width:78px;height:78px;background:#fff;color:#33267d;box-shadow:0 8px 24px rgba(0,0,0,.32)}
+#viewPractice .pr-c-play .pr-play svg{width:34px;height:34px}
+#viewPractice .pr-c-play .pr-play:disabled{opacity:.7}
+#viewPractice .pr-c-play .pr-chart{border:0;margin-top:18px;min-height:52px;font-size:16px;background:rgba(255,255,255,.16);color:#fff}
+@media (max-width:389px){#viewPractice .pr-c-play{padding-left:10px;padding-right:10px}#viewPractice .pr-c-play .pr-trans{column-gap:5px}#viewPractice .pr-c-play .pr-tcol{gap:5px}#viewPractice .pr-c-play .pr-rnd{width:46px;height:46px}#viewPractice .pr-c-play .pr-play{width:68px;height:68px}}
+/* A-B loop */
+#viewPractice .pr-loop{margin:0;padding:0;border:0}
+#viewPractice .pr-labrow{margin-bottom:14px}
+#viewPractice .pr-loopinfo{font-size:16px;gap:16px}
+#viewPractice .pr-looprow{margin:0;gap:10px}
+#viewPractice .pr-lpb{min-height:58px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font-size:18px}
+#viewPractice .pr-lpb.set{background:color-mix(in srgb,#2f9e63 22%,var(--card));color:#176b3e}
+@supports (color:light-dark(#000,#fff)){#viewPractice .pr-lpb.set{color:light-dark(#176b3e,#9fe8bd)}}
+#viewPractice .pr-lpb.on{background:#1f8a54;color:#fff}
+#viewPractice .pr-lpb.clr{color:var(--sub)}
+#viewPractice .pr-lpb:disabled{opacity:.45}
+/* key and speed: two cards of their own */
+#viewPractice .pr-c-keys{padding:0;background:none;box-shadow:none}
+#viewPractice .pr-grid{grid-template-columns:1fr;gap:14px}
+#viewPractice .pr-grid>div{min-width:0;padding:18px 16px;border-radius:24px;background:var(--card);box-shadow:0 1px 2px rgba(20,20,50,.08),0 10px 28px rgba(20,20,50,.10)}
+#viewPractice .pr-step{grid-template-columns:68px minmax(0,1fr) 68px;gap:10px;margin-top:14px}
+#viewPractice .pr-stepb{height:68px;border:0;border-radius:20px;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+#viewPractice .pr-stepb svg{width:28px;height:28px}
+#viewPractice .pr-stepb:disabled{opacity:.4}
+#viewPractice .pr-stepv{height:68px;border:0;background:none}
+#viewPractice .pr-stepv b{font-size:34px}
+#viewPractice .pr-stepv b small{font-size:15px}
+#viewPractice .pr-stepv i{font-size:14px}
+#viewPractice .pr-keyout{min-height:40px;margin-top:4px}
+#viewPractice .pr-keyout .pr-ko-l{font-size:13px}
+#viewPractice .pr-keyout b{font-size:21px}
+#viewPractice .pr-keyout .pr-ko-off{font-size:14px}
+#viewPractice .pr-spdval{min-height:42px;padding:0 18px;border:0;font-size:20px;background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+#viewPractice .pr-speed{height:44px}
+#viewPractice .pr-speed::-webkit-slider-runnable-track{height:9px;border-radius:5px}
+#viewPractice .pr-speed::-webkit-slider-thumb{width:28px;height:28px;margin-top:-9.5px}
+#viewPractice .pr-presets{gap:10px;margin-top:8px}
+#viewPractice .pr-presets button{min-height:48px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font-size:16px}
+#viewPractice .pr-presets button.on{background:var(--hero2);color:#fff}
+/* engine and natural tone as two settings rows */
+#viewPractice .pr-c-eng{padding:6px 16px 14px}
+#viewPractice .pr-engrow{flex-direction:column;gap:0}
+#viewPractice .pr-pill,#viewPractice .pr-engbtn{flex:none;width:100%;justify-content:flex-start;min-height:58px;padding:0 2px;border:0;border-radius:0;background:none}
+#viewPractice .pr-pill + .pr-pill{border-top:1px solid var(--line)}
+#viewPractice .pr-pill .pr-pl{flex:1;text-align:left;font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink)}
+#viewPractice .pr-pill b{font-size:16px}
+#viewPractice .pr-pill.pr-form.on{background:none}
+#viewPractice .pr-form::after{content:"";flex:none;width:52px;height:32px;border-radius:16px;background:radial-gradient(circle 13px at 16px 16px,#fff 98%,transparent) , color-mix(in srgb,var(--ink) 22%,transparent)}
+#viewPractice .pr-form.on::after{background:radial-gradient(circle 13px at 36px 16px,#fff 98%,transparent) , #2f9e63}
+#viewPractice .pr-hint{font-size:14px;margin:2px 2px 0}
+#viewPractice .pr-seg button{min-height:42px;font-size:15px}
+#viewPractice .pr-seg.pr-seg2 button b{font-size:15px}
+#viewPractice .pr-seg.pr-seg2 button small{font-size:12px}
+/* [v5.23] 속도 조절을 한 줄로: 라벨 + 0.75x·0.90x·1.00x (사용자 "한 줄로 줄여") */
+#viewPractice .pr-grid>div+div{display:flex;align-items:center;gap:12px;padding:12px 14px}
+#viewPractice .pr-grid>div+div .pr-labrow{margin:0;flex:none}
+#viewPractice .pr-speed,#viewPractice .pr-spdval{display:none}
+#viewPractice .pr-presets{flex:1;min-width:0;margin:0;gap:8px}
 </style>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#20367e">
@@ -1108,7 +1199,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
     <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.17</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.23</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1188,7 +1279,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <!-- [v5.00 by Pickle] 5번째 메인 탭 Practice — 개인 연습 전용 화면(키 ±12 st·속도 0.50~1.50x·Natural Tone·A-B 루프·High/Standard 엔진). 리더 싱크 없음. 모든 스타일은 #viewPractice / .pr-* 로만 스코프한다. -->
   <section id="viewPractice" class="hidden">
     <div class="pr-wrap">
-      <div class="pr-card">
+      <div class="pr-card pr-c-src">
         <!-- [v5.00 by Pickle] 음원: R2 Library(기존 카탈로그 93곡, Audio 탭과 같은 서버) / Open File(기기 파일, 메모리에서만 디코드·업로드 0B) -->
         <div class="pr-srcrow">
           <button id="pracLib" class="pr-srcbtn primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9 6.5 6.5 0 0 0-12.6 1.8A3.8 3.8 0 0 0 6 19h11.5z"/></svg>Song Library</button>
@@ -1204,12 +1295,12 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
       </div>
 
       <!-- [v5.04 by Pickle] 연습 리스트 카드 — Song Library / Open File 카드 바로 아래, 메인 재생 카드(Choose a song) 바로 위. 최대 10곡(localStorage wtc.prac.queue), 0곡이면 hidden. 현재 선택된 곡은 은은한 보라 강조, 기본값이 아닌 키·속도는 작게 '· +2 st · 0.85x'로 표시. 각 행: 곡 선택 + ↑/↓ 순서 이동 + × 삭제. -->
-      <div id="pracQueueCard" class="pr-card hidden">
+      <div id="pracQueueCard" class="pr-card pr-c-list hidden">
         <div class="pr-qhead"><span class="pr-lab">Practice List</span><span class="pr-qcount" id="pracQCount">0 / 10</span></div>
         <ul class="pr-qlist" id="pracQueue"></ul>
       </div>
 
-      <div class="pr-card">
+      <div class="pr-card pr-c-play">
         <!-- [v5.00 by Pickle] 재생 카드: 제목·시크바(A-B 루프 구간 하이라이트)·±5s·재생. 차트가 연결된 R2 곡이면 Chord Chart 버튼이 나타나고, 누르면 Practice 오디오를 끊지 않고 차트를 함께 본다. -->
         <!-- [v5.02 by Pickle] 별도로 떨어져 있던 A-B 루프 카드를 없애고 이 재생 카드 안으로 합쳤다 — 재생 줄 아래 헤어라인(.pr-loop) 안에 A–B Loop 라벨·A/B 시간 표시와 Set A / Set B / Clear 캡슐 줄(같은 .pr-lpb 스타일). 동작과 ID(pracA·pracB·pracClr·pracAVal·pracBVal·pracBand)는 이전과 100% 같다. -->
         <div class="pr-head"><b class="pr-title" id="pracTitle">Choose a song</b><span class="pr-meta" id="pracMeta"></span></div>
@@ -1234,6 +1325,10 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
             <button id="pracNext" class="pr-rnd" type="button" aria-label="Next song" title="Next song" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 5.2v13.6"/><path d="M4.8 5.6v12.8a.85.85 0 0 0 1.31.72l9.9-6.4a.85.85 0 0 0 0-1.44l-9.9-6.4a.85.85 0 0 0-1.31.72z"/></svg></button>
           </div>
         </div>
+        <button id="pracChart" class="pr-chart hidden" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span id="pracChartT">Chord Chart</span></button>
+      </div>
+
+      <div class="pr-card pr-c-loop">
         <!-- [v5.02 by Pickle] A-B 루프 통합 줄: Set A → Set B(최소 0.2초 뒤) → Clear. 루프 중에는 B 버튼과 시크바 구간이 강조된다. -->
         <div class="pr-loop">
           <div class="pr-labrow"><span class="pr-lab">A–B Loop</span><span class="pr-loopinfo"><span>A <b id="pracAVal">–</b></span><span>B <b id="pracBVal">–</b></span></span></div>
@@ -1243,10 +1338,9 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
             <button id="pracClr" class="pr-lpb clr" type="button" disabled>Clear</button>
           </div>
         </div>
-        <button id="pracChart" class="pr-chart hidden" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span id="pracChartT">Chord Chart</span></button>
       </div>
 
-      <div class="pr-card">
+      <div class="pr-card pr-c-keys">
         <!-- [v5.00 by Pickle] Key 스텝퍼(−/+ ±12 st, 가운데 탭 → Original)와 Speed(0.50~1.50x 슬라이더 + 0.75/1.00/1.25 프리셋, 가운데 값 탭 → 1.00x) -->
         <!-- [v5.06 by Pickle] KEY 박스 가운데(#pracKeyVal): 오디오 키 감지가 되면 큰 글씨가 현재 울리는 키(A 등), 부제가 '+2 st · from G' / '≈ Detected · 87%' / 'Manual'. 가운데를 탭하면 원키 선택 시트가 열리고(기존의 0 st 즉시 복귀 대신), 시트 맨 위 'Return to Original Key (0 st)' 버튼으로 한 번에 0 st로 돌아간다. 감지 전(오디오 없음)에는 기존처럼 '0 st / Original'. unit(#pracKeyUnit)은 감지 전 'st' 표시용이고 키 글씨일 때는 비운다. [v5.08 by Pickle] 큰 글씨=항상 오디오 원키(키를 바꿔도 그대로), 부제='Original · ≈ 87%' / 'Original · Manual'; 바뀐 키는 아래 #pracKeyOut 별도 줄로 옮김 -->
         <div class="pr-grid">
@@ -1263,12 +1357,12 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
           <div>
             <div class="pr-labrow"><span class="pr-lab">Speed</span><button id="pracSpdVal" class="pr-spdval" type="button" aria-label="Speed, tap for 1.00x">1.00x</button></div>
             <input id="pracSpeed" class="pr-speed" type="range" min="0.50" max="1.50" step="0.01" value="1" aria-label="Playback speed">
-            <div class="pr-presets" id="pracPresets"><button type="button" data-spd="0.75">0.75x</button><button type="button" data-spd="1">1.00x</button><button type="button" data-spd="1.25">1.25x</button></div>
+            <div class="pr-presets" id="pracPresets"><button type="button" data-spd="0.75">0.75x</button><button type="button" data-spd="0.9">0.90x</button><button type="button" data-spd="1">1.00x</button></div>
           </div>
         </div>
       </div>
 
-      <div class="pr-card">
+      <div class="pr-card pr-c-eng">
         <!-- [v5.00 by Pickle] 엔진 설정: 쉬운 이름만 쓴다 — High(Best quality, 기본) / Standard(Balanced), High일 때 Mode: Mobile(Smoother)/Studio(Best quality). Natural Tone은 항상 보이는 토글. 아이폰·모바일 기본은 High·Mobile, 맥·데스크톱 기본은 High·Studio. -->
         <div class="pr-engrow">
           <button id="pracEngBtn" class="pr-pill pr-engbtn" type="button" aria-expanded="false" aria-controls="prEngPanel"><span class="pr-pl">Engine</span><b id="pracEngTxt">High · Studio</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
