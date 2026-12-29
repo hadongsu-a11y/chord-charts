@@ -1106,8 +1106,9 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.07 by Pickle] Chord Chart 키 시트의 −/+ 세미톤 스텝퍼(.kstep)를 12키 직접 선택 그리드(#sheetHost .k12, 6×2)로 교체 — 선택 키 흰색 알약·보라 글씨 강조, 차트 키 'chart'·원곡 키 'orig' 캡션, 누르면 조옮김·저장 후 시트 닫힘, Reset 버튼 유지: 앱 버전 표시 v5.07 갱신 -->
     <!-- [v5.10 by Pickle] Practice 재생 줄을 좌우 대칭 3열 격자로 바꿔 ▶(#pracPlay)을 카드 가로 정중앙(50%)에 고정 — 왼쪽 열 [⏮][−5s], 가운데 ▶, 오른쪽 열 [+5s]로 ±5s가 ▶ 양옆에 같은 간격으로 대칭 · <!-- [v5.09 by Pickle] Practice 재생 줄 맨 왼쪽에 '처음으로' 버튼(#pracStart, ⏮) 추가 → ⏮ · −5s · ▶ · +5s 차례 · 'Changed key' 줄(#pracKeyOut)을 원키 박스(#pracKeyVal) 바로 아래 가운데로 이동 · [v5.08 by Pickle] Practice KEY 박스는 키를 바꿔도 항상 '오디오 원키'를 그대로 표시(큰 글씨·부제 고정) + 키를 바꾼 경우(semi≠0)에만 박스 아래 'Changed key' 별도 줄(#pracKeyOut)에 바뀐 키(+/− 이명동음 규칙)와 세미톤(+2 st/−1 st) 표시 · Practice List 행·미니 연습 바는 'G → A (+2)'처럼 원키와 바뀐 키를 함께 표시: 앱 버전 표시 v5.09 갱신 -->
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
+    <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.16</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.17</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -1271,7 +1272,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
         <!-- [v5.00 by Pickle] 엔진 설정: 쉬운 이름만 쓴다 — High(Best quality, 기본) / Standard(Balanced), High일 때 Mode: Mobile(Smoother)/Studio(Best quality). Natural Tone은 항상 보이는 토글. 아이폰·모바일 기본은 High·Mobile, 맥·데스크톱 기본은 High·Studio. -->
         <div class="pr-engrow">
           <button id="pracEngBtn" class="pr-pill pr-engbtn" type="button" aria-expanded="false" aria-controls="prEngPanel"><span class="pr-pl">Engine</span><b id="pracEngTxt">High · Studio</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-          <button id="pracForm" class="pr-pill pr-form on" type="button" role="switch" aria-checked="true"><span class="pr-pl">Natural Tone</span><b id="pracFormTxt">ON</b></button>
+          <button id="pracForm" class="pr-pill pr-form" type="button" role="switch" aria-checked="false"><span class="pr-pl">Natural Tone</span><b id="pracFormTxt">OFF</b></button> <!-- [v5.17 by Pickle] Natural Tone 기본값 ON → OFF: class on·aria-checked=true·ON 표기를 초기 OFF 상태로 -->
         </div>
         <p class="pr-hint">Natural Tone keeps voices natural.</p>
         <div id="pracEngPanel" class="pr-engpanel hidden">
@@ -5463,7 +5464,7 @@ const PR_SKEY = 'wtc.prac.settings';
 const PR = {
   ctx: null, mod: null, wasm: null,
   audio: null, // {ch:[Int16Array,Int16Array], sr, len, dur, name, rec, kind:'r2'|'file'}
-  engine: 'rb-r3', formant: true, r3win: PR_IOS ? 'short' : 'standard', // 기본: High, Natural Tone ON, 아이폰·모바일=Mobile(short) / 맥·데스크톱=Studio(standard)
+  engine: 'rb-r3', formant: false, r3win: PR_IOS ? 'short' : 'standard', // [v5.17 by Pickle] 기본: High, Natural Tone OFF(true→false), 아이폰·모바일=Mobile(short) / 맥·데스크톱=Studio(standard)
   semis: 0, speed: 1, loopA: null, loopB: null, loopHold: false, // [v5.09 by Pickle] loopHold=true면 A-B 루프 범위는 그대로 두고 엔진·위치 계산에서만 잠시 루프를 풀어 '처음으로'(0:00)에서 A까지 자유롭게 재생·정지하게 한다
   playing: false, posBase: 0, posAt: 0,
   active: null, seq: 0, building: false,
@@ -5495,7 +5496,7 @@ function prSRead(){
 function prSSave(){ try { localStorage.setItem(PR_SKEY, JSON.stringify(PR.settings)); } catch (e) {} }
 function prSongSet(id){
   const o = (id && PR.settings[id]) || {};
-  const out = {key: 0, speed: 1, loopA: null, loopB: null, naturalTone: true};
+  const out = {key: 0, speed: 1, loopA: null, loopB: null, naturalTone: false}; // [v5.17 by Pickle] 저장된 naturalTone 값이 없는 곡·신규 곡 기본값 OFF(true→false). 저장된 boolean 값은 아래에서 그대로 복원
   if (typeof o.key === 'number' && isFinite(o.key)) out.key = Math.max(-12, Math.min(12, Math.round(o.key)));
   if (typeof o.speed === 'number' && isFinite(o.speed)) out.speed = Math.round(Math.max(0.5, Math.min(1.5, o.speed)) * 100) / 100;
   if (typeof o.loopA === 'number' && isFinite(o.loopA)) out.loopA = Math.max(0, Math.min(86400, o.loopA));
@@ -5577,7 +5578,7 @@ function prQueueRemove(id){
     const next = PR.queue.length ? PR.queue[0] : null;
     PR.selected = next;
     if (next) prApplySong(next);
-    else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; PR.baseKey = null; PR.detected = null; PR.detecting = false; PR.detectSeq++; } // [v5.06 by Pickle] 리스트가 비면 원키 상태도 초기화
+    else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = false; PR.baseKey = null; PR.detected = null; PR.detecting = false; PR.detectSeq++; } // [v5.17 by Pickle] 리스트가 비면 Natural Tone도 기본 OFF로 초기화 / [v5.06 by Pickle] 원키 상태도 초기화
     prMsg('', false);
   }
   prRender();
@@ -6190,7 +6191,7 @@ function prUseDecoded(decoded, name, rec, kind){
     else if (PR.loopB != null && (PR.loopB > PR.audio.dur || PR.loopB - PR.loopA < 0.2)) PR.loopB = null;
     if (prLoopOn()) PR.posBase = PR.loopA;
   } else { // Open File은 리스트 밖 단독 재생 — 기본값으로 시작하고 곡별 설정에 저장하지 않는다
-    PR.loopA = null; PR.loopB = null; PR.semis = 0; PR.speed = 1; PR.formant = true;
+    PR.loopA = null; PR.loopB = null; PR.semis = 0; PR.speed = 1; PR.formant = false; /* [v5.17 by Pickle] Open File 기본 Natural Tone OFF */
     PR.baseKey = null; PR.detected = null; PR.detecting = false; // [v5.06 by Pickle] Open File은 원키도 메모리에만
   }
   prMsg('', false);
@@ -6272,7 +6273,7 @@ async function prLoadFile(file){
   prSaveSong();
   prStopAudio();
   PR.selected = null; // [v5.04 by Pickle] Open File은 연습 리스트와 무관한 단독 재생 — 리스트 선택을 해제해 충돌하지 않게 한다
-  PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true;
+  PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = false; // [v5.17 by Pickle] 새 파일 기본 Natural Tone OFF
   PR.baseKey = null; PR.detected = null; PR.detecting = false; // [v5.06 by Pickle] 새 파일의 키 감지 전까지 이전 원키 제거
   prMsg('', false);
   prRender();
@@ -6323,7 +6324,7 @@ function prOpenLib(){
       if (PR.audio || PR.playing) prStopAudio();
       PR.selected = snapSel;
       if (snapSel) prApplySong(snapSel);
-      else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = true; PR.baseKey = null; PR.detected = null; PR.detecting = false; PR.detectSeq++; } // [v5.06 by Pickle] 리스트가 비면 원키 상태도 초기화
+      else { PR.semis = 0; PR.speed = 1; PR.loopA = null; PR.loopB = null; PR.formant = false; PR.baseKey = null; PR.detected = null; PR.detecting = false; PR.detectSeq++; } // [v5.17 by Pickle] 리스트가 비면 Natural Tone도 기본 OFF로 초기화 / [v5.06 by Pickle] 원키 상태도 초기화
     }
     prMsg('', false);
     prRender();
