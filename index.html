@@ -625,6 +625,12 @@ background:radial-gradient(90% 80% at 100% 0%,color-mix(in srgb,var(--hero3) 70%
 @supports (color:light-dark(#000,#fff)){#repPl{--bc:light-dark(#b85a05,#ffb865)}#addRecs{--bc:light-dark(#127a50,#6fe0ad)}}
 #plEdit #repPl,#plEdit #addRecs{color:var(--bc);background:color-mix(in srgb,var(--bc) 15%,var(--card));border-color:color-mix(in srgb,var(--bc) 45%,transparent);box-shadow:none}
 #plEdit #repPl[aria-pressed="true"]{color:#fff;background:#c2620a;border-color:#c2620a}
+/* [v5.30] 플레이리스트 곡 줄: Audio 줄 모양 + 아래 이동·빼기 버튼 */
+#plItems .rrow{flex-wrap:wrap}
+#plItems .plact{flex-basis:100%;display:flex;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--cardline)}
+#plItems .plact .ib{flex:1}
+#plItems .plact .ib:disabled{opacity:.35}
+#plItems .plact .ib.go{background:var(--a1);color:#fff}
 .btn.okb{--ok:#1d8a4b;color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--cardline))}
 @supports (color:light-dark(#000,#fff)){.btn.okb{--ok:light-dark(#1d8a4b,#7fe0a6)}}
 .pitem{--a:var(--a1)}
@@ -1215,7 +1221,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
     <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.29</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.30</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3857,9 +3863,6 @@ function recMore(r, pi){
   const html = `<div class="mhead"><span class="rart" style="${artCss(r.id)}"><span class="rl">${esc(recMono(r))}</span></span><span class="mht"><b>${esc(r.title)}</b><span>${ch ? 'Recording \u00B7 chord chart in the app' : 'Recording'}${on ? ' \u00B7 offline' : ''}</span></span></div>
     <div class="mlist">
       <button data-m="play">${I.play}<span>Play</span></button>
-      ${inPl && pi > 0 ? `<button data-m="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Move up</span></button>` : ''}
-      ${inPl && pi < inPl.items.length - 1 ? `<button data-m="dn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Move down</span></button>` : ''}
-      ${inPl ? `<button data-m="rmpl" class="dg">${I.trash}<span>Remove from this playlist</span></button>` : ''}
       ${ch ? `<button data-m="chart">${I.chart}<span>Open the chord chart</span></button>` : ''}
       ${saving ? `<button data-m="cancel">${I.stop}<span>Stop saving</span></button>` : on ? `<button data-m="unsave" class="dg">${I.trash}<span>Remove offline copy<small>${fmtMB(on.b)}</small></span></button>` : `<button data-m="save">${I.dl}<span>Save offline</span></button>`}
     </div>
@@ -3877,11 +3880,6 @@ function recMore(r, pi){
       save(); toast(i >= 0 ? `Removed from ${pl.name}` : `Added to ${pl.name}`); close(); offUI(); if (inPl) renderPl(); return;
     }
     const m = b.dataset.m; close();
-    if (inPl && (m === 'up' || m === 'dn' || m === 'rmpl')) {
-      const its = inPl.items, j = m === 'up' ? pi - 1 : pi + 1;
-      if (m === 'rmpl') its.splice(pi, 1); else [its[j], its[pi]] = [its[pi], its[j]];
-      save(); renderPl(); return;
-    }
     if (inPl && m === 'play') { playPl(inPl, pi); return; }
     if (m === 'play') { const list = recFlat(recView()); let i = list.findIndex(x => x.id === r.id); /* [v4.76 by Pickle] 화면 순서(즐겨찾기 먼저)와 같은 재생 순서 사용 */ if (i < 0) { apStart([r], 0, {auto: false, from: 'Audio'}); } else apStart(list, i, {auto: false, from: 'Audio'}); npOpen(); }
     else if (m === 'chart') openChartFor(r);
@@ -3992,11 +3990,12 @@ function renderPl(){
   const on5 = plRepOn(pl.id), rb = $('repPl');
   rb.setAttribute('aria-pressed', on5); rb.disabled = !ok.length;
   rb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg>' + (on5 && AP.plId === pl.id && AP.q.length ? `Repeat ${AP.round}/${REPN}` : on5 ? `Repeat ${REPN}\u00D7 On` : `Repeat ${REPN}\u00D7`);
-  /* [v5.29] 플레이리스트 곡 줄은 Audio 메뉴와 같은 모양(recRow). 순서 이동·빼기는 ⋯ 메뉴 */
+  /* [v5.29] 플레이리스트 곡 줄은 Audio 메뉴와 같은 모양(recRow). [v5.30] 이동·재생·빼기 버튼은 줄 아래에 표시 */
   $('plItems').innerHTML = pl.items.length ? `<ul class="list rlist">${pl.items.map((it, i) => {
     const r = rs[i];
     if (!r) return `<li><div class="rrow"><span class="rtx"><span class="t">${esc(it.t || 'Recording')} (not on the server now)</span></span><button class="rmore" data-act="rm" data-i="${i}" aria-label="Remove">\u2715</button></div></li>`;
-    const row = recRow(r).replace('<li>', `<li data-i="${i}">`);
+    const acts = `<span class="plact"><button class="ib" data-act="up" aria-label="Move up"${i ? '' : ' disabled'}>\u2191</button><button class="ib" data-act="dn" aria-label="Move down"${i < pl.items.length - 1 ? '' : ' disabled'}>\u2193</button><button class="ib go" data-act="play" aria-label="Play from here">\u25B6</button><button class="ib" data-act="rm" data-i="${i}" aria-label="Remove">\u2715</button></span>`;
+    const row = recRow(r).replace('<li>', `<li data-i="${i}">`).replace(/<\/div><\/li>$/, () => acts + '</div></li>');
     return AP.plId === pl.id ? row : row.replace(/class="rrow( now)?( play)?"/, 'class="rrow"');
   }).join('')}</ul>` : '<p class="empty">This playlist is empty. Tap Add songs.</p>';
 }
@@ -4033,6 +4032,14 @@ $('plItems').addEventListener('click', e => {
   if (x) { plOpen.items.splice(+x.dataset.i, 1); save(); renderPl(); return; }
   const li = e.target.closest('li[data-i]'); if (!li) return;
   const i = +li.dataset.i, r = plRec(plOpen.items[i] || {}); if (!r) return;
+  const a = e.target.closest('[data-act]');
+  if (a) {
+    const its = plOpen.items;
+    if (a.dataset.act === 'play') return playPl(plOpen, i);
+    const j = a.dataset.act === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= its.length) return;
+    [its[j], its[i]] = [its[i], its[j]]; save(); renderPl(); return;
+  }
   const f = e.target.closest('[data-afav]');
   if (f) { const k = state.afavs.indexOf(r.id); if (k >= 0) state.afavs.splice(k, 1); else state.afavs.push(r.id); save(); renderPl(); return; }
   if (e.target.closest('[data-rdl]')) { dlTap(r); return; }
