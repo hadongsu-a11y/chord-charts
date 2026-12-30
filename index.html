@@ -627,6 +627,8 @@ background:radial-gradient(90% 80% at 100% 0%,color-mix(in srgb,var(--hero3) 70%
 #plEdit #repPl[aria-pressed="true"]{color:#fff;background:#c2620a;border-color:#c2620a}
 /* [v5.30] 플레이리스트 곡 줄: Audio 줄 모양 + 아래 이동·빼기 버튼 */
 #plItems .rrow{flex-wrap:wrap}
+/* [v5.31] 곡 이름 밑 표시(Chord chart, Offline)와 저장 완료 녹색 체크 숨김 */
+#plItems .rtx .m,#plItems .rdl.on{display:none}
 #plItems .plact{flex-basis:100%;display:flex;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--cardline)}
 #plItems .plact .ib{flex:1}
 #plItems .plact .ib:disabled{opacity:.35}
@@ -1221,7 +1223,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
     <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.30</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.31</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
