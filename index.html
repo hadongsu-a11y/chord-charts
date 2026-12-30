@@ -1076,6 +1076,11 @@ body.pracopen #player{bottom:calc(env(safe-area-inset-bottom) + 56px);--safe-b:0
 #viewPractice .pr-qrow.on{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
 #viewPractice .pr-qt b{font-size:17px}
 #viewPractice .pr-qt small,#viewPractice .pr-qcount{font-size:14px}
+/* [v5.26] 연습 곡마다 다른 은은한 색 (--qc는 prQColors가 곡별로 지정, 순서를 바꿔도 곡의 색은 그대로) */
+#viewPractice .pr-qrow{background:color-mix(in srgb,var(--qc) 15%,var(--card))}
+#viewPractice .pr-qrow.on{background:color-mix(in srgb,var(--qc) 30%,var(--card));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--qc) 65%,transparent)}
+#viewPractice .pr-qrow.on .pr-qt b{color:var(--ink)}
+#viewPractice .pr-qrow .pr-qb{background:color-mix(in srgb,var(--card) 75%,transparent)}
 /* player: the hero */
 #viewPractice .pr-c-play{--sub:rgba(255,255,255,.82);--ink:#fff;color:#fff;background:linear-gradient(160deg,#1f2f6e,#43278a 62%,#6a2f7e);padding:22px 16px 18px}
 #viewPractice .pr-c-play .pr-head{flex-direction:column;align-items:center;gap:6px;text-align:center;margin-bottom:4px}
@@ -1210,7 +1215,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
     <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.25</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.26</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -5658,9 +5663,19 @@ function prStopAudio(){ // [v5.04 by Pickle] 현재 소리를 즉시 멈추고 �
   PR.detectSeq++; PR.detecting = false; PR.detected = null; PR.baseKey = null; // [v5.06 by Pickle] 진행 중인 키 감지 취소·이전 곡의 자동 원키 제거(수동 원키는 다음 prApplySong에서 설정에서 복원)
   prSetLoad(false);
 }
+/* [v5.26] 곡별 색: 목록에 있는 동안 유지, 겹치지 않게 남는 색을 준다(기기에 저장) */
+const PR_QHUES = ['#4f7df0','#16a085','#e67e22','#9b59b6','#e0567a','#7cb342','#00a3c4','#d4a017','#c0504d','#7a86a8'];
+function prQColors(){
+  let m = {}; try { m = JSON.parse(localStorage.getItem('wtc.prac.colors')) || {}; } catch (e) {}
+  const out = {}, used = new Set();
+  PR.queue.forEach(id => { const n = m[id]; if (n >= 0 && n < PR_QHUES.length && !used.has(n)) { out[id] = n; used.add(n); } });
+  PR.queue.forEach(id => { if (out[id] === undefined) { let n = 0; while (used.has(n)) n++; out[id] = n % PR_QHUES.length; used.add(n); } });
+  try { localStorage.setItem('wtc.prac.colors', JSON.stringify(out)); } catch (e) {}
+  return out;
+}
 function prQueueRender(){
   const card = $('pracQueueCard'); if (!card) return;
-  const q = PR.queue;
+  const q = PR.queue; const qcol = prQColors();
   card.classList.toggle('hidden', !q.length);
   const cnt = $('pracQCount'); if (cnt) cnt.textContent = q.length + ' / ' + PR_MAX;
   const nb = $('pracNext'); if (nb) nb.disabled = !prNextId(); // [v5.11 by Pickle] 리스트 곡 추가/삭제·순서 변경·선택 변경 때마다 '다음 곡' 버튼 활성 상태 갱신
@@ -5673,7 +5688,7 @@ function prQueueRender(){
     else if (s.key) parts.push((s.key > 0 ? '+' : '\u2212') + Math.abs(s.key) + ' st');
     if (Math.abs(s.speed - 1) > 0.005) parts.push(s.speed.toFixed(2) + 'x');
     const title = r ? r.title : id, on = id === PR.selected;
-    return `<li class="pr-qrow${on ? ' on' : ''}"><button class="pr-qmain" type="button" data-qsel="${esc(id)}" aria-pressed="${on}"><span class="pr-qt"><b>${esc(title)}</b>${parts.length ? `<small>\u00b7 ${esc(parts.join(' \u00b7 '))}</small>` : ''}</span></button><button class="pr-qb" type="button" data-qmv="up" data-qid="${esc(id)}" aria-label="Move ${esc(title)} up"${i === 0 ? ' disabled' : ''}>↑</button><button class="pr-qb" type="button" data-qmv="down" data-qid="${esc(id)}" aria-label="Move ${esc(title)} down"${i === q.length - 1 ? ' disabled' : ''}>↓</button><button class="pr-qb pr-qdel" type="button" data-qdel="${esc(id)}" aria-label="Remove ${esc(title)}">×</button></li>`;
+    return `<li class="pr-qrow${on ? ' on' : ''}" style="--qc:${PR_QHUES[qcol[id]]}"><button class="pr-qmain" type="button" data-qsel="${esc(id)}" aria-pressed="${on}"><span class="pr-qt"><b>${esc(title)}</b>${parts.length ? `<small>\u00b7 ${esc(parts.join(' \u00b7 '))}</small>` : ''}</span></button><button class="pr-qb" type="button" data-qmv="up" data-qid="${esc(id)}" aria-label="Move ${esc(title)} up"${i === 0 ? ' disabled' : ''}>↑</button><button class="pr-qb" type="button" data-qmv="down" data-qid="${esc(id)}" aria-label="Move ${esc(title)} down"${i === q.length - 1 ? ' disabled' : ''}>↓</button><button class="pr-qb pr-qdel" type="button" data-qdel="${esc(id)}" aria-label="Remove ${esc(title)}">×</button></li>`;
   }).join('');
 }
 function prQueueAdd(rec){
