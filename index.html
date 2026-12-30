@@ -625,6 +625,11 @@ background:radial-gradient(90% 80% at 100% 0%,color-mix(in srgb,var(--hero3) 70%
 @supports (color:light-dark(#000,#fff)){#repPl{--bc:light-dark(#b85a05,#ffb865)}#addRecs{--bc:light-dark(#127a50,#6fe0ad)}}
 #plEdit #repPl,#plEdit #addRecs{color:var(--bc);background:color-mix(in srgb,var(--bc) 15%,var(--card));border-color:color-mix(in srgb,var(--bc) 45%,transparent);box-shadow:none}
 #plEdit #repPl[aria-pressed="true"]{color:#fff;background:#c2620a;border-color:#c2620a}
+/* [v5.27] 플레이리스트 곡마다 다른 은은한 색 */
+#plItems .pitem[style*="--qc"]{background:color-mix(in srgb,var(--qc) 15%,var(--card));border-color:transparent}
+#plItems .pitem[style*="--qc"] .n{background:var(--qc)}
+#plItems .pitem.now[style*="--qc"]{background:color-mix(in srgb,var(--qc) 30%,var(--card));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--qc) 65%,transparent)}
+#plItems .pitem .ib{background:color-mix(in srgb,var(--card) 75%,transparent)}
 .btn.okb{--ok:#1d8a4b;color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--cardline))}
 @supports (color:light-dark(#000,#fff)){.btn.okb{--ok:light-dark(#1d8a4b,#7fe0a6)}}
 .pitem{--a:var(--a1)}
@@ -1215,7 +1220,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
     <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.26</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.27</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -3968,6 +3973,15 @@ function openPl(id){
   $('plName').value = plOpen.name; plDelArmed = false; $('delPl').textContent = 'Delete';
   renderPl(); ui.pl = id; snap(); window.scrollTo(0, 0);
 }
+/* [v5.27] 곡별 색: 순서를 바꿔도 유지, 새 곡은 가장 적게 쓰인 색 (이 기기에 저장) */
+function plColors(id, keys){
+  const K = 'wtc.pl.colors'; let all = {}; try { all = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  const m = all[id] || {}, out = {}, used = PR_QHUES.map(() => 0);
+  keys.forEach(k => { const n = m[k]; if (n >= 0 && n < used.length && out[k] === undefined) { out[k] = n; used[n]++; } });
+  keys.forEach(k => { if (out[k] === undefined) { const n = used.indexOf(Math.min(...used)); out[k] = n; used[n]++; } });
+  all[id] = out; try { localStorage.setItem(K, JSON.stringify(all)); } catch (e) {}
+  return out;
+}
 function renderPl(){
   const pl = plOpen; if (!pl) return;
   const rs = pl.items.map(plRec), ok = rs.filter(Boolean);
@@ -3982,12 +3996,12 @@ function renderPl(){
   const on5 = plRepOn(pl.id), rb = $('repPl');
   rb.setAttribute('aria-pressed', on5); rb.disabled = !ok.length;
   rb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg>' + (on5 && AP.plId === pl.id && AP.q.length ? `Repeat ${AP.round}/${REPN}` : on5 ? `Repeat ${REPN}\u00D7 On` : `Repeat ${REPN}\u00D7`);
-  const nu = nowUrl();
+  const nu = nowUrl(), pcol = plColors(pl.id, ok.map(r => r.id));
   $('plItems').innerHTML = pl.items.length ? pl.items.map((it, i) => {
     const r = rs[i];
     if (!r) return `<div class="item" style="--a:var(--other)"><span class="n">${i + 1}</span><span class="t">${esc(it.t || 'Recording')} (not on the server now)</span><span></span><span class="acts"><button class="ib" data-act="rm" data-i="${i}" aria-label="Remove">\u2715</button></span></div>`;
     const u = recUrl(r), on = OFF.idx[u];
-    return `<div class="item pitem${nu === u && AP.plId === pl.id ? ' now' : ''}" style="${artCss(r.id)}"><span class="n">${i + 1}</span><span class="t">${esc(r.title)}</span><span class="pof">${on ? I.saved : OFF.prog[u] !== undefined ? '<span class="note">\u2026</span>' : ''}</span>
+    return `<div class="item pitem${nu === u && AP.plId === pl.id ? ' now' : ''}" style="${artCss(r.id)};--qc:${PR_QHUES[pcol[r.id]]}"><span class="n">${i + 1}</span><span class="t">${esc(r.title)}</span><span class="pof">${on ? I.saved : OFF.prog[u] !== undefined ? '<span class="note">\u2026</span>' : ''}</span>
       <span class="acts"><button class="ib" data-act="up" data-i="${i}" aria-label="Move up">\u2191</button>
       <button class="ib" data-act="dn" data-i="${i}" aria-label="Move down">\u2193</button>
       <button class="ib go" data-act="play" data-i="${i}" aria-label="Play from here">\u25B6</button>
