@@ -1223,7 +1223,7 @@ body.hasmini #swToast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
     <!-- [v5.11 by Pickle] Practice 재생 줄 오른쪽(+5s #pracFw) 옆에 '다음 곡' 버튼(#pracNext, ⏭) 추가 — 5버튼 대칭 [⏮][−5s] ▶ [+5s][⏭]. Practice List(PR.queue)의 다음 곡으로 넘어가고 마지막 곡이면 첫 곡으로, 0~1곡·Open File 단독이면 비활성: 앱 버전 표시 v5.11 갱신 -->
     <!-- [v5.17 by Pickle] Practice 탭 Natural Tone 기본값 ON(true) → OFF(false): HTML 토글 초기 상태·PR.formant 기본·곡별 설정 기본값(prSongSet naturalTone)·리스트/파일 초기화 4곳 모두 false. 기존 wtc.prac.settings에 저장된 곡별 naturalTone 값은 그대로 둔다. UI·디자인 변화 없음: 앱 버전 표시 v5.17 갱신 -->
     <!-- [v5.16 by Pickle] Practice 탭에서 Song Library 곡을 처음 불러올 때(R2에서 받은 경우) Audio 탭의 'Save offline'과 같은 OFFC('wtc-offline')·OFF.idx('wtc.offline')에 자동 오프라인 저장(prLoadRec, prDecode 전에 ab.slice(0) 복사본 저장, 실패는 무시). UI·디자인 변화 없음: 앱 버전 표시 v5.16 갱신 -->
-    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.34</span></p>
+    <p class="eyebrow">Kutaisi Church<span class="ver" title="App version">v5.35</span></p>
     <h1>Worship Team<span>Chord Charts</span></h1>
     <div class="stats" id="heroStats"></div>
   </header>
@@ -5628,6 +5628,14 @@ const PR = {
   baseKey: null, detected: null, detecting: false, detectSeq: 0, keyCache: {}, keySheetRefresh: null // [v5.06 by Pickle] baseKey=현재 원키 {pc,mode,manual,conf?,gap?}, detected=이 오디오의 자동 감지 결과, detecting=감지 중, detectSeq=늦게 끝난 감지 결과를 버리는 토큰, keyCache=이번 세션에서 감지한 곡 id별 결과, keySheetRefresh=원키 시트가 열려 있으면 내용 갱신
 };
 /* [v5.04 by Pickle] 저장된 연습 리스트·곡별 설정을 읽고, 앱을 다시 열면 가장 위(첫 번째) 곡을 자동 선택한다. 오디오 엔진·wasm은 여기서 전혀 내려받지 않는다(Play를 누를 때만 지연 로드). */
+/* [v5.35 by Claude] 한 번 디코딩한 곡은 Practice List에 있는 동안 메모리에 보관한다(다시 누를 때 'Decoding…' 없음). iOS 메모리 보호를 위해 상한을 두고, 넘으면 가장 오래 안 쓴 곡부터 버린다. */
+const PR_PCM = new Map(); // id -> {url, audio}
+const PR_PCM_MAX = (PR_IOS || /Android|Mobi/i.test(navigator.userAgent) ? 350 : 900) * 1048576;
+function prPcmTrim(){
+  for (const id of PR_PCM.keys()) if (!PR.queue.includes(id)) PR_PCM.delete(id);
+  let n = 0; for (const e of PR_PCM.values()) n += e.audio.len * 4;
+  for (const [id, e] of PR_PCM) { if (n <= PR_PCM_MAX || PR_PCM.size < 2) break; n -= e.audio.len * 4; PR_PCM.delete(id); }
+}
 PR.queue = prQRead();
 PR.settings = prSRead();
 PR.selected = PR.queue.length ? PR.queue[0] : null;
@@ -5641,7 +5649,7 @@ function prQRead(){
     return out;
   } catch (e) { return []; }
 }
-function prQSave(){ try { localStorage.setItem(PR_QKEY, JSON.stringify(PR.queue)); } catch (e) {} }
+function prQSave(){ try { localStorage.setItem(PR_QKEY, JSON.stringify(PR.queue)); } catch (e) {} prPcmTrim(); /* [v5.35] */ }
 function prSRead(){
   try {
     const o = JSON.parse(localStorage.getItem(PR_SKEY) || '{}');
@@ -6346,8 +6354,12 @@ function prUseDecoded(decoded, name, rec, kind){
     c0[i] = a > 32767 ? 32767 : a < -32768 ? -32768 : Math.round(a);
     c1[i] = b > 32767 ? 32767 : b < -32768 ? -32768 : Math.round(b);
   }
+  return prUseAudio({ch: [c0, c1], sr, len, dur: len / sr, name, rec: rec || null, kind: kind || 'file'}, rec, kind);
+}
+function prUseAudio(audio, rec, kind){
   if (PR.active) { try { PR.active.pause(); PR.active.close(); } catch (e) {} PR.active = null; }
-  PR.audio = {ch: [c0, c1], sr, len, dur: len / sr, name, rec: rec || null, kind: kind || 'file'};
+  PR.audio = audio;
+  if (kind === 'r2' && rec && rec.id) { PR_PCM.delete(rec.id); PR_PCM.set(rec.id, {url: recUrl(rec), audio}); prPcmTrim(); } // [v5.35]
   PR.playing = false; PR.posBase = 0; PR.posAt = 0; PR.drag = false; PR.loopHold = false; // [v5.09 by Pickle] 곡을 새로 불러오면 루프 보류도 초기화
   if (kind === 'r2' && rec && rec.id) { // [v5.04 by Pickle] 곡별 저장 설정 복원(key·speed·A-B 루프·Natural Tone). 저장된 루프가 있으면 그 A 지점부터 시작한다.
     if (PR.selected !== rec.id) PR.selected = rec.id;
@@ -6383,6 +6395,8 @@ async function prLoadRec(rec){
   prUnlock();
   prMsg('', false);
   try {
+    const hit = PR_PCM.get(rec.id); // [v5.35] 이미 디코딩한 곡은 바로 재생
+    if (hit && hit.url === u) { prSetLoad(false); await prUseAudio(hit.audio, rec, 'r2'); return; }
     prSetLoad(true, 'Loading ' + name + '…', 0, 0);
     let ab = null;
     const kept = await offGet(u); // Audio 탭에서 저장해 둔 오프라인 사본이 있으면 그것을 쓴다
